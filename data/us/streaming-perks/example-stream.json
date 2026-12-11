@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "example": true,
+  "id": "example-stream",
+  "name": "Example Stream",
+  "tier": "With ads",
+  "ad_supported": true,
+  "standalone_monthly_price": 9.99,
+  "source_url": "https://example.com/example-stream/pricing",
+  "verified_at": "2026-12-01"
+}

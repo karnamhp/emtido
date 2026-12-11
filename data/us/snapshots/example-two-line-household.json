@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "example": true,
+  "id": "example-two-line-household",
+  "title": "Example study: two-line household",
+  "captured_at": "2026-12-11T20:05:48.321Z",
+  "engine_version": "0.1.0",
+  "household": {
+    "lines": 2,
+    "state": "TX",
+    "autopay": "ach",
+    "wanted_services": [],
+    "horizon_months": 24,
+    "phone": null
+  },
+  "inputs": [
+    {
+      "path": "data/us/wireless-plans/examplemobile/example-unlimited.json",
+      "sha256": "77b3f1aba57e0fa9b82e560b6e19abc34d669338c67034f909b72cb2433a0950"
+    },
+    {
+      "path": "data/us/streaming-perks/example-stream.json",
+      "sha256": "081a222cb098db6913f86d3d91e29be18942c8ee2ae546b99943e7f5e87a5b32"
+    },
+    {
+      "path": "data/us/taxes/state-wireless-taxes.json",
+      "sha256": "27a787c71776a9577ad393cbfffc806c86aab7fbe9326e689b9c581a92f55028"
+    }
+  ],
+  "results": [
+    {
+      "rank": 1,
+      "plan_id": "example-unlimited",
+      "carrier": "examplemobile",
+      "total_cash": 2699.44,
+      "total_net_of_perks": 2699.44,
+      "months": 24
+    }
+  ]
+}

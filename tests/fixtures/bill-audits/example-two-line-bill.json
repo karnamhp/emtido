@@ -1,0 +1,16 @@
+{
+  "synthetic": true,
+  "description": "Synthetic second-month bill for 2 lines on the example plan in TX, ACH autopay.",
+  "plan_id": "example-unlimited",
+  "lines": 2,
+  "state": "TX",
+  "autopay": "ach",
+  "bill_month": 2,
+  "line_items": {
+    "plan_charges": 80.0,
+    "autopay_discount": -10.0,
+    "carrier_fees": 7.0,
+    "taxes_and_911": 14.86
+  },
+  "total_due": 91.86
+}

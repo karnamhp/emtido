@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "example": true,
+  "source_url": "https://example.com/state-wireless-taxes",
+  "verified_at": "2026-12-01",
+  "states": {
+    "CA": { "combined_fed_state_local_pct": 20, "state_flat_911_fee_per_line": 0.5, "sales_tax_pct": 8 },
+    "TX": { "combined_fed_state_local_pct": 18, "state_flat_911_fee_per_line": 0.5, "sales_tax_pct": 8 }
+  }
+}

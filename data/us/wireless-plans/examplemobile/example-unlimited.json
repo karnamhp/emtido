@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "example": true,
+  "id": "example-unlimited",
+  "carrier": "examplemobile",
+  "carrier_name": "Example Mobile",
+  "plan_name": "Example Unlimited",
+  "plan_type": "postpaid",
+  "host_network": "tmobile",
+  "source_url": "https://example.com/examplemobile/unlimited",
+  "fcc_label_url": "https://example.com/examplemobile/unlimited/broadband-label",
+  "verified_at": "2026-12-01",
+  "lines": { "min": 1, "max": 4 },
+  "requires_port_in": false,
+  "monthly_rate_by_count": { "1": 50, "2": 80, "3": 90, "4": 100 },
+  "standard_monthly_rate_by_count": { "1": 65, "2": 110, "3": 135, "4": 160 },
+  "offer_ends_at": "2027-06-30T23:59:59-04:00",
+  "intro_months": 12,
+  "intro_monthly_rate_by_count": { "1": 50, "2": 80, "3": 90, "4": 100 },
+  "taxes_included": false,
+  "fees_included": false,
+  "carrier_monthly_fee_per_line": 3.5,
+  "activation_fee_per_line": 35,
+  "autopay_discount_per_line": { "ach": 5, "debit": 5, "credit": 0 },
+  "prepay_schedules": [],
+  "high_speed_data_gb": "unlimited",
+  "priority_data_gb": 50,
+  "hotspot_high_speed_gb": 15,
+  "hotspot_throttled_kbps": 600,
+  "perks": [
+    { "mode": "included", "service_id": "example-stream", "perk_scope": "household", "min_lines": 2 }
+  ]
+}

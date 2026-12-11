@@ -1,0 +1,50 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+const { title, description = 'Deterministic, source-linked US wireless plan cost comparisons.' } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} · Emtido</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+  </head>
+  <body class="min-h-screen bg-white text-slate-900 antialiased">
+    <header class="border-b">
+      <nav class="mx-auto flex max-w-5xl flex-wrap gap-4 px-4 py-3 text-sm">
+        <a href="/" class="font-semibold">Emtido</a>
+        <a href="/wireless/">Wireless plans</a>
+        <a href="/free-phone-trap/">Free Phone Trap</a>
+        <a href="/streaming-perks/">Streaming perks</a>
+      </nav>
+    </header>
+    <main class="mx-auto max-w-5xl px-4 py-8">
+      <slot />
+    </main>
+    <footer class="border-t">
+      <div class="mx-auto flex max-w-5xl flex-wrap gap-4 px-4 py-6 text-xs text-slate-600">
+        <span>© Parmeon LLC (d/b/a Emtido). Estimates only, not binding offers.</span>
+        <a href="/methodology/">Methodology</a>
+        <a href="/editorial-independence/">Editorial independence</a>
+        <a href="/corrections/">Corrections</a>
+        <a href="/privacy/">Privacy</a>
+        <a href="/terms/">Terms</a>
+      </div>
+    </footer>
+    <script>
+      import { captureAttributionOnLanding, type SessionPropsSink } from '../state/household';
+      // Cookieless analytics: if PostHog is loaded (persistence: 'memory'), register
+      // landing attribution as session props. Then strip utm_* from the address bar.
+      const sink = (window as unknown as { posthog?: SessionPropsSink }).posthog ?? null;
+      captureAttributionOnLanding(window, sink);
+    </script>
+  </body>
+</html>

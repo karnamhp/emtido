@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import StudyDiffBanner from '../../components/calculators/StudyDiffBanner';
+import { snapshots } from '../../lib/data';
+import { islandProps } from '../../lib/page-props';
+import { usd } from '../../lib/format';
+import type { StudySnapshot } from '../../schemas/study-snapshot';
+
+export function getStaticPaths() {
+  return snapshots.map((snapshot) => ({ params: { id: snapshot.id }, props: { snapshot } }));
+}
+const { snapshot } = Astro.props as { snapshot: StudySnapshot };
+const p = islandProps();
+---
+<BaseLayout title={snapshot.title}>
+  <h1 class="text-2xl font-semibold">{snapshot.title}</h1>
+  <div class="mt-4">
+    <StudyDiffBanner client:load snapshot={snapshot} plans={p.plans} phones={p.phones} perkCatalog={p.perkCatalog} taxStates={p.taxStates} ssrNow={p.ssrNow} />
+  </div>
+  <h2 class="mt-6 font-semibold">Snapshot results</h2>
+  <p class="text-sm text-slate-600">
+    Source: <code>data/us/snapshots/{snapshot.id}.json</code> (hash-locked).
+  </p>
+  <ol class="mt-2 list-decimal pl-5 text-sm">
+    {snapshot.results.map((r) => <li><code>{r.plan_id}</code>: {usd(r.total_cash)} cash, {usd(r.total_net_of_perks)} net of perks over {r.months} months</li>)}
+  </ol>
+</BaseLayout>

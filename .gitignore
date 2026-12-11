@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.astro/
+.wrangler/
+coverage/
+*.log
+.env
+.env.*
+.DS_Store
+
+# Never commit private material (see AGENTS.md → Public-repo privacy rule)
+private/
+teardowns/
+screenshots/
+verification/
+*.private.md
