@@ -7,6 +7,7 @@ interface Props {
 }
 const { title, description = 'Deterministic, source-linked US wireless plan cost comparisons.' } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const gscVerification = import.meta.env.PUBLIC_GSC_VERIFICATION;
 ---
 <!doctype html>
 <html lang="en">
@@ -16,6 +17,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <title>{title} · Emtido</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {gscVerification && <meta name="google-site-verification" content={gscVerification} />}
   </head>
   <body class="min-h-screen bg-white text-slate-900 antialiased">
     <header class="border-b">
@@ -41,11 +43,20 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       </div>
     </footer>
     <script>
-      import { captureAttributionOnLanding, type SessionPropsSink } from '../state/household';
-      // Cookieless analytics: if PostHog is loaded (persistence: 'memory'), register
-      // landing attribution as session props. Then strip utm_* from the address bar.
-      const sink = (window as unknown as { posthog?: SessionPropsSink }).posthog ?? null;
-      captureAttributionOnLanding(window, sink);
+      import { classifyIcpSession, initPostHogCookieless } from '../lib/analytics';
+      import { captureAttributionOnLanding } from '../state/household';
+
+      // Cookieless first-party PostHog (active only when PUBLIC_POSTHOG_KEY is set at build time).
+      const token = import.meta.env.PUBLIC_POSTHOG_KEY ?? '';
+      const sink = token ? initPostHogCookieless(token, '/e') : (window.posthog ?? null);
+      const attr = captureAttributionOnLanding(window, sink);
+      if (sink) {
+        const icp = classifyIcpSession(attr);
+        sink.register_for_session({
+          is_high_intent_icp: String(icp.is_high_intent_icp),
+          icp_segment: icp.icp_segment,
+        });
+      }
     </script>
   </body>
 </html>

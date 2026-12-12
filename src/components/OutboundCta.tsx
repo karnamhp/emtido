@@ -7,6 +7,7 @@
  * eligibility.
  */
 import affiliates from '../../affiliates/us/wireless.json';
+import { trackEvent } from '../lib/analytics';
 
 interface AffiliateConfig {
   schema_version: number;
@@ -29,6 +30,13 @@ export default function OutboundCta({ planId, carrier, carrierName, sourceUrl, e
     return <span class="text-xs text-slate-500">Example only</span>;
   }
   const affiliate = config.links[planId] ?? config.links[carrier];
+  const onOutboundClick = () => {
+    trackEvent('outbound_cta_click', {
+      carrier,
+      plan_id: planId,
+      is_affiliate: Boolean(affiliate),
+    });
+  };
   if (affiliate) {
     return (
       <span class="inline-flex flex-col items-start">
@@ -36,6 +44,7 @@ export default function OutboundCta({ planId, carrier, carrierName, sourceUrl, e
           href={affiliate.url}
           rel="sponsored noopener noreferrer"
           target="_blank"
+          onClick={onOutboundClick}
           class="rounded bg-slate-900 px-3 py-1.5 text-sm text-white hover:bg-slate-700"
         >
           View at {carrierName}
@@ -51,6 +60,7 @@ export default function OutboundCta({ planId, carrier, carrierName, sourceUrl, e
       href={sourceUrl}
       rel="noopener noreferrer"
       target="_blank"
+      onClick={onOutboundClick}
       class="rounded border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-50"
     >
       View at {carrierName}

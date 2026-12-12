@@ -5,6 +5,7 @@
  */
 import { useState } from 'preact/hooks';
 import { pickTopWinner, rankPlans, type MonthBreakdown } from '../engines/wireless-tco';
+import { trackEvent } from '../lib/analytics';
 import { isoDate, usd } from '../lib/format';
 import { isOfferExpired } from '../lib/freshness';
 import {
@@ -64,7 +65,17 @@ export default function EngineTable({
   const [copiedMd, setCopiedMd] = useState(false);
 
   const household = isolated ? localHousehold : sharedHousehold;
-  const patchLocal = (patch: Partial<HouseholdInput>) => setLocalHousehold((prev) => ({ ...prev, ...patch }));
+  const patchLocal = (patch: Partial<HouseholdInput>) => {
+    setLocalHousehold((prev) => {
+      const next = { ...prev, ...patch };
+      trackEvent('calc_completed', {
+        view: 'embedded_plans',
+        lines: next.lines,
+        horizon_months: next.horizon_months,
+      });
+      return next;
+    });
+  };
 
   const scopedPlans = planIds ? plans.filter((p) => planIds.includes(p.id)) : plans;
   const { row, missing } = taxRowFor(taxStates, household.state);
@@ -86,6 +97,7 @@ export default function EngineTable({
       ...(shareUrl ? { shareUrl } : {}),
     });
     await navigator.clipboard.writeText(md);
+    trackEvent('markdown_copied', { view: 'plans', isolated });
     setCopiedMd(true);
     setTimeout(() => setCopiedMd(false), 2000);
   };
