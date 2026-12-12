@@ -1,10 +1,10 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import StudyDiffBanner from '../../components/calculators/StudyDiffBanner';
-import { snapshots } from '../../lib/data';
-import { islandProps } from '../../lib/page-props';
-import { usd } from '../../lib/format';
-import type { StudySnapshot } from '../../schemas/study-snapshot';
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import StudyDiffBanner from '../../../../components/calculators/StudyDiffBanner';
+import { snapshots } from '../../../../lib/data';
+import { islandProps } from '../../../../lib/page-props';
+import { usd } from '../../../../lib/format';
+import type { StudySnapshot } from '../../../../schemas/study-snapshot';
 
 export function getStaticPaths() {
   return snapshots.map((snapshot) => ({ params: { id: snapshot.id }, props: { snapshot } }));
