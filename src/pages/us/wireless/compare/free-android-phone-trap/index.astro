@@ -1,0 +1,327 @@
+---
+import GuideLayout from '../../../../../layouts/GuideLayout.astro';
+import EngineTable from '../../../../../components/EngineTable';
+import FreePhoneTrapCalculator from '../../../../../components/calculators/FreePhoneTrapCalculator';
+import LiveFigure from '../../../../../components/LiveFigure';
+import { islandProps } from '../../../../../lib/page-props';
+import { DEFAULT_HOUSEHOLD } from '../../../../../state/household';
+
+const p = islandProps();
+const verizonSimplicity = p.plansById['verizon-simplicity']!;
+const verizonUltimate = p.plansById['verizon-unlimited-ultimate']!;
+
+const galaxyHousehold = {
+  ...DEFAULT_HOUSEHOLD,
+  lines: 2,
+  horizon_months: 36,
+  state: 'TX' as const,
+  autopay: 'ach' as const,
+  is_port_in: false,
+  phone: 'galaxy-s-ultra',
+  financed_phones_count: 1,
+  old_phone_resale_value: 300,
+};
+
+const pixelHousehold = {
+  ...DEFAULT_HOUSEHOLD,
+  lines: 1,
+  horizon_months: 24,
+  state: 'TX' as const,
+  autopay: 'ach' as const,
+  is_port_in: false,
+  phone: 'pixel-pro',
+  financed_phones_count: 1,
+  old_phone_resale_value: 250,
+};
+
+const byodAndroidHousehold = {
+  ...DEFAULT_HOUSEHOLD,
+  lines: 1,
+  horizon_months: 24,
+  state: 'TX' as const,
+  autopay: 'ach' as const,
+  is_port_in: false,
+};
+
+const byodAndroidPlans = [
+  'usm-unlimited-starter',
+  'visible-plus',
+  'mint-unlimited',
+  'fi-unlimited-essentials',
+  'tello-unlimited',
+];
+
+const related = [
+  { href: '/us/wireless/compare/free-iphone-trap/', label: 'Free iPhone trap: carrier bill credits vs. unlocked + MVNO' },
+  { href: '/us/wireless/compare/t-mobile-t-mix-vs-mvnos/', label: 'T-Mobile T-Mix vs. MVNOs' },
+  { href: '/us/wireless/', label: 'Compare all US wireless plans' },
+];
+---
+<GuideLayout
+  title="Free Galaxy & Pixel Deals vs. Buying Unlocked: True Cost"
+  description="Audit carrier 'free' Galaxy S and Pixel trade-in promos against an unlocked phone on an MVNO, with instant vs. monthly trade-ins and early payoff counted."
+  h1='Carrier "Free" Galaxy / Pixel Trade-In Lock-In vs. Buying Unlocked'
+  subtitle="How Big 3 Android promos compare with factory-unlocked Galaxy S and Pixel phones on an MVNO, for one to four lines."
+  related={related}
+>
+  <h2>What this page does</h2>
+  <p>
+    Big 3 carriers regularly advertise the current Galaxy S, Galaxy S Ultra, Pixel and Pixel Pro "on us" with a
+    trade-in. Samsung and Google sell the same phones unlocked, often with their own trade-in offers. Emtido prices both
+    paths with the same inputs, so you can see which one costs less for your household and how long you would be
+    committed.
+  </p>
+  <p>Start with a two-line account financing one current Galaxy S Ultra over 36 months.</p>
+
+  <div class="my-5">
+    <FreePhoneTrapCalculator
+      client:load
+      isolated
+      plans={p.plans}
+      phones={p.phones}
+      defaultPhoneSlug="galaxy-s-ultra"
+      perkCatalog={p.perkCatalog}
+      taxStates={p.taxStates}
+      initialHousehold={galaxyHousehold}
+      ssrNow={p.ssrNow}
+      caption="Two lines, one financed current Galaxy S Ultra, 36 months: carrier trade-in promo vs. an unlocked phone on an MVNO, with tax and fees included."
+    />
+  </div>
+
+  <h2>Why Android flagship math differs from iPhone math</h2>
+
+  <h3>Instant trade-ins vs. 36 months of bill credits</h3>
+  <p>
+    Samsung and Google frequently take your trade-in as an instant discount at checkout. Carriers usually spread their
+    trade-in credit across 24 or 36 monthly bills. Emtido models each verified offer's <code>trade_in_delivery</code>{' '}
+    structure (<code>instant</code> or <code>monthly_credits</code>) automatically.
+  </p>
+  <p>The difference shows up when you leave early. The buyout at month <em>k</em> is:</p>
+  <p>
+    <code>buyout(k) = (MSRP - down - instant_trade_in) * (1 - k / term)</code>
+  </p>
+  <p>
+    An instant trade-in lowers the principal, so it lowers every future buyout. A trade-in paid as monthly credits does
+    not. Leave early and the unpaid credits stop, while the full remaining principal is still due. Emtido shows the
+    forfeited credits as an information label only, so the exit cost is never counted twice.
+  </p>
+
+  <h3>Resale value and "any condition" trade-ins</h3>
+  <p>
+    Android flagships often lose resale value faster than iPhones on the private market. That can make a carrier's "any
+    condition" trade-in look generous. Sometimes it is. Rather than guess, enter what your current phone would actually
+    sell for in the editable <code>old_phone_resale_value</code> field. Emtido applies it to each financed phone on the
+    unlocked path, so your old phone counts on both sides.
+  </p>
+
+  <h3>Unlocked freedom</h3>
+  <p>
+    A factory-unlocked Galaxy or Pixel can move to another carrier the day you buy it, take a travel eSIM alongside your
+    main line, and skip carrier software customizations. A carrier-financed unit stays locked until it is paid off:
+    T-Mobile also requires at least 40 days of service, AT&amp;T requires at least 60 days since purchase, and Verizon
+    has unlocked postpaid phones only on payoff since its January 2026 policy change.
+  </p>
+
+  <h2>T-Mix Picks and eligible-tier lock-in</h2>
+  <p>
+    On T-Mobile's T-Mix plans, a device promo can use up a Pick that would otherwise go to a bundled streaming perk.
+    Emtido counts that perk as given up, so it is not double-credited to the "free" phone.
+  </p>
+  <p>
+    AT&amp;T and Verizon restrict promos to certain plans (<code>eligible_plan_ids</code>). The fair comparison is
+    against the plan the promo requires, not the carrier's cheapest plan. On Verizon, for example, the monthly rate for
+    one line in Texas with ACH AutoPay is{' '}
+    <LiveFigure
+      client:load
+      isolated
+      inline
+      plan={verizonSimplicity}
+      figure="monthly_after_intro"
+      perkCatalog={p.perkCatalog}
+      taxStates={p.taxStates}
+      phones={p.phones}
+      initialHousehold={byodAndroidHousehold}
+      ssrNow={p.ssrNow}
+    />{' '}
+    on Simplicity and{' '}
+    <LiveFigure
+      client:load
+      isolated
+      inline
+      plan={verizonUltimate}
+      figure="monthly_after_intro"
+      perkCatalog={p.perkCatalog}
+      taxStates={p.taxStates}
+      phones={p.phones}
+      initialHousehold={byodAndroidHousehold}
+      ssrNow={p.ssrNow}
+    />{' '}
+    on Unlimited Ultimate. If a promo requires the higher tier, that gap is a cost of the phone for every month of the
+    term.
+  </p>
+
+  <h2>Stay vs. leave audit for existing Big 3 customers</h2>
+  <p>
+    If you already have AT&amp;T, Verizon or T-Mobile, the real question is whether to take the promo and stay, or buy
+    unlocked and move to an MVNO. Three things change the answer:
+  </p>
+  <ul>
+    <li>
+      <strong>AT&amp;T AutoPay.</strong> A bank account, a debit card and most credit cards earn different AutoPay
+      discounts. Set the payment toggle to the method you actually use.
+    </li>
+    <li>
+      <strong>Verizon fees and unlocks.</strong> Verizon adds recurring per-line charges on top of the plan rate, and a
+      promo phone stays locked until paid off. Emtido includes both.
+    </li>
+    <li>
+      <strong>How many phones you upgrade.</strong> On a four-line account, financing one phone means any required plan
+      upgrade still applies to the three lines that get no new phone. Financing two to four phones adds buyouts,
+      trade-ins and upfront tax for each one. Adjust <code>financed_phones_count</code> to see where the break-even
+      moves.
+    </li>
+  </ul>
+  <p>
+    When your horizon is shorter than the credit term, Emtido shows two rows:{' '}
+    <strong>Leave at Month 24 (owe remaining balance)</strong> and <strong>Stay Full 36-Month Term</strong>.
+  </p>
+
+  <div class="my-5">
+    <FreePhoneTrapCalculator
+      client:load
+      isolated
+      plans={p.plans}
+      phones={p.phones}
+      defaultPhoneSlug="pixel-pro"
+      perkCatalog={p.perkCatalog}
+      taxStates={p.taxStates}
+      initialHousehold={pixelHousehold}
+      ssrNow={p.ssrNow}
+      caption="One line, one financed current Pixel Pro, 24-month horizon: leaving at month 24 with the remaining balance vs. staying the full 36-month term."
+    />
+  </div>
+
+  <h2>Low-cost plans for unlocked Android phones</h2>
+  <p>
+    These bring-your-own-device plans pair well with an unlocked Galaxy or Pixel. Ranking depends on your lines, state
+    and payment method.
+  </p>
+
+  <div class="my-5">
+    <EngineTable
+      client:load
+      isolated
+      plans={p.plans}
+      planIds={byodAndroidPlans}
+      perkCatalog={p.perkCatalog}
+      taxStates={p.taxStates}
+      phones={p.phones}
+      initialHousehold={byodAndroidHousehold}
+      ssrNow={p.ssrNow}
+      caption="Low-cost BYOD MVNO plans for unlocked Galaxy S and Pixel buyers, ranked by total cost at your settings."
+    />
+  </div>
+
+  <h2>How to run your own audit</h2>
+  <ol>
+    <li>Set your real line count, state and payment method.</li>
+    <li>
+      Enter what your current phone would sell for privately (or via an instant manufacturer trade-in) in the resale
+      field — Emtido automatically models each carrier promo's instant vs. monthly bill-credit structure.
+    </li>
+    <li>Pick the horizon you expect to keep the new phone, and read both rows if it is shorter than the credit term.</li>
+  </ol>
+
+  <h2>When the carrier Android promo actually wins</h2>
+  <p>Emtido earns no commission from any carrier, so here is when the promo comes out ahead:</p>
+  <ul>
+    <li>
+      <strong>Several lines already on the eligible tier.</strong> A household that would keep top-tier postpaid service
+      anyway adds no upgrade cost.
+    </li>
+    <li>
+      <strong>Old phones with little resale value.</strong> Older Android phones that would sell for very little
+      privately can be worth far more as carrier trade-in credit.
+    </li>
+    <li>
+      <strong>A firm 36-month commitment.</strong> If nobody plans to switch carriers, forfeited credits are not a risk.
+    </li>
+  </ul>
+  <p>
+    If all three apply, the promo can win. If any one does not, run the numbers above before you sign. Every formula is
+    in <a href="/methodology/">our methodology</a>, our funding rules are on{' '}
+    <a href="/editorial-independence/">editorial independence</a>, and fixes are logged on{' '}
+    <a href="/corrections/">corrections</a>.
+  </p>
+
+  <blockquote>
+    <p class="font-semibold text-slate-900">The 5 Hidden Math Traps</p>
+    <ul class="mt-2">
+      <li>
+        <strong>Treating monthly credits like an instant trade-in.</strong> Only an instant trade-in lowers the buyout.
+        Monthly credits disappear when you leave.
+      </li>
+      <li>
+        <strong>Double-counting the exit.</strong> Adding forfeited credits on top of the remaining balance overstates
+        the cost of leaving.
+      </li>
+      <li>
+        <strong>Guessing at resale value.</strong> Fast Android depreciation makes real resale value the deciding input,
+        so it should be entered, not assumed.
+      </li>
+      <li>
+        <strong>Comparing against the cheapest plan.</strong> The promo's required tier, or a T-Mix Pick given up, is
+        part of the phone's cost.
+      </li>
+      <li>
+        <strong>Pricing only one phone.</strong> Upgrading one vs. several phones in a family moves the break-even
+        point.
+      </li>
+    </ul>
+  </blockquote>
+
+  <h2>Frequently Asked Questions</h2>
+  <div class="space-y-4">
+    <div>
+      <h3>Is a carrier "free" Galaxy or Pixel actually free?</h3>
+      <p>
+        No. You finance the full retail price and the trade-in is usually paid as monthly bill credits. The credits
+        cover the cost only if you keep the eligible plan for the full term.
+      </p>
+    </div>
+    <div>
+      <h3>Is an instant trade-in better than carrier bill credits?</h3>
+      <p>
+        For flexibility, usually. An instant trade-in lowers the principal you would owe if you left early. Monthly
+        credits stop when you leave. Which costs less overall depends on the amounts, shown in the calculator.
+      </p>
+    </div>
+    <div>
+      <h3>Should I take the carrier's "any condition" trade-in?</h3>
+      <p>
+        Compare it with what your phone would sell for privately. Enter that value in the calculator to see which path
+        comes out ahead.
+      </p>
+    </div>
+    <div>
+      <h3>When does a carrier-financed Android phone unlock?</h3>
+      <p>
+        Only after it is paid off. T-Mobile also requires at least 40 days of service and AT&amp;T at least 60 days since
+        purchase.
+      </p>
+    </div>
+    <div>
+      <h3>Do unlocked Galaxy and Pixel phones work on MVNOs?</h3>
+      <p>
+        Generally yes. Check the MVNO's device compatibility tool before you buy, since band and feature support varies.
+      </p>
+    </div>
+    <div>
+      <h3>When does the carrier promo make sense for Android?</h3>
+      <p>
+        When your household already pays for the eligible tier, your old phones have little resale value, and you plan
+        to stay for the full term.
+      </p>
+    </div>
+  </div>
+</GuideLayout>

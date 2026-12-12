@@ -14,12 +14,13 @@ import {
   hostNetworkLabel,
 } from '../lib/markdown-receipt';
 import { taxRowFor } from '../lib/taxes';
+import { US_STATE_CODES } from '../schemas/common';
 import type { HouseholdInput } from '../schemas/household';
 import type { Phone } from '../schemas/phone';
 import type { StateWirelessTaxes } from '../schemas/state-taxes';
 import type { StreamingPerk } from '../schemas/streaming-perk';
 import type { WirelessPlan } from '../schemas/wireless-plan';
-import { buildShareUrl } from '../state/household';
+import { buildShareUrl, buildSyncedPathUrl } from '../state/household';
 import AddToCalendar from './calculators/AddToCalendar';
 import FreshnessBadge from './FreshnessBadge';
 import OutboundCta from './OutboundCta';
@@ -35,6 +36,8 @@ interface Props {
   initialHousehold: HouseholdInput;
   ssrNow: number;
   caption?: string | undefined;
+  /** When true, holds independent local scenario state + inline tweak bar (for multi-table Core Pages). */
+  isolated?: boolean | undefined;
 }
 
 function sumField(months: readonly MonthBreakdown[], key: keyof Omit<MonthBreakdown, 'month'>): number {
@@ -52,11 +55,16 @@ export default function EngineTable({
   initialHousehold,
   ssrNow,
   caption,
+  isolated = false,
 }: Props) {
   const now = useClientNow(ssrNow);
-  const [household] = useHousehold(initialHousehold);
+  const [sharedHousehold] = useHousehold(initialHousehold);
+  const [localHousehold, setLocalHousehold] = useState<HouseholdInput>(initialHousehold);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [copiedMd, setCopiedMd] = useState(false);
+
+  const household = isolated ? localHousehold : sharedHousehold;
+  const patchLocal = (patch: Partial<HouseholdInput>) => setLocalHousehold((prev) => ({ ...prev, ...patch }));
 
   const scopedPlans = planIds ? plans.filter((p) => planIds.includes(p.id)) : plans;
   const { row, missing } = taxRowFor(taxStates, household.state);
@@ -84,6 +92,84 @@ export default function EngineTable({
 
   return (
     <div class="space-y-3" data-engine-table data-as-of={isoDate(now)}>
+      {isolated && (
+        <div class="flex flex-wrap items-center gap-2 rounded border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700">
+          <label class="inline-flex items-center gap-1">
+            Lines
+            <select
+              value={String(household.lines)}
+              onChange={(e) => patchLocal({ lines: Number((e.currentTarget as HTMLSelectElement).value) })}
+              class="rounded border border-slate-300 bg-white px-1.5 py-1 text-xs"
+            >
+              {[1, 2, 3, 4].map((n) => (
+                <option key={n} value={String(n)}>
+                  {n}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label class="inline-flex items-center gap-1">
+            State
+            <select
+              value={household.state}
+              onChange={(e) =>
+                patchLocal({ state: (e.currentTarget as HTMLSelectElement).value as HouseholdInput['state'] })
+              }
+              class="rounded border border-slate-300 bg-white px-1.5 py-1 text-xs"
+            >
+              {US_STATE_CODES.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label class="inline-flex items-center gap-1">
+            AutoPay
+            <select
+              value={household.autopay}
+              onChange={(e) =>
+                patchLocal({ autopay: (e.currentTarget as HTMLSelectElement).value as HouseholdInput['autopay'] })
+              }
+              class="rounded border border-slate-300 bg-white px-1.5 py-1 text-xs"
+            >
+              <option value="ach">ACH</option>
+              <option value="debit">Debit</option>
+              <option value="credit">Credit</option>
+              <option value="none">None</option>
+            </select>
+          </label>
+          <label class="inline-flex items-center gap-1">
+            Horizon
+            <select
+              value={String(household.horizon_months)}
+              onChange={(e) => patchLocal({ horizon_months: Number((e.currentTarget as HTMLSelectElement).value) })}
+              class="rounded border border-slate-300 bg-white px-1.5 py-1 text-xs"
+            >
+              <option value="12">12 mo</option>
+              <option value="24">24 mo</option>
+              <option value="36">36 mo</option>
+            </select>
+          </label>
+          <label class="inline-flex items-center gap-1">
+            Status
+            <select
+              value={household.is_port_in ? 'port' : 'existing'}
+              onChange={(e) => patchLocal({ is_port_in: (e.currentTarget as HTMLSelectElement).value === 'port' })}
+              class="rounded border border-slate-300 bg-white px-1.5 py-1 text-xs"
+            >
+              <option value="port">Switching</option>
+              <option value="existing">Existing</option>
+            </select>
+          </label>
+          <a
+            href={buildSyncedPathUrl('/us/wireless/', household)}
+            class="ml-auto font-medium text-slate-900 underline hover:text-slate-600"
+          >
+            Open full calculator →
+          </a>
+        </div>
+      )}
       <div class="flex flex-wrap items-center justify-between gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700">
         <div>
           {caption && <div class="mb-0.5 font-semibold text-slate-900">{caption}</div>}

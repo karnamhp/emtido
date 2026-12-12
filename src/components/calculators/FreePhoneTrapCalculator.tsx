@@ -8,12 +8,13 @@ import { compareFreePhoneTrap } from '../../engines/wireless-tco';
 import { isoDate, usd } from '../../lib/format';
 import { formatFreePhoneMarkdownReceipt } from '../../lib/markdown-receipt';
 import { taxRowFor } from '../../lib/taxes';
+import { US_STATE_CODES } from '../../schemas/common';
 import type { HouseholdInput } from '../../schemas/household';
 import type { Phone } from '../../schemas/phone';
 import type { StateWirelessTaxes } from '../../schemas/state-taxes';
 import type { StreamingPerk } from '../../schemas/streaming-perk';
 import type { WirelessPlan } from '../../schemas/wireless-plan';
-import { buildShareUrl } from '../../state/household';
+import { buildShareUrl, buildSyncedPathUrl } from '../../state/household';
 import FreshnessBadge from '../FreshnessBadge';
 import OutboundCta from '../OutboundCta';
 import { useClientNow, useHousehold } from '../hooks';
@@ -29,6 +30,8 @@ interface Props {
   initialHousehold: HouseholdInput;
   ssrNow: number;
   caption?: string | undefined;
+  /** When true, holds independent local scenario state + inline tweak bar (for multi-calculator Core Pages). */
+  isolated?: boolean | undefined;
 }
 
 function formatUnlockPolicy(minDays: number, requiresPaidOff: boolean): string {
@@ -46,10 +49,18 @@ export default function FreePhoneTrapCalculator({
   initialHousehold,
   ssrNow,
   caption,
+  isolated = false,
 }: Props) {
   const now = useClientNow(ssrNow);
-  const [h] = useHousehold(initialHousehold);
+  const [sharedH] = useHousehold(initialHousehold);
+  const [localH, setLocalH] = useState<HouseholdInput>({
+    ...initialHousehold,
+    phone: initialHousehold.phone ?? defaultPhoneSlug ?? phones[0]?.slug ?? null,
+  });
   const [copiedMd, setCopiedMd] = useState(false);
+
+  const h = isolated ? localH : sharedH;
+  const patchLocal = (patch: Partial<HouseholdInput>) => setLocalH((prev) => ({ ...prev, ...patch }));
 
   const phone =
     phones.find((p) => p.slug === h.phone) ??
@@ -80,7 +91,101 @@ export default function FreePhoneTrapCalculator({
   };
 
   return (
-    <div class="space-y-6" data-as-of={isoDate(now)}>
+    <div class="space-y-4" data-as-of={isoDate(now)}>
+      {isolated && (
+        <div class="flex flex-wrap items-center gap-2 rounded border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700">
+          <label class="inline-flex items-center gap-1">
+            Phone
+            <select
+              value={phone.slug}
+              onChange={(e) => patchLocal({ phone: (e.currentTarget as HTMLSelectElement).value })}
+              class="rounded border border-slate-300 bg-white px-1.5 py-1 text-xs"
+            >
+              {phones.map((p) => (
+                <option key={p.slug} value={p.slug}>
+                  {p.maker_name} {p.model_name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label class="inline-flex items-center gap-1">
+            Lines
+            <select
+              value={String(h.lines)}
+              onChange={(e) => {
+                const lines = Number((e.currentTarget as HTMLSelectElement).value);
+                patchLocal({ lines, financed_phones_count: Math.min(h.financed_phones_count, lines) });
+              }}
+              class="rounded border border-slate-300 bg-white px-1.5 py-1 text-xs"
+            >
+              {[1, 2, 3, 4].map((n) => (
+                <option key={n} value={String(n)}>
+                  {n}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label class="inline-flex items-center gap-1">
+            Phones
+            <select
+              value={String(financedCount)}
+              onChange={(e) => patchLocal({ financed_phones_count: Number((e.currentTarget as HTMLSelectElement).value) })}
+              class="rounded border border-slate-300 bg-white px-1.5 py-1 text-xs"
+            >
+              {Array.from({ length: Math.min(h.lines, 4) }, (_, idx) => idx + 1).map((n) => (
+                <option key={n} value={String(n)}>
+                  {n}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label class="inline-flex items-center gap-1">
+            State
+            <select
+              value={h.state}
+              onChange={(e) => patchLocal({ state: (e.currentTarget as HTMLSelectElement).value as HouseholdInput['state'] })}
+              class="rounded border border-slate-300 bg-white px-1.5 py-1 text-xs"
+            >
+              {US_STATE_CODES.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label class="inline-flex items-center gap-1">
+            Horizon
+            <select
+              value={String(h.horizon_months)}
+              onChange={(e) => patchLocal({ horizon_months: Number((e.currentTarget as HTMLSelectElement).value) })}
+              class="rounded border border-slate-300 bg-white px-1.5 py-1 text-xs"
+            >
+              <option value="24">24 mo</option>
+              <option value="36">36 mo</option>
+            </select>
+          </label>
+          <label class="inline-flex items-center gap-1">
+            Resale $
+            <input
+              type="number"
+              min={0}
+              step="50"
+              value={h.old_phone_resale_value}
+              onInput={(e) => {
+                const v = Number((e.currentTarget as HTMLInputElement).value);
+                if (Number.isFinite(v) && v >= 0) patchLocal({ old_phone_resale_value: v });
+              }}
+              class="w-20 rounded border border-slate-300 bg-white px-1.5 py-1 text-xs"
+            />
+          </label>
+          <a
+            href={buildSyncedPathUrl('/us/wireless/free-phone-calculator/', h)}
+            class="ml-auto font-medium text-slate-900 underline hover:text-slate-600"
+          >
+            Open full calculator →
+          </a>
+        </div>
+      )}
       {/* Active audit summary header */}
       <div class="flex flex-wrap items-center justify-between gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs text-slate-700">
         <div>

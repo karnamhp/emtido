@@ -1,0 +1,343 @@
+---
+import GuideLayout from '../../../../../layouts/GuideLayout.astro';
+import EngineTable from '../../../../../components/EngineTable';
+import FreePhoneTrapCalculator from '../../../../../components/calculators/FreePhoneTrapCalculator';
+import LiveFigure from '../../../../../components/LiveFigure';
+import { islandProps } from '../../../../../lib/page-props';
+import { DEFAULT_HOUSEHOLD } from '../../../../../state/household';
+
+const p = islandProps();
+const attValue = p.plansById['att-value-2-0']!;
+const attPremium = p.plansById['att-premium-2-0']!;
+
+const singleIphoneHousehold = {
+  ...DEFAULT_HOUSEHOLD,
+  lines: 1,
+  horizon_months: 36,
+  state: 'TX' as const,
+  autopay: 'ach' as const,
+  is_port_in: false,
+  phone: 'iphone-standard',
+  financed_phones_count: 1,
+  old_phone_resale_value: 350,
+};
+
+const familyIphoneProHousehold = {
+  ...DEFAULT_HOUSEHOLD,
+  lines: 4,
+  horizon_months: 24,
+  state: 'TX' as const,
+  autopay: 'credit' as const,
+  is_port_in: false,
+  phone: 'iphone-pro',
+  financed_phones_count: 2,
+  old_phone_resale_value: 450,
+};
+
+const stayVsLeavePlansHousehold = {
+  ...DEFAULT_HOUSEHOLD,
+  lines: 1,
+  horizon_months: 36,
+  state: 'TX' as const,
+  autopay: 'ach' as const,
+  is_port_in: false,
+};
+
+const stayVsLeavePlans = [
+  'att-premium-2-0',
+  'verizon-unlimited-ultimate',
+  't-mix-more',
+  'visible-plus',
+  'usm-unlimited-premium',
+  'mint-unlimited',
+];
+
+const related = [
+  { href: '/us/wireless/compare/free-android-phone-trap/', label: 'Free Android phone trap: carrier Galaxy and Pixel promos vs. unlocked' },
+  { href: '/us/wireless/compare/verizon-vs-visible-us-mobile/', label: 'Verizon vs. Visible and US Mobile' },
+  { href: '/us/wireless/compare/t-mobile-t-mix-vs-mvnos/', label: 'T-Mobile T-Mix vs. MVNOs' },
+];
+---
+<GuideLayout
+  title="Free iPhone Bill Credits vs. Unlocked + MVNO: True Cost"
+  description="Audit carrier 'free' iPhone bill credits against an unlocked iPhone on an MVNO, with early payoff, plan-tier lock-in and upfront sales tax counted."
+  h1='Are Carrier "Free" iPhone 36-Month Bill Credits Worth It vs. Unlocked + MVNO?'
+  subtitle="A stay-or-leave audit for AT&T, Verizon and T-Mobile households before you sign a 24- or 36-month installment agreement."
+  related={related}
+>
+  <h2>What this page does</h2>
+  <p>
+    A carrier "iPhone On Us" deal is not a free phone. It is an installment agreement for the full retail price, paired
+    with monthly bill credits that only pay off if you keep a qualifying plan for the whole term. Emtido prices both
+    sides of the decision the same way: the carrier promo path, and the path where you buy the current flagship iPhone
+    unlocked (outright or financed directly) and pair it with an MVNO or flanker plan.
+  </p>
+  <p>
+    Start with a single line and a single phone over a 36-month horizon. The calculator below shows the active iPhone
+    generation, storage tier and retail price automatically.
+  </p>
+
+  <div class="my-5">
+    <FreePhoneTrapCalculator
+      client:load
+      isolated
+      plans={p.plans}
+      phones={p.phones}
+      defaultPhoneSlug="iphone-standard"
+      perkCatalog={p.perkCatalog}
+      taxStates={p.taxStates}
+      initialHousehold={singleIphoneHousehold}
+      ssrNow={p.ssrNow}
+      caption="One line, one financed current-generation iPhone, 36 months: carrier bill-credit promo vs. unlocked iPhone on an MVNO, with tax and fees included."
+    />
+  </div>
+
+  <h2>How bill-credit lock-in actually works</h2>
+
+  <h3>The installment agreement behind the "free" phone</h3>
+  <p>
+    When you accept the promo, the carrier finances the full retail price over 24 or 36 months. Each month it charges an
+    installment and applies a bill credit that offsets some or all of it. The credits are conditional. Cancel a line,
+    port out, drop below the eligible plan, or pay the device off early, and the remaining credits stop. Whatever
+    principal is left becomes due right away.
+  </p>
+
+  <h3>What leaving early really costs</h3>
+  <p>Emtido calculates the early-exit buyout at month <em>k</em> as:</p>
+  <p>
+    <code>buyout(k) = (MSRP - down - instant_trade_in) * (1 - k / term)</code>
+  </p>
+  <p>
+    That is the remaining retail principal, nothing more. The credits you forfeit are shown as an information label
+    beside the buyout, not added to it. Many comparison tools add the lost credits on top of the remaining balance,
+    which counts the same money twice and makes leaving look more expensive than it is.
+  </p>
+
+  <h2>The hidden plan upgrade tax</h2>
+  <p>
+    Most "free" iPhone promos list a set of eligible plans (<code>eligible_plan_ids</code>), usually the middle or top
+    tier. If you currently pay for an entry tier, the promo quietly includes a plan upgrade on every line for the whole
+    credit term.
+  </p>
+  <p>
+    On AT&amp;T, for example, the monthly rate for a single line in Texas with ACH AutoPay is{' '}
+    <LiveFigure
+      client:load
+      isolated
+      inline
+      plan={attValue}
+      figure="monthly_after_intro"
+      perkCatalog={p.perkCatalog}
+      taxStates={p.taxStates}
+      phones={p.phones}
+      initialHousehold={stayVsLeavePlansHousehold}
+      ssrNow={p.ssrNow}
+    />{' '}
+    on Value 2.0 and{' '}
+    <LiveFigure
+      client:load
+      isolated
+      inline
+      plan={attPremium}
+      figure="monthly_after_intro"
+      perkCatalog={p.perkCatalog}
+      taxStates={p.taxStates}
+      phones={p.phones}
+      initialHousehold={stayVsLeavePlansHousehold}
+      ssrNow={p.ssrNow}
+    />{' '}
+    on Premium 2.0. If a promo requires the higher tier, that gap is part of the phone's real price, multiplied across
+    lines and months. Emtido adds it automatically when a promo restricts eligible plans.
+  </p>
+  <p>
+    T-Mobile works differently. On T-Mix plans, a device promo can use up a Pick that would otherwise go to a bundled
+    streaming perk. Emtido treats that perk as given up, so the "free" phone is not credited with value you no longer
+    receive.
+  </p>
+
+  <h2>Count your old iPhone the same way on both paths</h2>
+  <p>
+    Carrier promos often credit your trade-in generously, sometimes more than the old phone is worth on the open market.
+    Many calculators credit that trade-in on the carrier path and value the same phone at nothing on the unlocked path.
+    That tilts every result toward the carrier.
+  </p>
+  <p>
+    Emtido applies an editable <code>old_phone_resale_value</code> to each financed phone on the Unlocked + MVNO path,
+    so your old iPhone counts on both sides. When a carrier advertises an inflated promo trade-in, enter what the phone
+    would actually fetch on Swappa or through Apple's trade-in program.
+  </p>
+
+  <h2>Sales tax and unlock rules</h2>
+
+  <h3>Sales tax lands on the full retail price, upfront</h3>
+  <p>
+    In most states, sales tax on a financed phone is charged on the full retail price at the start, even when bill
+    credits will later cover the installments. Buying unlocked triggers the same tax on the same price. Emtido applies
+    your state and local rate to both paths at month one. See how your state treats wireless taxes on{' '}
+    <a href="/us/wireless/state-taxes/">our state tax guide</a>.
+  </p>
+
+  <h3>A carrier-financed iPhone is locked until it is paid off</h3>
+  <ul>
+    <li>
+      <strong>Verizon:</strong> Since its January 2026 policy change, a postpaid phone unlocks only once it is paid off.
+      The earlier automatic unlock after a fixed number of days no longer applies.
+    </li>
+    <li>
+      <strong>T-Mobile:</strong> The phone must be active on the line for at least 40 days and fully paid off.
+    </li>
+    <li>
+      <strong>AT&amp;T:</strong> The phone must have been bought at least 60 days earlier and fully paid off, and you
+      request the unlock.
+    </li>
+  </ul>
+  <p>
+    A factory-unlocked iPhone works on any compatible carrier from day one and can hold two active eSIMs, which helps
+    with travel plans.
+  </p>
+
+  <h2>Families: the 24-month exit vs. the 36-month stay</h2>
+  <p>
+    When your horizon is shorter than the credit term, Emtido shows two rows instead of one:{' '}
+    <strong>Leave at Month 24 (owe remaining balance)</strong> and <strong>Stay Full 36-Month Term</strong>.
+  </p>
+  <p>
+    Families also rarely upgrade every line at once. The <code>financed_phones_count</code> setting (from one up to your
+    number of lines) changes how many buyouts, trade-ins and tax bills are in the math. On AT&amp;T, the payment method
+    matters as well: a bank account, a debit card and most credit cards earn different AutoPay discounts, so check the
+    payment toggle.
+  </p>
+
+  <div class="my-5">
+    <FreePhoneTrapCalculator
+      client:load
+      isolated
+      plans={p.plans}
+      phones={p.phones}
+      defaultPhoneSlug="iphone-pro"
+      perkCatalog={p.perkCatalog}
+      taxStates={p.taxStates}
+      initialHousehold={familyIphoneProHousehold}
+      ssrNow={p.ssrNow}
+      caption="Four lines, two financed current iPhone Pro models, 24-month horizon (Credit Card AutoPay): compare leaving at month 24 with the remaining balance against staying the full 36-month term."
+    />
+  </div>
+
+  <h2>When the carrier "free" iPhone actually wins</h2>
+  <p>Emtido earns no commission from any carrier, so here is when staying is the better deal:</p>
+  <ul>
+    <li>
+      <strong>You already pay for the eligible tier.</strong> A four-line family that keeps a top postpaid plan for
+      priority data or bundled streaming adds no upgrade cost.
+    </li>
+    <li>
+      <strong>Your old phone has little resale value.</strong> An older or damaged iPhone that would sell for very
+      little privately can be worth more as a carrier trade-in.
+    </li>
+    <li>
+      <strong>You will stay all 36 months.</strong> If you are confident you will not switch, the forfeited-credit risk
+      disappears.
+    </li>
+  </ul>
+
+  <p>Compare the carriers' eligible tiers with common MVNO pairings for an unlocked iPhone:</p>
+
+  <div class="my-5">
+    <EngineTable
+      client:load
+      isolated
+      plans={p.plans}
+      planIds={stayVsLeavePlans}
+      perkCatalog={p.perkCatalog}
+      taxStates={p.taxStates}
+      phones={p.phones}
+      initialHousehold={stayVsLeavePlansHousehold}
+      ssrNow={p.ssrNow}
+      caption="Top Big 3 tiers often required by iPhone promos, ranked against MVNO plans that pair with an unlocked iPhone."
+    />
+  </div>
+
+  <h2>How to run your own audit</h2>
+  <ol>
+    <li>Set your real line count, state and payment method.</li>
+    <li>Enter your old phone's honest resale value.</li>
+    <li>Choose the horizon you expect to keep your next phone, not the promo term.</li>
+    <li>Read both rows when the horizon is shorter than the term.</li>
+  </ol>
+  <p>
+    Every formula is documented in <a href="/methodology/">our methodology</a>. Our funding and conflict rules are on{' '}
+    <a href="/editorial-independence/">editorial independence</a>, and fixes are logged on{' '}
+    <a href="/corrections/">corrections</a>.
+  </p>
+
+  <blockquote>
+    <p class="font-semibold text-slate-900">The 5 Hidden Math Traps</p>
+    <ul class="mt-2">
+      <li>
+        <strong>Double-counting the exit.</strong> Adding forfeited credits on top of the remaining balance overstates
+        the cost of leaving. Emtido charges remaining principal only.
+      </li>
+      <li>
+        <strong>One-sided trade-ins.</strong> Crediting your old iPhone on the carrier path but valuing it at nothing on
+        the unlocked path biases the result.
+      </li>
+      <li>
+        <strong>Ignoring the required plan tier.</strong> Comparing the promo against the carrier's cheapest plan hides
+        the upgrade you must keep for the whole term.
+      </li>
+      <li>
+        <strong>Skipping upfront sales tax.</strong> Tax on the full retail price is due at the start on both paths in
+        most states.
+      </li>
+      <li>
+        <strong>Single-row horizons.</strong> Showing only the 36-month result hides what you owe if you leave at month
+        24.
+      </li>
+    </ul>
+  </blockquote>
+
+  <h2>Frequently Asked Questions</h2>
+  <div class="space-y-4">
+    <div>
+      <h3>Is a carrier "free" iPhone actually free?</h3>
+      <p>
+        No. You finance the full retail price and receive monthly bill credits. If you keep the eligible plan for the
+        full term, the credits can cover the installments. If you leave early, the remaining principal is due.
+      </p>
+    </div>
+    <div>
+      <h3>What do I owe if I leave a 36-month promo early?</h3>
+      <p>
+        The remaining retail principal after any down payment and instant trade-in, reduced in proportion to the months
+        already paid. The calculator above shows the figure for your phone and exit month.
+      </p>
+    </div>
+    <div>
+      <h3>Do I pay sales tax on a "free" iPhone?</h3>
+      <p>
+        In most states, yes. Tax is usually charged on the full retail price upfront. Check your state on{' '}
+        <a href="/us/wireless/state-taxes/">our state tax guide</a>.
+      </p>
+    </div>
+    <div>
+      <h3>Can I unlock a carrier-financed iPhone before it is paid off?</h3>
+      <p>
+        Generally no. Verizon, T-Mobile and AT&amp;T all require the phone to be paid off, and T-Mobile and AT&amp;T
+        also set minimum waiting periods.
+      </p>
+    </div>
+    <div>
+      <h3>Why does Emtido ask for my old phone's resale value?</h3>
+      <p>
+        So your old iPhone counts on both paths. Without it, the unlocked option is charged for a phone you could sell.
+      </p>
+    </div>
+    <div>
+      <h3>When should I stay with my carrier's iPhone promo?</h3>
+      <p>
+        When you already pay for the eligible plan tier, your trade-in has little private resale value, and you expect
+        to stay for the full term.
+      </p>
+    </div>
+  </div>
+</GuideLayout>

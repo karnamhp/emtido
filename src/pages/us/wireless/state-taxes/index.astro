@@ -1,0 +1,231 @@
+---
+import GuideLayout from '../../../../layouts/GuideLayout.astro';
+import EngineTable from '../../../../components/EngineTable';
+import StateTaxHubTable from '../../../../components/calculators/StateTaxHubTable';
+import { islandProps } from '../../../../lib/page-props';
+import { DEFAULT_HOUSEHOLD } from '../../../../state/household';
+
+const p = islandProps();
+
+const taxStructureHousehold = {
+  ...DEFAULT_HOUSEHOLD,
+  lines: 2,
+  horizon_months: 24,
+  state: 'TX' as const,
+  autopay: 'ach' as const,
+  is_port_in: true,
+};
+
+const taxStructurePlans = [
+  'visible-plus',
+  'cricket-select-unlimited',
+  'metro-byod-unlimited',
+  'usm-unlimited-starter',
+  't-mix-standard',
+  'verizon-unlimited-plus',
+  'att-extra-2-0',
+  'mint-unlimited',
+  'tello-unlimited',
+  'fi-unlimited-essentials',
+];
+
+const related = [
+  { href: '/us/wireless/compare/free-iphone-trap/', label: 'Free iPhone trap: what a "free" carrier iPhone really costs' },
+  { href: '/us/wireless/compare/t-mobile-t-mix-vs-mvnos/', label: 'T-Mobile T-Mix vs. top MVNOs: 1 to 4 line true cost' },
+  { href: '/methodology/', label: 'How Emtido calculates total cost' },
+];
+---
+<GuideLayout
+  title="Cell Phone Taxes & Fees by State: 50-State + DC Hub"
+  description="See how wireless taxes, 911 fees, carrier surcharges and phone sales tax change your real bill in all 50 states and DC. Open-source, commission-blind math."
+  h1="Wireless Taxes and Fees by State: Why Your Bill Isn't the Advertised Price"
+  subtitle="Government taxes, carrier fees, taxes-included plans and upfront phone sales tax, separated and itemized for all 50 states and DC."
+  related={related}
+>
+  <p>
+    The price on a wireless plan's landing page is a starting point, not a bill. Between the advertised monthly rate and
+    the charge on your bank statement sit four separate layers: government wireless taxes, carrier-imposed fees, the
+    difference between taxes-included and taxes-excluded plans, and sales tax on any phone you buy. Most calculators
+    blend these into one vague "plus taxes and fees" line, or skip them. Emtido itemizes each one, by state, so you can
+    see exactly where the gap comes from.
+  </p>
+
+  <h2>Start with your state</h2>
+
+  <div class="my-5">
+    <StateTaxHubTable
+      client:load
+      taxStates={p.taxStates}
+      sourceUrl={p.taxSourceUrl}
+      verifiedAt={p.taxVerifiedAt}
+      ssrNow={p.ssrNow}
+      defaultLines={2}
+      defaultMonthlyBase={100}
+      defaultPhoneMsrp={1000}
+      caption="Combined federal, state and local wireless taxes plus device sales tax for all 50 states and DC, applied to the plan base and phone price you choose."
+    />
+  </div>
+
+  <p>
+    Sort the table by combined wireless rate and the spread between states is immediately visible. Two households on the
+    identical plan, with identical phones, can pay noticeably different amounts every month purely because of where they
+    live. That difference compounds over a 24- or 36-month comparison, which is why Emtido asks for your state before
+    ranking anything.
+  </p>
+
+  <h2>Layer 1: Government wireless taxes and surcharges</h2>
+  <p>
+    These are the charges a government actually levies. They include the Federal Universal Service Fund (USF)
+    contribution, state and local wireless and telecom taxes, state and local sales taxes where they apply to wireless
+    service, and 911 and 988 fees.
+  </p>
+  <p>
+    Many states charge 911 (and, where adopted, 988) fees as a flat amount per line rather than as a percentage.
+    Emtido's tax data comes from the Tax Foundation's annual wireless tax study, whose combined wireless methodology
+    already converts those flat per-line fees into the combined percentage for each state. Emtido applies that combined
+    rate once and does not add a separate 911 line on top, so 911 fees are never counted twice.
+  </p>
+
+  <h2>Layer 2: Carrier-imposed fees (not taxes)</h2>
+  <p>
+    The Big 3 postpaid carriers add their own recurring per-line charges, with names such as "Regulatory Programs Fee,"
+    "Telco Recovery Fee," "Administrative and Telco Recovery Charge" or "Administrative Fee." These appear in the "Taxes
+    &amp; Fees" section of the bill, and they look official, but they are not government taxes. The carrier sets them
+    and can change them.
+  </p>
+  <p>Two details matter for your total:</p>
+  <ul>
+    <li>
+      <strong>They are charged per line.</strong> A four-line account pays the fee four times, every month, for the full
+      comparison period.
+    </li>
+    <li>
+      <strong>They sit inside the taxable base.</strong> On a taxes-excluded plan, the carrier fee is added before
+      percentage wireless taxes are calculated, so you pay tax on the fee as well as on the plan.
+    </li>
+  </ul>
+  <p>
+    Emtido lists each carrier's fee as its own line item and applies your state's percentage taxes to the plan price
+    plus that fee.
+  </p>
+
+  <h2>Layer 3: Taxes-included vs. taxes-excluded plans</h2>
+  <p>
+    Plans fall into two billing structures, and comparing one against the other without adjusting is the most common way
+    price comparisons mislead.
+  </p>
+  <p>
+    <strong>Taxes-excluded plans</strong> quote a price before taxes and fees. Big 3 postpaid plans work this way, as do
+    several prepaid and MVNO brands, including Mint Mobile, Tello and Google Fi. Your real monthly cost is the plan
+    price, plus any carrier fee, plus your state's combined percentage on both.
+  </p>
+  <p>
+    <strong>Taxes-included plans</strong> quote a price that already covers taxes and regulatory fees. Flanker brands
+    and MVNOs such as Visible, Cricket, Metro and US Mobile price this way. The figure you see is close to the figure
+    you pay, wherever you live.
+  </p>
+  <p>
+    The practical effect: in a high-tax state, a taxes-excluded plan that looks slightly cheaper on a landing page can
+    cost more than a taxes-included plan once both are converted to cash out of pocket. In a low-tax state, the gap can
+    shrink or reverse. The only reliable comparison is total cash for your state and line count.
+  </p>
+
+  <div class="my-5">
+    <EngineTable
+      client:load
+      isolated
+      plans={p.plans}
+      planIds={taxStructurePlans}
+      perkCatalog={p.perkCatalog}
+      taxStates={p.taxStates}
+      phones={p.phones}
+      initialHousehold={taxStructureHousehold}
+      ssrNow={p.ssrNow}
+      caption="Two-line, 24-month total cash for taxes-included and taxes-excluded plans, with carrier fees and state taxes applied; change the state to see the order shift."
+    />
+  </div>
+
+  <h2>Layer 4: Sales tax on a "free" phone</h2>
+  <p>
+    A carrier phone promoted as "free" is usually a phone bought on a device installment plan and offset by monthly bill
+    credits. In most states, sales tax on that phone is calculated on the full retail price, not on the price after
+    credits, and it is due at checkout. That creates a Month-1 cash cost many shoppers don't expect, often alongside an
+    activation or device connection charge.
+  </p>
+  <p>
+    Emtido shows this as part of upfront cash due, separate from the monthly bill, and keeps the credits on their own
+    schedule. If you leave before the credits finish, the remaining credits stop and the remaining device balance comes
+    due. Our phone promo guides walk through that math in detail.
+  </p>
+
+  <h2>How Emtido uses all four layers</h2>
+  <p>
+    Every ranking on <a href="/us/wireless/">the main wireless calculator</a> runs your inputs through the same steps:
+    plan price for your line count, AutoPay discount for the payment method you actually use (ACH bank account, debit
+    card or credit card), carrier fees per line, your state's combined wireless rate where the plan is taxes-excluded,
+    and device sales tax upfront. The formulas and data are open source, and the full method is on{' '}
+    <a href="/methodology/">our methodology page</a>. If you find a rate that has changed,{' '}
+    <a href="/corrections/">corrections</a> explains how we log and fix it.
+  </p>
+
+  <blockquote>
+    <p class="font-semibold text-slate-900">Three things most calculators get wrong about wireless taxes</p>
+    <ol class="mt-2">
+      <li>
+        <strong>Double-counting 911 fees.</strong> Adding a flat 911 fee on top of a combined rate that already includes
+        it inflates every taxes-excluded plan. Emtido uses the Tax Foundation's combined figure, where flat 911 and 988
+        fees are already converted, and adds nothing extra.
+      </li>
+      <li>
+        <strong>Taxing the plan but not the carrier fee.</strong> Percentage wireless taxes on taxes-excluded plans
+        apply to the plan plus the carrier's per-line fee. Calculators that tax only the plan price understate postpaid
+        costs, and the error grows with each line.
+      </li>
+      <li>
+        <strong>Ignoring sales tax on a "free" phone.</strong> Sales tax on the full retail price of a credited phone is
+        due upfront in most states. Leaving it out understates Month-1 cash and makes a carrier promo look cheaper than
+        switching to a taxes-included plan with a phone you already own.
+      </li>
+    </ol>
+  </blockquote>
+
+  <h2>Frequently Asked Questions</h2>
+  <div class="space-y-4">
+    <div>
+      <h3>Are carrier "regulatory" or "recovery" fees government taxes?</h3>
+      <p>
+        No. They are charges set by the carrier and listed in the "Taxes &amp; Fees" section of the bill. Governments
+        don't require them, and carriers can raise them. Emtido shows each one as its own per-line item.
+      </p>
+    </div>
+    <div>
+      <h3>Does Emtido add a separate 911 fee for my state?</h3>
+      <p>
+        No. Our state rates come from the Tax Foundation's combined wireless methodology, which already folds flat
+        per-line 911 and 988 fees into the percentage. Adding them again would count them twice.
+      </p>
+    </div>
+    <div>
+      <h3>Why does a taxes-included plan sometimes beat a cheaper-looking postpaid plan?</h3>
+      <p>
+        Because the postpaid price excludes your state's combined wireless taxes and the carrier's per-line fee, and the
+        tax applies to that fee too. Compare total cash for your state, not advertised prices.
+      </p>
+    </div>
+    <div>
+      <h3>Do I pay sales tax on a phone that's advertised as free?</h3>
+      <p>
+        In most states, yes. Sales tax is usually calculated on the phone's full retail price and charged at checkout,
+        even when bill credits later offset the device payments. Emtido counts it in upfront cash due.
+      </p>
+    </div>
+    <div>
+      <h3>How often are the state tax rates updated?</h3>
+      <p>
+        We update from each new edition of the Tax Foundation study and log every change publicly. The source,
+        verification date and change history are on <a href="/methodology/">methodology</a> and{' '}
+        <a href="/corrections/">corrections</a>.
+      </p>
+    </div>
+  </div>
+</GuideLayout>

@@ -1,0 +1,277 @@
+---
+import GuideLayout from '../../../../../layouts/GuideLayout.astro';
+import EngineTable from '../../../../../components/EngineTable';
+import LiveFigure from '../../../../../components/LiveFigure';
+import { islandProps } from '../../../../../lib/page-props';
+import { DEFAULT_HOUSEHOLD } from '../../../../../state/household';
+
+const p = islandProps();
+const verizonPlus = p.plansById['verizon-unlimited-plus']!;
+const usmPremium = p.plansById['usm-unlimited-premium']!;
+const visiblePlus = p.plansById['visible-plus']!;
+
+const oneLineHousehold = {
+  ...DEFAULT_HOUSEHOLD,
+  lines: 1,
+  horizon_months: 24,
+  state: 'TX' as const,
+  autopay: 'ach' as const,
+  is_port_in: false,
+};
+
+const fourLineHousehold = {
+  ...DEFAULT_HOUSEHOLD,
+  lines: 4,
+  horizon_months: 36,
+  state: 'TX' as const,
+  autopay: 'ach' as const,
+  is_port_in: false,
+};
+
+const verizonComparePlans = [
+  'verizon-simplicity',
+  'verizon-unlimited-plus',
+  'verizon-unlimited-ultimate',
+  'visible-base',
+  'visible-plus',
+  'usm-unlimited-starter',
+  'usm-unlimited-premium',
+];
+
+const related = [
+  { href: '/us/wireless/compare/free-iphone-trap/', label: 'Free iPhone trap: what a "free" carrier iPhone really costs' },
+  { href: '/us/wireless/state-taxes/', label: 'Wireless taxes and fees by state' },
+  { href: '/editorial-independence/', label: 'How Emtido stays commission-blind' },
+];
+---
+<GuideLayout
+  title="Verizon vs Visible & US Mobile: Stay or Leave Math"
+  description="Should 1 to 4 line Verizon customers stay or switch to Visible or US Mobile? Fees, taxes, AutoPay, priority data, prepay and device buyouts over 24 and 36 months."
+  h1="Verizon vs. Visible and US Mobile: Should You Stay or Leave?"
+  subtitle="A 24- and 36-month Stay vs. Leave audit for Verizon postpaid households, on the same network with a different bill structure."
+  related={related}
+>
+  <p>
+    Visible and US Mobile both offer service on Verizon's network. For a Verizon postpaid customer, that makes switching
+    less about coverage and more about bill structure: how taxes, fees, perks, AutoPay, data priority and phone payments
+    are charged. This page compares staying on Verizon Simplicity or a myPlan tier (Unlimited Plus, Unlimited Ultimate)
+    against moving to Visible (Visible, Visible+) or US Mobile (Unlimited Starter, Unlimited Premium), for one to four
+    lines.
+  </p>
+
+  <h2>Same towers, different bill structure</h2>
+  <p>
+    <strong>Verizon postpaid</strong> quotes plan prices before taxes. On top of the plan, Verizon adds per-line
+    recurring charges, such as an administrative and telco recovery charge, that are not government taxes. Your state's
+    combined wireless taxes then apply to the plan plus those charges. Perks on myPlan, such as streaming bundles, are
+    generally paid add-ons per line, so they belong in your cost only if you'd keep paying for them.
+  </p>
+  <p>
+    <strong>Visible and US Mobile</strong> quote prices with taxes and fees included, so the price shown is close to
+    what you pay in any state. The structure differs in timing instead. Visible and US Mobile both offer annual prepay
+    options, which put a year of service into one upfront charge. Emtido shows that as upfront cash due and keeps the
+    prorated 24- or 36-month total visible right beside it.
+  </p>
+  <p>
+    For a single line in Texas, Verizon Unlimited Plus shows Month-1 cash of{' '}
+    <LiveFigure
+      client:load
+      isolated
+      inline
+      plan={verizonPlus}
+      figure="month1_cash"
+      perkCatalog={p.perkCatalog}
+      taxStates={p.taxStates}
+      phones={p.phones}
+      initialHousehold={oneLineHousehold}
+      ssrNow={p.ssrNow}
+    />
+    , while US Mobile Unlimited Premium on an annual prepay shows upfront cash due of{' '}
+    <LiveFigure
+      client:load
+      isolated
+      inline
+      plan={usmPremium}
+      figure="upfront_cash_due"
+      perkCatalog={p.perkCatalog}
+      taxStates={p.taxStates}
+      phones={p.phones}
+      initialHousehold={oneLineHousehold}
+      ssrNow={p.ssrNow}
+    />
+    . Neither Month-1 figure alone tells you which costs less over time; the full horizon totals below do.
+  </p>
+
+  <div class="my-5">
+    <EngineTable
+      client:load
+      isolated
+      plans={p.plans}
+      planIds={verizonComparePlans}
+      perkCatalog={p.perkCatalog}
+      taxStates={p.taxStates}
+      phones={p.phones}
+      initialHousehold={oneLineHousehold}
+      ssrNow={p.ssrNow}
+      caption="One line over 24 months (existing customer): staying on Verizon postpaid vs. moving to Visible or US Mobile, with carrier fees, state taxes and prepay timing included."
+    />
+  </div>
+
+  <h2>The multi-line crossover point</h2>
+  <p>
+    Verizon postpaid pricing is built around multi-line discounts. At one or two lines, the per-line price is highest,
+    and per-line fees and taxes add to every line, so small accounts usually pay a steep premium over Visible or US
+    Mobile for the same network.
+  </p>
+  <p>
+    At three and four lines, the per-line price falls and the gap narrows. It narrows further if you already pay for
+    streaming perks that a Verizon add-on discounts, or if you're receiving device trade-in or promotional credits.
+    Those credits still need to be audited against the full 36-month cost: they arrive monthly, they usually require
+    staying on an eligible plan, and they stop if you leave or drop tiers. The 36-month view is the honest place to
+    judge a multi-line Verizon account.
+  </p>
+
+  <h3>Perks: count them once, and only if you'd pay anyway</h3>
+  <p>
+    myPlan perks are paid add-ons. A streaming bundle has cash value in this comparison only if your household would
+    otherwise pay for those services itself, and a shared household subscription counts once, not once per line. If
+    you'd drop the perk after switching, leave it out entirely. Enter the services you already pay for on{' '}
+    <a href="/us/wireless/">the main calculator</a>, and Emtido nets them against Verizon's add-on cost once per
+    household. On the other side, Visible+ shows its full 24-month cash total of{' '}
+    <LiveFigure
+      client:load
+      isolated
+      inline
+      plan={visiblePlus}
+      figure="total_cash"
+      perkCatalog={p.perkCatalog}
+      taxStates={p.taxStates}
+      phones={p.phones}
+      initialHousehold={oneLineHousehold}
+      ssrNow={p.ssrNow}
+    />{' '}
+    for one line in Texas — zero inflated marketing "perk value" unless you actually pay for a matching service.
+  </p>
+
+  <div class="my-5">
+    <EngineTable
+      client:load
+      isolated
+      plans={p.plans}
+      planIds={verizonComparePlans}
+      perkCatalog={p.perkCatalog}
+      taxStates={p.taxStates}
+      phones={p.phones}
+      initialHousehold={fourLineHousehold}
+      ssrNow={p.ssrNow}
+      caption="Four lines over 36 months (existing customer): Verizon postpaid against Visible and US Mobile, including per-line fees and state taxes."
+    />
+  </div>
+
+  <h2>Priority data and hotspot trade-offs</h2>
+  <p>
+    Not every plan on Verizon's network gets the same treatment when a cell tower is congested. Entry tiers such as
+    Verizon Simplicity and Visible Base sit on deprioritized data, meaning speeds can slow down first in crowded venues
+    or during peak hours. Stepping up to Verizon Unlimited Plus, Unlimited Ultimate, Visible+ or US Mobile Unlimited
+    Premium adds priority data and higher-speed mobile hotspot allowances.
+  </p>
+  <p>
+    Rather than guessing whether a cheap plan cuts corners, check the priority and hotspot badges in each row above — or
+    set minimum high-speed data and hotspot floors on <a href="/us/wireless/">the main calculator</a> to filter out
+    plans that don't meet your household's needs.
+  </p>
+
+  <h2>The AutoPay payment method trap</h2>
+  <p>
+    Verizon's advertised prices assume an AutoPay discount, and the discount depends on how you pay. Emtido separates
+    three methods: ACH (bank account), debit card and credit card. Verizon's full AutoPay discount is tied to paying
+    from a bank account (or eligible carrier card), with smaller or zero discounts for standard credit cards. If you pay
+    by credit card for rewards or cash-flow reasons, the advertised "with AutoPay" price is not your price. Toggle the
+    AutoPay selector in the tables above to see how your real payment method shifts the gap.
+  </p>
+  <p>
+    Where an MVNO's price doesn't depend on AutoPay payment type, a credit card payer loses nothing by switching — which
+    can move the crossover point even for 3- and 4-line families.
+  </p>
+
+  <h2>Leaving Verizon: device balances and unlocking</h2>
+  <p>
+    If you're still paying off a phone, a "Stay vs. Leave" audit starts by subtracting that installment from your
+    current bill, so the comparison is service against service. If you leave before a 36-month bill-credit promo ends,
+    your remaining monthly bill credits stop and the remaining device principal comes due immediately. Emtido adds
+    strictly the remaining principal buyout to the exit path and displays forfeited monthly credits as an information
+    label only — never double-counted.
+  </p>
+  <p>
+    Since Verizon's January 2026 unlock policy change, postpaid phones unlock only once they are paid off (replacing the
+    earlier automatic 60-day unlock). Verify your phone's unlock status and remaining payoff balance before porting to
+    Visible or US Mobile.
+  </p>
+  <p>
+    Every figure here runs through the same open-source engine as{' '}
+    <a href="/us/wireless/">the main wireless calculator</a>, with full formulas on{' '}
+    <a href="/methodology/">methodology</a>.
+  </p>
+
+  <blockquote>
+    <p class="font-semibold text-slate-900">Where Verizon vs. MVNO comparisons go wrong</p>
+    <ol class="mt-2">
+      <li>
+        <strong>Leaving phone payments in the current bill (or double-counting exit credits).</strong> Comparing a bill
+        that includes device installments against a BYOD MVNO inflates savings; adding forfeited bill credits on top of
+        the remaining device balance double-counts the exit penalty. Emtido subtracts installments first and counts
+        remaining principal buyout strictly once.
+      </li>
+      <li>
+        <strong>Assuming the AutoPay price.</strong> Verizon's discount depends on payment method. Calculators that
+        apply the full ACH discount to everyone understate costs for credit card payers.
+      </li>
+      <li>
+        <strong>Ignoring prepay timing.</strong> An annual prepay plan can look cheapest monthly while requiring a large
+        upfront payment. Emtido shows upfront cash due alongside the full horizon total.
+      </li>
+    </ol>
+  </blockquote>
+
+  <h2>Frequently Asked Questions</h2>
+  <div class="space-y-4">
+    <div>
+      <h3>Is Visible or US Mobile service the same as Verizon's?</h3>
+      <p>
+        Both offer service on Verizon's network, so coverage is often similar. Data priority, hotspot rules and roaming
+        features differ by tier, so compare priority tiers (such as Visible+ or US Mobile Unlimited Premium) if you
+        often use data in congested areas.
+      </p>
+    </div>
+    <div>
+      <h3>When does staying on Verizon make the most sense?</h3>
+      <p>
+        Usually with three or four lines, perks you'd pay for anyway, or active 36-month device bill credits where
+        staying beats paying off the remaining device balance. Run the 36-month total for your line count and state to
+        see.
+      </p>
+    </div>
+    <div>
+      <h3>Does my AutoPay payment method change my Verizon price?</h3>
+      <p>
+        Yes. Verizon's full AutoPay discount requires a bank account rather than a standard credit card. Set your actual
+        payment method in the calculator to see your true bill.
+      </p>
+    </div>
+    <div>
+      <h3>What happens to my phone credits if I leave Verizon?</h3>
+      <p>
+        Remaining monthly bill credits stop, and the remaining retail device balance comes due immediately. Emtido adds
+        the remaining principal buyout to the early-exit path and shows forfeited future credits separately as an
+        information label only so the cost is never counted twice.
+      </p>
+    </div>
+    <div>
+      <h3>Can I take my Verizon phone to Visible or US Mobile?</h3>
+      <p>
+        Once it is paid off and unlocked under Verizon's current unlock policy, generally yes. Confirm your unlock
+        status and IMEI compatibility before initiating a port.
+      </p>
+    </div>
+  </div>
+</GuideLayout>

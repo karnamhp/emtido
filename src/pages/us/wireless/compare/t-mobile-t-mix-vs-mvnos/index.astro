@@ -1,0 +1,295 @@
+---
+import GuideLayout from '../../../../../layouts/GuideLayout.astro';
+import EngineTable from '../../../../../components/EngineTable';
+import LiveFigure from '../../../../../components/LiveFigure';
+import { islandProps } from '../../../../../lib/page-props';
+import { DEFAULT_HOUSEHOLD } from '../../../../../state/household';
+
+const p = islandProps();
+const tMixStandard = p.plansById['t-mix-standard']!;
+const mintUnlimited = p.plansById['mint-unlimited']!;
+
+const twoLineHousehold = {
+  ...DEFAULT_HOUSEHOLD,
+  lines: 2,
+  horizon_months: 24,
+  state: 'TX' as const,
+  autopay: 'ach' as const,
+  is_port_in: true,
+  wanted_services: ['netflix-standard-with-ads'],
+};
+
+const fourLineHousehold = {
+  ...DEFAULT_HOUSEHOLD,
+  lines: 4,
+  horizon_months: 36,
+  state: 'TX' as const,
+  autopay: 'ach' as const,
+  is_port_in: true,
+  wanted_services: ['netflix-standard-with-ads', 'apple-tv-plus'],
+};
+
+const twoLinePlans = [
+  't-mix-saver',
+  't-mix-standard',
+  't-mix-more',
+  'mint-unlimited',
+  'metro-byod-unlimited',
+  'metro-unlimited-premium',
+  'tello-unlimited',
+  'fi-unlimited-essentials',
+  'usm-unlimited-starter',
+  'usm-unlimited-premium',
+];
+
+const fourLinePlans = [
+  't-mix-standard',
+  't-mix-more',
+  'mint-unlimited',
+  'metro-byod-unlimited',
+  'metro-unlimited-premium',
+  'tello-unlimited',
+  'fi-unlimited-essentials',
+  'usm-unlimited-starter',
+  'usm-unlimited-premium',
+];
+
+const related = [
+  { href: '/us/wireless/state-taxes/', label: 'Wireless taxes and fees by state' },
+  { href: '/us/wireless/compare/free-android-phone-trap/', label: 'Free Android phone trap: what a credited phone really costs' },
+  { href: '/us/wireless/compare/verizon-vs-visible-us-mobile/', label: 'Verizon vs. Visible and US Mobile: 24- and 36-month math' },
+];
+---
+<GuideLayout
+  title="T-Mobile T-Mix vs Mint, Metro, Tello, Fi & US Mobile"
+  description="Compare T-Mix Saver, Standard and More against T-Mobile-network MVNOs for 1 to 4 lines, with Picks, fees, taxes and prepay cash counted exactly."
+  h1="T-Mobile T-Mix vs. Top MVNOs: The True Cost for 1 to 4 Lines"
+  subtitle="Picks netted against what you already stream, per-line fees and state taxes itemized, and prepay cash spikes shown month by month."
+  related={related}
+>
+  <p>
+    If you're on T-Mobile today, or shopping its network, the realistic choice is rarely T-Mobile vs. Verizon. It's
+    T-Mix vs. a cheaper brand that uses the same towers: Mint Mobile, Metro, Tello and Google Fi, or US Mobile, which
+    can run on more than one network. Getting that comparison right depends on four mechanics that advertised prices
+    hide.
+  </p>
+
+  <h2>1. Picks: count only what you already pay for</h2>
+  <p>
+    T-Mix Standard and T-Mix More include a household allowance of "Picks," which you can spend on streaming services,
+    other subscriptions or device promotions. The allowance grows with line count, and each perk costs a set number of
+    Picks. In Emtido's current data, T-Mix Saver includes no Picks, so check the plan page before assuming any.
+  </p>
+  <p>
+    A Pick has cash value only if it replaces a bill your household already pays. A streaming service you wouldn't
+    otherwise buy is worth nothing in a cost comparison. And a household subscription is one subscription: if your family
+    shares one Netflix account, it offsets one Netflix bill, not one per line. Emtido models each streaming perk once
+    per household, using the service's own price, and only when you mark it as something you already pay for. Some
+    services you may already pay for, such as HBO Max, may not appear on the Picks menu at all; if a service isn't on
+    the menu, it can't offset anything.
+  </p>
+  <p>
+    Picks also compete with each other. A Pick spent on a phone promotion can't also cover Netflix. Rather than
+    approximating ("each Pick is worth X"), Emtido's solver evaluates every valid combination of Picks for your line
+    count, jointly with any phone promo you select, and uses the combination that gives the lowest net cost. For a
+    two-line Texas household already paying for Netflix (with ads) over 24 months, T-Mix Standard's net figure is{' '}
+    <LiveFigure
+      client:load
+      isolated
+      inline
+      plan={tMixStandard}
+      figure="total_net_of_perks"
+      perkCatalog={p.perkCatalog}
+      taxStates={p.taxStates}
+      phones={p.phones}
+      initialHousehold={twoLineHousehold}
+      ssrNow={p.ssrNow}
+    />{' '}
+    compared with its plain cash total of{' '}
+    <LiveFigure
+      client:load
+      isolated
+      inline
+      plan={tMixStandard}
+      figure="total_cash"
+      perkCatalog={p.perkCatalog}
+      taxStates={p.taxStates}
+      phones={p.phones}
+      initialHousehold={twoLineHousehold}
+      ssrNow={p.ssrNow}
+    />
+    .
+  </p>
+
+  <h2>2. T-Mix Saver's line cap and the postpaid fee and tax layer</h2>
+  <p>
+    T-Mix Saver is sold for one or two lines only. Emtido includes it in 1- and 2-line comparisons and removes it
+    automatically at three or more lines.
+  </p>
+  <p>
+    All T-Mix plans are taxes-excluded postpaid plans. On top of the plan price, T-Mobile adds per-line regulatory and
+    telco recovery charges, and your state's combined wireless taxes apply to both the plan and those charges. Metro and
+    US Mobile price with taxes and fees included; Mint, Tello and Google Fi quote prices before taxes. So the gap
+    between T-Mix and an MVNO is not fixed. In a high-tax state, per-line fees and taxes widen it; in a low-tax state,
+    they narrow it. Our <a href="/us/wireless/state-taxes/">state tax and fee hub</a> shows your state's rate.
+  </p>
+
+  <div class="my-5">
+    <EngineTable
+      client:load
+      isolated
+      plans={p.plans}
+      planIds={twoLinePlans}
+      perkCatalog={p.perkCatalog}
+      taxStates={p.taxStates}
+      phones={p.phones}
+      initialHousehold={twoLineHousehold}
+      ssrNow={p.ssrNow}
+      caption="Two lines over 24 months (with Netflix Standard with Ads selected): T-Mix plans against T-Mobile-network and multi-network MVNOs."
+    />
+  </div>
+
+  <h2>3. Keeping your network: priority, hotspot and prepay cash</h2>
+  <p>
+    Switching to a T-Mobile-network MVNO usually keeps your coverage map, but not your place in line. T-Mobile assigns
+    plans different priority levels (often discussed as QCI) for when a tower is congested. Under T-Mobile's current
+    plan terms, T-Mix More's data is all premium, while T-Mix Saver and Standard get a monthly premium-data allowance;
+    most prepaid and MVNO data sits at a lower priority. In everyday use the difference may be invisible. In crowded
+    places, deprioritized data slows first. Check each plan's network management disclosure for its priority tier and
+    premium-data allowance.
+  </p>
+  <p>
+    Hotspot is the other ceiling. High-speed hotspot allowances vary widely, and some plans throttle hotspot to very low
+    speeds from the start. If you tether a laptop, compare the hotspot rule, not just the word "unlimited."
+  </p>
+  <p>
+    Finally, watch the cash schedule. Mint Mobile sells an introductory prepay block (typically three months) followed
+    by renewal prepay blocks of twelve months. Averaged over 24 months, that can look low. But each block is paid in one
+    charge, so your cash flow has spikes. For two lines in Texas, Mint Unlimited requires{' '}
+    <LiveFigure
+      client:load
+      isolated
+      inline
+      plan={mintUnlimited}
+      figure="upfront_cash_due"
+      perkCatalog={p.perkCatalog}
+      taxStates={p.taxStates}
+      phones={p.phones}
+      initialHousehold={twoLineHousehold}
+      ssrNow={p.ssrNow}
+    />{' '}
+    upfront, and after the intro it works out to{' '}
+    <LiveFigure
+      client:load
+      isolated
+      inline
+      plan={mintUnlimited}
+      figure="monthly_after_intro"
+      perkCatalog={p.perkCatalog}
+      taxStates={p.taxStates}
+      phones={p.phones}
+      initialHousehold={twoLineHousehold}
+      ssrNow={p.ssrNow}
+    />{' '}
+    per month (collected as one renewal payment rather than monthly). Emtido shows both the un-prorated upfront cash due
+    and the prorated horizon total, so a low average doesn't hide a large charge.
+  </p>
+
+  <h2>4. Existing customer vs. switching</h2>
+  <p>
+    Promotions often apply only to new lines that port in. Set the <code>Switching</code> or <code>Existing</code>{' '}
+    toggle to match your situation, because the eligible offers differ.
+  </p>
+  <p>
+    If you already pay T-Mobile, run a "Stay vs. Leave" audit. Take your current bill and subtract any phone installment
+    payments before comparing service costs. Otherwise, the phone payments make every alternative look like it saves
+    more than it does. If those installments are tied to bill credits, leaving early ends the credits and the remaining
+    device balance comes due — Emtido counts the remaining principal once and displays forfeited credits as an
+    information label only.
+  </p>
+
+  <h2>4-line families</h2>
+  <p>
+    At four lines, Saver drops out and the comparison changes shape: Picks allowances are larger, per-line fees
+    multiply, and multi-line pricing on some MVNOs compresses the gap. Run the 36-month view, which captures a full
+    device credit cycle.
+  </p>
+
+  <div class="my-5">
+    <EngineTable
+      client:load
+      isolated
+      plans={p.plans}
+      planIds={fourLinePlans}
+      perkCatalog={p.perkCatalog}
+      taxStates={p.taxStates}
+      phones={p.phones}
+      initialHousehold={fourLineHousehold}
+      ssrNow={p.ssrNow}
+      caption="Four lines over 36 months (Netflix + Apple TV selected; T-Mix Saver excluded due to its 1–2 line cap): T-Mix Standard and More vs. T-Mobile-network and multi-network MVNOs."
+    />
+  </div>
+
+  <p>
+    Every figure on this page comes from the same open-source engine as{' '}
+    <a href="/us/wireless/">the main wireless calculator</a>, with full formulas on{' '}
+    <a href="/methodology/">methodology</a>.
+  </p>
+
+  <blockquote>
+    <p class="font-semibold text-slate-900">What other T-Mix comparisons miss</p>
+    <ol class="mt-2">
+      <li>
+        <strong>Multiplying a household perk by the line count.</strong> One shared Netflix account is one bill.
+        Calculators that credit a streaming Pick per line overstate T-Mix savings, sometimes several times over. Emtido
+        credits each service once per household, and only if you already pay for it.
+      </li>
+      <li>
+        <strong>Treating Picks as interchangeable cash.</strong> A Pick spent on a phone promo can't also cover
+        streaming. Emtido solves every valid Picks combination jointly with phone promos instead of assigning each Pick
+        a flat value.
+      </li>
+      <li>
+        <strong>Averaging away prepay spikes.</strong> A 12-month renewal block averaged across 24 months hides a large
+        single charge. Emtido shows upfront cash due alongside the prorated total.
+      </li>
+    </ol>
+  </blockquote>
+
+  <h2>Frequently Asked Questions</h2>
+  <div class="space-y-4">
+    <div>
+      <h3>Should I count T-Mix Picks as savings?</h3>
+      <p>
+        Only for services your household already pays for, counted once per household. A perk you wouldn't otherwise buy
+        adds no cash value in a cost comparison.
+      </p>
+    </div>
+    <div>
+      <h3>Can I get T-Mix Saver for three or four lines?</h3>
+      <p>No. T-Mix Saver is sold for one or two lines, so Emtido removes it from 3- and 4-line comparisons.</p>
+    </div>
+    <div>
+      <h3>Will my service be slower on Mint, Metro, Tello or Google Fi?</h3>
+      <p>
+        Coverage is generally the same T-Mobile network, but MVNO and prepaid data usually has lower priority during
+        congestion. Check each plan's network management disclosure and priority badges in the table above.
+      </p>
+    </div>
+    <div>
+      <h3>Why does Mint Mobile show a large upfront charge?</h3>
+      <p>
+        Mint sells prepaid blocks: an intro period, then 12-month renewals paid in one charge. Emtido shows that upfront
+        cash when it's due, not only as a monthly average.
+      </p>
+    </div>
+    <div>
+      <h3>I'm already on T-Mobile. How do I compare fairly?</h3>
+      <p>
+        Choose <code>Existing</code>, enter your current bill, and subtract any phone installments first. If you have
+        active device bill credits, include the remaining device principal due on early exit (forfeited monthly credits
+        stop automatically and are never double-counted on top of the buyout).
+      </p>
+    </div>
+  </div>
+</GuideLayout>

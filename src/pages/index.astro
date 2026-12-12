@@ -4,12 +4,64 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 <BaseLayout title="Compare US wireless plans by total cost">
   <h1 class="text-3xl font-semibold">What will your phone plan actually cost?</h1>
   <p class="mt-3 max-w-2xl text-slate-700">
-    Emtido computes month-by-month total cost of ownership for US wireless plans: intro-price cliffs, fees, taxes,
-    autopay rules, "free" phone credits, and the streaming perks you'd pay for anyway. Every number links to its source.
+    Emtido computes month-by-month total cost of ownership for US wireless plans: intro-price cliffs, carrier fees,
+    50-state taxes, 3-way AutoPay rules, "free" phone credits, and the streaming perks you'd pay for anyway. Every
+    number links to its source.
   </p>
+
   <ul class="mt-6 grid gap-4 sm:grid-cols-3">
-    <li class="rounded border p-4"><a class="font-medium underline" href="/us/wireless/">Wireless plans</a><p class="mt-1 text-sm text-slate-600">Ranked by total cost for your household.</p></li>
-    <li class="rounded border p-4"><a class="font-medium underline" href="/us/wireless/free-phone-calculator/">Free Phone Trap</a><p class="mt-1 text-sm text-slate-600">Promo phone vs. buying unlocked.</p></li>
-    <li class="rounded border p-4"><a class="font-medium underline" href="/us/wireless/streaming-perks/">Streaming perks</a><p class="mt-1 text-sm text-slate-600">What bundled perks are worth to you.</p></li>
+    <li class="rounded-lg border border-slate-200 p-4">
+      <a class="font-semibold underline" href="/us/wireless/">Wireless plans</a>
+      <p class="mt-1 text-sm text-slate-600">Ranked by 24- &amp; 36-month total cost with Stay vs. Leave baseline.</p>
+    </li>
+    <li class="rounded-lg border border-slate-200 p-4">
+      <a class="font-semibold underline" href="/us/wireless/free-phone-calculator/">Free Phone Trap</a>
+      <p class="mt-1 text-sm text-slate-600">Carrier 36-month bill credits vs. buying unlocked + MVNO.</p>
+    </li>
+    <li class="rounded-lg border border-slate-200 p-4">
+      <a class="font-semibold underline" href="/us/wireless/state-taxes/">50-State Wireless Tax Hub</a>
+      <p class="mt-1 text-sm text-slate-600">Federal, state &amp; local wireless tax + upfront device sales tax.</p>
+    </li>
   </ul>
+
+  <section class="mt-10 border-t border-slate-200 pt-6">
+    <h2 class="text-lg font-semibold text-slate-900">In-Depth Comparison Guides</h2>
+    <p class="mt-1 text-sm text-slate-600">
+      Every price and winner below is computed live in your browser from verified data — never hardcoded.
+    </p>
+    <ul class="mt-4 grid gap-3 sm:grid-cols-2">
+      <li class="rounded-lg border border-slate-200 bg-slate-50/70 p-4 text-sm">
+        <a class="font-medium text-slate-900 underline" href="/us/wireless/compare/t-mobile-t-mix-vs-mvnos/">
+          T-Mobile T-Mix (With Picks) vs. Top MVNOs — 1 to 4 Lines
+        </a>
+        <p class="mt-1 text-xs text-slate-600">
+          Exact household Picks optimization, Saver 1–2 line cap, and Mint prepay spikes.
+        </p>
+      </li>
+      <li class="rounded-lg border border-slate-200 bg-slate-50/70 p-4 text-sm">
+        <a class="font-medium text-slate-900 underline" href="/us/wireless/compare/verizon-vs-visible-us-mobile/">
+          Verizon Simplicity &amp; myPlan vs. Visible &amp; US Mobile
+        </a>
+        <p class="mt-1 text-xs text-slate-600">
+          Same towers, different bill structure: 1-line &amp; 4-line Stay vs. Leave audit.
+        </p>
+      </li>
+      <li class="rounded-lg border border-slate-200 bg-slate-50/70 p-4 text-sm">
+        <a class="font-medium text-slate-900 underline" href="/us/wireless/compare/free-iphone-trap/">
+          Are Carrier "Free" iPhone 36-Month Bill Credits Worth It?
+        </a>
+        <p class="mt-1 text-xs text-slate-600">
+          24-month exit vs. 36-month stay, eligible-tier lock-in, and symmetric resale math.
+        </p>
+      </li>
+      <li class="rounded-lg border border-slate-200 bg-slate-50/70 p-4 text-sm">
+        <a class="font-medium text-slate-900 underline" href="/us/wireless/compare/free-android-phone-trap/">
+          Carrier "Free" Galaxy &amp; Pixel Deals vs. Buying Unlocked
+        </a>
+        <p class="mt-1 text-xs text-slate-600">
+          Instant manufacturer trade-ins vs. 36-month carrier bill credits and unlock rules.
+        </p>
+      </li>
+    </ul>
+  </section>
 </BaseLayout>
