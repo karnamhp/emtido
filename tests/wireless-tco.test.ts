@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  compareFreePhoneTrap,
   computeTco,
   pickTopWinner,
   rankPlans,
@@ -8,7 +9,7 @@ import {
   splitCents,
   type TcoContext,
 } from '../src/engines/wireless-tco';
-import type { StreamingPerk, WirelessPlan } from '../src/schemas';
+import type { Phone, StreamingPerk, WirelessPlan } from '../src/schemas';
 import { DEFAULT_HOUSEHOLD } from '../src/state/household';
 import { fixturePerk, fixturePhone, fixturePlan, fixtureTaxes, readJson, syntheticPlans } from './helpers';
 
@@ -31,6 +32,7 @@ describe('computeTco (hand-checked against fixture)', () => {
     const r = computeTco(fixturePlan(), ctx());
     expect(r.eligible).toBe(true);
     expect(r.months[0]!.cash_total).toBe(161.86);
+    expect(r.upfront_cash_due).toBe(161.86);
     expect(r.months[1]!.cash_total).toBe(91.86);
     expect(r.months[12]!.cash_total).toBe(127.26);
     expect(r.total_cash).toBe(2699.44);
@@ -50,12 +52,15 @@ describe('computeTco (hand-checked against fixture)', () => {
     expect(r.warnings).toContain('offer_expired_standard_rate_used');
   });
 
-  it('values wanted included perks at retail', () => {
+  it('values wanted included perks at retail and caps at user_perk_prices when lower', () => {
     const h = { ...ctx().household, wanted_services: ['example-stream'] };
     const r = computeTco(fixturePlan(), ctx({ household: h }));
     expect(r.perks.covered_service_ids).toEqual(['example-stream']);
     expect(r.total_perk_value).toBe(239.76);
     expect(r.total_net_of_perks).toBe(2459.68);
+
+    const capped = computeTco(fixturePlan(), ctx({ household: { ...h, user_perk_prices: { 'example-stream': 5 } } }));
+    expect(capped.total_perk_value).toBe(120); // $5/mo × 24 mo, not $9.99/mo
   });
 
   it('applies the autopay method chosen (credit = 0 on fixture)', () => {
@@ -69,19 +74,78 @@ describe('computeTco (hand-checked against fixture)', () => {
     expect(r.eligible).toBe(false);
   });
 
+  it('filters by is_port_in, host_network (including multi_network), and data/hotspot floors', () => {
+    const portInPlan: WirelessPlan = { ...fixturePlan(), requires_port_in: true };
+    expect(computeTco(portInPlan, ctx({ household: { ...ctx().household, is_port_in: false } })).eligible).toBe(false);
+    expect(computeTco(portInPlan, ctx({ household: { ...ctx().household, is_port_in: true } })).eligible).toBe(true);
+
+    // fixturePlan runs on tmobile; multi_network matches any specific network filter
+    expect(computeTco(fixturePlan(), ctx({ household: { ...ctx().household, host_network_filter: 'verizon' } })).eligible).toBe(false);
+    const multiNet: WirelessPlan = { ...fixturePlan(), host_network: 'multi_network' };
+    expect(computeTco(multiNet, ctx({ household: { ...ctx().household, host_network_filter: 'verizon' } })).eligible).toBe(true);
+
+    // fixturePlan has hotspot_high_speed_gb: 15
+    expect(computeTco(fixturePlan(), ctx({ household: { ...ctx().household, min_hotspot_gb: 20 } })).eligible).toBe(false);
+    expect(computeTco(fixturePlan(), ctx({ household: { ...ctx().household, min_hotspot_gb: 15 } })).eligible).toBe(true);
+    const cappedData: WirelessPlan = { ...fixturePlan(), high_speed_data_gb: 5 };
+    expect(computeTco(cappedData, ctx({ household: { ...ctx().household, min_high_speed_gb: 10 } })).eligible).toBe(false);
+  });
+
+  it('subtracts current_device_installments from current_bill for service-only savings baseline', () => {
+    const r = computeTco(
+      fixturePlan(),
+      ctx({ household: { ...ctx().household, current_bill: 180, current_device_installments: 30 } }),
+    );
+    // Service baseline = ($180 - $30) × 24 = $3,600.00; fixturePlan total_net = $2,699.44 → saves $900.56.
+    expect(r.current_service_baseline_total).toBe(3600);
+    expect(r.savings_vs_current_service).toBe(900.56);
+  });
+
+  it('prorates prepay schedules (Mint 3+12+12 over 24 mo) while keeping un-prorated Month-1 upfront cash due', () => {
+    const mintLike: WirelessPlan = {
+      ...fixturePlan(),
+      id: 'mint-like',
+      carrier: 'mintlike',
+      taxes_included: true,
+      fees_included: true,
+      carrier_monthly_fee_per_line: 0,
+      activation_fee_per_line: 0,
+      autopay_discount_per_line: { ach: 0, debit: 0, credit: 0 },
+      perks: [],
+      prepay_schedules: [
+        { term_months: 3, total_by_count: { '1': 45, '2': 90, '3': 135, '4': 180 }, first_term_only: true },
+        { term_months: 12, total_by_count: { '1': 360, '2': 720, '3': 1080, '4': 1440 }, first_term_only: false },
+      ],
+    };
+    // 1 line, 24 mo: Block 1 = 3 mo ($45), Block 2 = 12 mo ($360), Block 3 = 9/12 of $360 ($270) → $675 total; $45 due day 1.
+    const active = computeTco(mintLike, ctx({ household: { ...ctx().household, lines: 1, horizon_months: 24 } }));
+    expect(active.eligible).toBe(true);
+    expect(active.total_cash).toBe(675);
+    expect(active.upfront_cash_due).toBe(45);
+    expect(active.warnings).toContain('prepay_final_term_prorated_to_horizon');
+
+    // After offer_ends_at expires: skips first_term_only 3-mo intro → 12 + 12 = $720 total, $360 due day 1.
+    const expired = computeTco(mintLike, ctx({ household: { ...ctx().household, lines: 1, horizon_months: 24 }, asOf: AFTER_OFFER_END }));
+    expect(expired.promo_applied).toBe('expired');
+    expect(expired.total_cash).toBe(720);
+    expect(expired.upfront_cash_due).toBe(360);
+    expect(expired.warnings).not.toContain('prepay_final_term_prorated_to_horizon');
+  });
+
   it('is deterministic', () => {
     expect(JSON.stringify(computeTco(fixturePlan(), ctx()))).toBe(JSON.stringify(computeTco(fixturePlan(), ctx())));
   });
 });
 
-describe('Free Phone Trap device math', () => {
-  it('finances, credits, forfeits and pays off at the horizon', () => {
+describe('Free Phone Trap device math (P1-05)', () => {
+  it('finances, credits, forfeits (info-only) and pays off at the horizon without double-counting', () => {
     const phone = fixturePhone();
     const byod = computeTco(fixturePlan(), ctx());
     const promo = computeTco(fixturePlan(), ctx({ phone }));
     const unlocked = computeTco(fixturePlan(), ctx({ phone: { ...phone, device_promos: [] } }));
     // 36-month credits; leaving at month 24 forfeits 12 months of credits (2222 cents × 12).
     expect(promo.device?.forfeited_credits).toBe(266.64);
+    expect(promo.device?.early_exit_buyout).toBe(266.64);
     // Extra vs BYOD = sales tax on full retail (64.00) + remaining balance payoff (266.64).
     expect(Math.round((promo.total_cash - byod.total_cash) * 100) / 100).toBe(330.64);
     expect(Math.round((unlocked.total_cash - byod.total_cash) * 100) / 100).toBe(863.99);
@@ -89,10 +153,157 @@ describe('Free Phone Trap device math', () => {
     expect(promo.warnings).toContain('device_credits_forfeited_if_leaving_at_horizon');
   });
 
-  it('ignores promos for ineligible plans or expired offers', () => {
+  it('deducts instant trade-in credit from financed principal for accurate early-exit buyout', () => {
+    const base = fixturePhone();
+    const instantPhone: Phone = {
+      ...base,
+      unlocked_msrp: 1000,
+      device_promos: [
+        {
+          ...base.device_promos[0]!,
+          requires_trade_in: true,
+          trade_in_delivery: 'instant',
+          total_credit: 400,
+          down_payment: 0,
+          financing_months: 36,
+          credit_months: 1,
+        },
+      ],
+    };
+    const byod = computeTco(fixturePlan(), ctx());
+    const promo = computeTco(fixturePlan(), ctx({ phone: instantPhone }));
+    // Financed principal = $1000 - $400 = $600 (60,000¢) over 36 mo. splitCents puts 24¢ remainder
+    // in months 1-24 (24 × $16.67 = $400.08 paid), leaving 12 × $16.66 = $199.92 buyout ($600.00 exact).
+    // Sales tax on full $1000 MSRP (8% TX fixture) = $80. Total device cash = $600 + $80 = $680.
+    expect(promo.device?.early_exit_buyout).toBe(199.92);
+    expect(promo.device?.forfeited_credits).toBe(0);
+    expect(Math.round((promo.total_cash - byod.total_cash) * 100) / 100).toBe(680);
+  });
+
+  it('applies symmetric old_phone_resale_value on unlocked path and scales multi-phone financing cleanly', () => {
+    const base = fixturePhone();
+    const tradeInPhone: Phone = {
+      ...base,
+      unlocked_msrp: 1000,
+      device_promos: [{ ...base.device_promos[0]!, requires_trade_in: true, total_credit: 800 }],
+    };
+    const h = { ...ctx().household, lines: 4, financed_phones_count: 2, old_phone_resale_value: 400 };
+    const byod = computeTco(fixturePlan(), ctx({ household: h }));
+    const unlocked = computeTco(fixturePlan(), ctx({ household: h, phone: { ...tradeInPhone, device_promos: [] } }));
+    const promo = computeTco(fixturePlan(), ctx({ household: h, phone: tradeInPhone }));
+    // Unlocked 2 phones: 2 × ($1000 MSRP + $80 tax - $400 resale) = $1,360.
+    expect(unlocked.device?.financed_count).toBe(2);
+    expect(unlocked.device?.old_phone_resale_credit).toBe(800);
+    expect(Math.round((unlocked.total_cash - byod.total_cash) * 100) / 100).toBe(1360);
+    // Carrier trade-in surrenders old phones (0 resale credit), scales buyout by 2 phones.
+    expect(promo.device?.financed_count).toBe(2);
+    expect(promo.device?.old_phone_resale_credit).toBe(0);
+  });
+
+  it('jointly optimizes T-Mix Picks: skips a Pick-consuming phone promo when streaming Picks save more', () => {
+    const netflix: StreamingPerk = { ...fixturePerk(), id: 'netflix', name: 'Netflix', standalone_monthly_price: 20 };
+    const hbo: StreamingPerk = { ...fixturePerk(), id: 'hbo', name: 'HBO Max', standalone_monthly_price: 18 };
+    const tmixPlan: WirelessPlan = {
+      ...fixturePlan(),
+      id: 'tmix-more',
+      carrier: 'tmobile',
+      perks: [
+        {
+          mode: 'pick_budget',
+          picks_budget: 2,
+          picks_budget_scope: 'per_line',
+          perk_scope: 'household',
+          options: [
+            { service_id: 'netflix', pick_cost: 3 },
+            { service_id: 'hbo', pick_cost: 1 },
+          ],
+        },
+      ],
+    };
+    const basePhone = fixturePhone();
+    // 2 lines → 4 Picks total. Streaming Netflix(3) + HBO(1) = $38/mo × 24 = $912 value.
+    // Promo consumes all 4 Picks for only $500 in 36-mo credits (leaving at Mo 24 yields ~$333 credit) + requires trade-in!
+    const pickPromoPhone: Phone = {
+      ...basePhone,
+      unlocked_msrp: 1000,
+      device_promos: [
+        {
+          ...basePhone.device_promos[0]!,
+          id: 'tmix-pick-phone',
+          carrier: 'tmobile',
+          eligible_plan_ids: ['tmix-more'],
+          requires_trade_in: false,
+          total_credit: 500,
+          pick_cost: 4,
+        },
+      ],
+    };
+    const r = computeTco(
+      tmixPlan,
+      ctx({
+        household: { ...ctx().household, lines: 2, horizon_months: 24, wanted_services: ['netflix', 'hbo'] },
+        perkCatalog: { netflix, hbo },
+        phone: pickPromoPhone,
+      }),
+    );
+    expect(r.device?.promo_skipped_for_picks).toBe(true);
+    expect(r.device?.promo_id).toBeNull();
+    expect(r.device?.picks_consumed).toBe(0);
+    expect(r.perks.picked_service_ids).toEqual(['hbo', 'netflix']);
+    expect(r.warnings).toContain('device_promo_skipped_to_preserve_picks');
+  });
+
+  it('compareFreePhoneTrap enforces eligible-tier lock-in and returns dual 24-mo Leave vs. 36-mo Stay rows', () => {
+    const cheapIneligible: WirelessPlan = {
+      ...fixturePlan(),
+      id: 'cheap-entry',
+      carrier: 'examplemobile',
+      monthly_rate_by_count: { '1': 25, '2': 50, '3': 75, '4': 100 },
+      standard_monthly_rate_by_count: { '1': 25, '2': 50, '3': 75, '4': 100 },
+      intro_monthly_rate_by_count: { '1': 25, '2': 50, '3': 75, '4': 100 },
+    };
+    const mvno: WirelessPlan = {
+      ...fixturePlan(),
+      id: 'cheap-mvno',
+      carrier: 'mvnotel',
+      taxes_included: true,
+      fees_included: true,
+      carrier_monthly_fee_per_line: 0,
+      activation_fee_per_line: 0,
+      monthly_rate_by_count: { '1': 25, '2': 50, '3': 75, '4': 100 },
+      standard_monthly_rate_by_count: { '1': 25, '2': 50, '3': 75, '4': 100 },
+      intro_monthly_rate_by_count: { '1': 25, '2': 50, '3': 75, '4': 100 },
+    };
+    const eligiblePlan = fixturePlan(); // id: 'example-unlimited', in fixturePhone().device_promos[0].eligible_plan_ids
+    const comps = compareFreePhoneTrap([cheapIneligible, eligiblePlan, mvno], fixturePhone(), {
+      household: { ...ctx().household, horizon_months: 24 },
+      taxes: ctx().taxes,
+      perkCatalog: ctx().perkCatalog,
+      asOf: BEFORE_OFFER_END,
+    });
+    expect(comps).toHaveLength(1);
+    const c = comps[0]!;
+    // Must lock into 'example-unlimited', NOT 'cheap-entry'.
+    expect(c.locked_in_plan_id).toBe('example-unlimited');
+    expect(c.promo_at_horizon.months).toHaveLength(24);
+    expect(c.promo_full_term).not.toBeNull();
+    expect(c.promo_full_term!.months).toHaveLength(36);
+    expect(c.promo_full_term!.device?.early_exit_buyout).toBe(0);
+    expect(c.promo_full_term!.device?.forfeited_credits).toBe(0);
+    expect(c.best_unlocked_at_horizon?.plan_id).toBe('cheap-mvno');
+    expect(c.best_unlocked_full_term?.plan_id).toBe('cheap-mvno');
+  });
+
+  it('ignores promos for ineligible plans, expired offers, or port-in-only offers for existing customers', () => {
     const phone = fixturePhone();
     expect(selectDevicePromo(phone, { ...fixturePlan(), id: 'other' }, BEFORE_OFFER_END)).toBeNull();
     expect(selectDevicePromo(phone, fixturePlan(), AFTER_OFFER_END)).toBeNull();
+    const portInPhone: Phone = {
+      ...phone,
+      device_promos: [{ ...phone.device_promos[0]!, requires_port_in: true }],
+    };
+    expect(selectDevicePromo(portInPhone, fixturePlan(), BEFORE_OFFER_END, { isPortIn: false })).toBeNull();
+    expect(selectDevicePromo(portInPhone, fixturePlan(), BEFORE_OFFER_END, { isPortIn: true })).not.toBeNull();
   });
 
   it('splitCents distributes remainders deterministically', () => {
@@ -129,10 +340,16 @@ describe('exact perk / Picks solver', () => {
     expect(s.states_evaluated).toBe(16);
   });
 
-  it('scales per-line pick budgets with line count', () => {
+  it('scales per-line pick budgets with line count and respects non-linear picks_budget_by_count', () => {
     const perLine = [{ ...perks[0]!, picks_budget: 1, picks_budget_scope: 'per_line' } as WirelessPlan['perks'][number]];
     const s = solvePerks(perLine, 3, new Set(['a', 'b', 'c']), catalog);
     expect(s.picked_service_ids).toEqual(['b', 'c']); // budget 1×3 lines: b(2)+c(1)=18 beats b+a=17
+
+    const nonLinear = [
+      { ...perks[0]!, picks_budget: 2, picks_budget_scope: 'per_line', picks_budget_by_count: { '4': 3 } } as WirelessPlan['perks'][number],
+    ];
+    const s4 = solvePerks(nonLinear, 4, new Set(['a', 'b', 'c']), catalog);
+    expect(s4.picked_service_ids).toEqual(['b', 'c']); // 3 Picks (not 8) → b(2)+c(1)
   });
 
   it('values nothing the household does not want', () => {

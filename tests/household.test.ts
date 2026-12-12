@@ -21,8 +21,26 @@ describe('URL serializer', () => {
   });
 
   it('falls back per field on invalid input', () => {
-    const h = parseHousehold('l=99&st=ZZ&ap=bitcoin&mo=6&ph=Bad Slug 17');
+    const h = parseHousehold('l=99&st=ZZ&ap=bitcoin&mo=6&ph=Bad Slug 17&cb=nope&net=mars&fc=99');
     expect(h).toEqual({ ...DEFAULT_HOUSEHOLD, horizon_months: 6 });
+  });
+
+  it('round-trips new P1-04/P1-05 household inputs deterministically', () => {
+    const h = {
+      ...DEFAULT_HOUSEHOLD,
+      lines: 4,
+      is_port_in: false,
+      current_bill: 210,
+      current_device_installments: 55.5,
+      host_network_filter: 'verizon' as const,
+      min_high_speed_gb: 50,
+      min_hotspot_gb: 10,
+      financed_phones_count: 2,
+      old_phone_resale_value: 400,
+      user_perk_prices: { 'netflix-standard': 15.49 },
+    };
+    const qs = serializeHousehold(h).toString();
+    expect(parseHousehold(qs)).toEqual(h);
   });
 });
 
