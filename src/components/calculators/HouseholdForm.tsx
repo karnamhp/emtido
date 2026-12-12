@@ -1,94 +1,484 @@
-/** Shared household inputs; writes to the page store and mirrors state into the URL. */
+/**
+ * Shared household inputs; writes to the page store and mirrors state into the
+ * URL without disturbing incoming utm_* attribution params before landing capture.
+ * MUST NOT import affiliates/**.
+ */
 import { useEffect, useState } from 'preact/hooks';
+import { usd } from '../../lib/format';
 import { US_STATE_CODES } from '../../schemas/common';
 import type { HouseholdInput } from '../../schemas/household';
 import type { Phone } from '../../schemas/phone';
 import type { StreamingPerk } from '../../schemas/streaming-perk';
-import { buildShareUrl, serializeHousehold } from '../../state/household';
+import {
+  DEFAULT_HOUSEHOLD,
+  HOUSEHOLD_PARAM_KEYS,
+  buildShareUrl,
+  buildSyncedPathUrl,
+  serializeHousehold,
+} from '../../state/household';
 import { useHousehold } from '../hooks';
 
 interface Props {
   initialHousehold: HouseholdInput;
   services: StreamingPerk[];
   phones: Phone[];
+  mode?: 'wireless' | 'free-phone' | undefined;
 }
 
-export default function HouseholdForm({ initialHousehold, services, phones }: Props) {
+const LINE_PRESETS = [1, 2, 3, 4] as const;
+const HORIZON_PRESETS = [24, 36] as const;
+const RESALE_PRESETS = [0, 200, 400, 600, 800] as const;
+const HIGH_SPEED_PRESETS = [0, 10, 35, 50, 100] as const;
+const HOTSPOT_PRESETS = [0, 5, 15, 30] as const;
+
+export default function HouseholdForm({ initialHousehold, services, phones, mode = 'wireless' }: Props) {
   const [h, set] = useHousehold(initialHousehold);
+  const [didHydrate, setDidHydrate] = useState(false);
   const [copied, setCopied] = useState(false);
 
+  // Runs after useHousehold's hydration effect so incoming URL params are never overwritten.
   useEffect(() => {
-    const url = new URL(window.location.href);
-    const params = serializeHousehold(h);
-    const next = new URL(url.origin + url.pathname);
-    for (const [k, v] of params) next.searchParams.set(k, v);
-    if (next.toString() !== url.toString()) window.history.replaceState(window.history.state, '', next);
-  }, [h]);
+    setDidHydrate(true);
+  }, []);
 
-  const copy = async () => {
+  useEffect(() => {
+    if (!didHydrate || typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    const next = new URL(window.location.href);
+    for (const k of HOUSEHOLD_PARAM_KEYS) next.searchParams.delete(k);
+    for (const [k, v] of serializeHousehold(h)) next.searchParams.set(k, v);
+    if (next.toString() !== url.toString()) {
+      window.history.replaceState(window.history.state, '', next);
+    }
+  }, [didHydrate, h]);
+
+  const copyShareLink = async () => {
     await navigator.clipboard.writeText(buildShareUrl(window.location.href, h));
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const num = (e: Event) => Number((e.currentTarget as HTMLInputElement).value);
+  const resetAll = () => {
+    set({
+      ...DEFAULT_HOUSEHOLD,
+      wanted_services: [],
+      user_perk_prices: {},
+    });
+  };
+
+  const parseMoneyInput = (raw: string): number | null => {
+    const t = raw.trim();
+    if (t === '') return null;
+    const n = Number(t);
+    return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : null;
+  };
+
+  const setLines = (lines: number) => {
+    const clampedFinanced = Math.min(h.financed_phones_count, lines);
+    set({ lines, financed_phones_count: Math.max(1, clampedFinanced) });
+  };
+
+  const serviceBaseline =
+    h.current_bill !== null ? Math.max(0, h.current_bill - h.current_device_installments) : null;
+
+  const activePhoneSlug = mode === 'free-phone' ? (h.phone ?? phones[0]?.slug ?? '') : (h.phone ?? '');
+  const showDeviceControls = mode === 'free-phone' || h.phone !== null;
 
   return (
-    <form class="grid gap-3 rounded border p-4 text-sm sm:grid-cols-2" onSubmit={(e) => e.preventDefault()}>
-      <label class="flex flex-col gap-1">
-        Lines
-        <input type="number" min={1} max={12} value={h.lines} onInput={(e) => set({ lines: num(e) })} class="rounded border px-2 py-1" />
-      </label>
-      <label class="flex flex-col gap-1">
-        State
-        <select value={h.state} onChange={(e) => set({ state: (e.currentTarget as HTMLSelectElement).value as HouseholdInput['state'] })} class="rounded border px-2 py-1">
-          {US_STATE_CODES.map((s) => (
-            <option key={s} value={s}>{s}</option>
-          ))}
-        </select>
-      </label>
-      <label class="flex flex-col gap-1">
-        Autopay
-        <select value={h.autopay} onChange={(e) => set({ autopay: (e.currentTarget as HTMLSelectElement).value as HouseholdInput['autopay'] })} class="rounded border px-2 py-1">
-          <option value="none">No autopay</option>
-          <option value="ach">Bank account (ACH)</option>
-          <option value="debit">Debit card</option>
-          <option value="credit">Credit card</option>
-        </select>
-      </label>
-      <label class="flex flex-col gap-1">
-        Months to compare
-        <input type="number" min={1} max={60} value={h.horizon_months} onInput={(e) => set({ horizon_months: num(e) })} class="rounded border px-2 py-1" />
-      </label>
-      <label class="flex flex-col gap-1">
-        Phone
-        <select value={h.phone ?? ''} onChange={(e) => set({ phone: (e.currentTarget as HTMLSelectElement).value || null })} class="rounded border px-2 py-1">
-          <option value="">Bring my own phone</option>
-          {phones.map((p) => (
-            <option key={p.slug} value={p.slug}>{p.maker_name} {p.model_name}</option>
-          ))}
-        </select>
-      </label>
-      <fieldset class="flex flex-col gap-1">
-        <legend>Streaming you'd pay for anyway</legend>
-        {services.map((s) => (
-          <label key={s.id} class="flex items-center gap-2">
+    <form
+      class="space-y-4 rounded-lg border border-slate-200 bg-slate-50/70 p-4 text-sm"
+      onSubmit={(e) => e.preventDefault()}
+    >
+      {/* Row 1: Core household inputs */}
+      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div class="flex flex-col gap-1">
+          <span class="font-medium text-slate-800">Lines</span>
+          <div class="grid grid-cols-4 gap-1" role="group" aria-label="Number of lines">
+            {LINE_PRESETS.map((n) => (
+              <button
+                key={n}
+                type="button"
+                onClick={() => setLines(n)}
+                class={`rounded border px-2 py-1.5 text-center font-medium ${
+                  h.lines === n
+                    ? 'border-slate-900 bg-slate-900 text-white'
+                    : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100'
+                }`}
+              >
+                {n}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <label class="flex flex-col gap-1">
+          <span class="font-medium text-slate-800">State</span>
+          <select
+            value={h.state}
+            onChange={(e) => set({ state: (e.currentTarget as HTMLSelectElement).value as HouseholdInput['state'] })}
+            class="rounded border border-slate-300 bg-white px-2.5 py-1.5"
+          >
+            {US_STATE_CODES.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label class="flex flex-col gap-1">
+          <span class="font-medium text-slate-800">AutoPay payment</span>
+          <select
+            value={h.autopay}
+            onChange={(e) => set({ autopay: (e.currentTarget as HTMLSelectElement).value as HouseholdInput['autopay'] })}
+            class="rounded border border-slate-300 bg-white px-2.5 py-1.5"
+          >
+            <option value="ach">Bank account (ACH)</option>
+            <option value="debit">Debit card</option>
+            <option value="credit">Credit card</option>
+            <option value="none">No AutoPay</option>
+          </select>
+        </label>
+
+        <div class="flex flex-col gap-1">
+          <span class="font-medium text-slate-800">Customer status</span>
+          <div class="grid grid-cols-2 gap-1" role="group" aria-label="Switching or existing customer">
+            <button
+              type="button"
+              onClick={() => set({ is_port_in: true })}
+              class={`rounded border px-2 py-1.5 text-xs font-medium ${
+                h.is_port_in
+                  ? 'border-slate-900 bg-slate-900 text-white'
+                  : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100'
+              }`}
+            >
+              Switching
+            </button>
+            <button
+              type="button"
+              onClick={() => set({ is_port_in: false })}
+              class={`rounded border px-2 py-1.5 text-xs font-medium ${
+                !h.is_port_in
+                  ? 'border-slate-900 bg-slate-900 text-white'
+                  : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100'
+              }`}
+            >
+              Existing
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <span class="font-medium text-slate-800">Horizon (months)</span>
+          <div class="flex gap-1">
+            {HORIZON_PRESETS.map((mo) => (
+              <button
+                key={mo}
+                type="button"
+                onClick={() => set({ horizon_months: mo })}
+                class={`rounded border px-2 py-1.5 text-xs font-medium ${
+                  h.horizon_months === mo
+                    ? 'border-slate-900 bg-slate-900 text-white'
+                    : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100'
+                }`}
+              >
+                {mo}m
+              </button>
+            ))}
             <input
-              type="checkbox"
-              checked={h.wanted_services.includes(s.id)}
-              onChange={(e) => {
-                const on = (e.currentTarget as HTMLInputElement).checked;
-                set({ wanted_services: on ? [...h.wanted_services, s.id] : h.wanted_services.filter((x) => x !== s.id) });
+              type="number"
+              min={1}
+              max={60}
+              aria-label="Custom months to compare"
+              value={h.horizon_months}
+              onInput={(e) => {
+                const v = Number((e.currentTarget as HTMLInputElement).value);
+                if (Number.isInteger(v) && v >= 1 && v <= 60) set({ horizon_months: v });
               }}
+              class="w-16 rounded border border-slate-300 bg-white px-2 py-1.5 text-xs"
             />
-            {s.name} ({s.tier})
+          </div>
+        </div>
+      </div>
+
+      <p class="text-xs text-slate-600">
+        Models 1–4 lines on the same plan tier; for mixed-tier accounts, enter your current service-only bill below to compare honestly.
+      </p>
+
+      {/* Row 2: Existing Postpaid "Stay vs. Leave" Baseline */}
+      <div class="rounded border border-slate-200 bg-white p-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wide text-slate-700">
+            Stay vs. Leave Baseline (Optional)
+          </span>
+          {serviceBaseline !== null && (
+            <span class="rounded bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-800">
+              Current service-only baseline: {usd(serviceBaseline)}/mo ({usd(serviceBaseline * h.horizon_months)} / {h.horizon_months} mo)
+            </span>
+          )}
+        </div>
+        <div class="mt-2 grid gap-3 sm:grid-cols-2">
+          <label class="flex flex-col gap-1">
+            <span class="text-xs text-slate-700">Current monthly wireless bill ($/mo total)</span>
+            <input
+              type="number"
+              min={0}
+              step="0.01"
+              placeholder="e.g. 165"
+              value={h.current_bill ?? ''}
+              onInput={(e) => set({ current_bill: parseMoneyInput((e.currentTarget as HTMLInputElement).value) })}
+              class="rounded border border-slate-300 px-2.5 py-1.5"
+            />
           </label>
-        ))}
+          <label class="flex flex-col gap-1">
+            <span class="text-xs text-slate-700">
+              Device installments inside that bill ($/mo — subtracted so savings aren't inflated)
+            </span>
+            <input
+              type="number"
+              min={0}
+              step="0.01"
+              placeholder="0"
+              value={h.current_device_installments === 0 ? '' : h.current_device_installments}
+              onInput={(e) =>
+                set({ current_device_installments: parseMoneyInput((e.currentTarget as HTMLInputElement).value) ?? 0 })
+              }
+              class="rounded border border-slate-300 px-2.5 py-1.5"
+            />
+          </label>
+        </div>
+      </div>
+
+      {/* Row 3: Network & Data-Quality Floor */}
+      <div class="grid gap-3 sm:grid-cols-3">
+        <label class="flex flex-col gap-1">
+          <span class="font-medium text-slate-800">Keep My Network</span>
+          <select
+            value={h.host_network_filter}
+            onChange={(e) =>
+              set({
+                host_network_filter: (e.currentTarget as HTMLSelectElement)
+                  .value as HouseholdInput['host_network_filter'],
+              })
+            }
+            class="rounded border border-slate-300 bg-white px-2.5 py-1.5"
+          >
+            <option value="any">Any US network</option>
+            <option value="verizon">Verizon towers (+ multi-network)</option>
+            <option value="tmobile">T-Mobile towers (+ multi-network)</option>
+            <option value="att">AT&amp;T towers (+ multi-network)</option>
+          </select>
+        </label>
+
+        <label class="flex flex-col gap-1">
+          <span class="font-medium text-slate-800">Min high-speed data / line</span>
+          <select
+            value={String(h.min_high_speed_gb)}
+            onChange={(e) => set({ min_high_speed_gb: Number((e.currentTarget as HTMLSelectElement).value) })}
+            class="rounded border border-slate-300 bg-white px-2.5 py-1.5"
+          >
+            {HIGH_SPEED_PRESETS.map((gb) => (
+              <option key={gb} value={String(gb)}>
+                {gb === 0 ? 'Any allowance' : `At least ${gb} GB`}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label class="flex flex-col gap-1">
+          <span class="font-medium text-slate-800">Min high-speed hotspot / line</span>
+          <select
+            value={String(h.min_hotspot_gb)}
+            onChange={(e) => set({ min_hotspot_gb: Number((e.currentTarget as HTMLSelectElement).value) })}
+            class="rounded border border-slate-300 bg-white px-2.5 py-1.5"
+          >
+            {HOTSPOT_PRESETS.map((gb) => (
+              <option key={gb} value={String(gb)}>
+                {gb === 0 ? 'Any hotspot' : `At least ${gb} GB`}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      {/* Row 4: Phone & Symmetric Old-Phone Resale */}
+      <div class="rounded border border-slate-200 bg-white p-3">
+        <div class="grid gap-3 sm:grid-cols-3">
+          <label class="flex flex-col gap-1 sm:col-span-2">
+            <span class="font-medium text-slate-800">
+              {mode === 'free-phone' ? 'Flagship phone to audit' : 'Phone (optional — includes device & promo math)'}
+            </span>
+            <select
+              value={activePhoneSlug}
+              onChange={(e) => set({ phone: (e.currentTarget as HTMLSelectElement).value || null })}
+              class="rounded border border-slate-300 bg-white px-2.5 py-1.5"
+            >
+              {mode !== 'free-phone' && <option value="">Bring my own phone (BYOD)</option>}
+              {phones.map((p) => (
+                <option key={p.slug} value={p.slug}>
+                  {p.maker_name} {p.model_name} ({usd(p.unlocked_msrp)} unlocked MSRP)
+                </option>
+              ))}
+            </select>
+          </label>
+
+          {showDeviceControls && (
+            <label class="flex flex-col gap-1">
+              <span class="font-medium text-slate-800">Phones financed / bought</span>
+              <select
+                value={String(Math.min(h.financed_phones_count, h.lines))}
+                onChange={(e) => set({ financed_phones_count: Number((e.currentTarget as HTMLSelectElement).value) })}
+                class="rounded border border-slate-300 bg-white px-2.5 py-1.5"
+              >
+                {Array.from({ length: Math.min(h.lines, 4) }, (_, idx) => idx + 1).map((n) => (
+                  <option key={n} value={String(n)}>
+                    {n} {n === 1 ? 'phone' : 'phones'}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+        </div>
+
+        {showDeviceControls && (
+          <div class="mt-3 border-t border-slate-100 pt-3">
+            <div class="flex flex-wrap items-end gap-3">
+              <label class="flex flex-col gap-1">
+                <span class="text-xs font-medium text-slate-700">
+                  Old phone resale value ($/phone — credited on Unlocked path)
+                </span>
+                <input
+                  type="number"
+                  min={0}
+                  step="1"
+                  value={h.old_phone_resale_value}
+                  onInput={(e) =>
+                    set({ old_phone_resale_value: parseMoneyInput((e.currentTarget as HTMLInputElement).value) ?? 0 })
+                  }
+                  class="w-36 rounded border border-slate-300 px-2.5 py-1.5 text-sm"
+                />
+              </label>
+              <div class="flex flex-wrap gap-1" role="group" aria-label="Old phone resale presets">
+                {RESALE_PRESETS.map((v) => (
+                  <button
+                    key={v}
+                    type="button"
+                    onClick={() => set({ old_phone_resale_value: v })}
+                    class={`rounded border px-2 py-1 text-xs ${
+                      h.old_phone_resale_value === v
+                        ? 'border-slate-900 bg-slate-900 text-white'
+                        : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
+                    }`}
+                  >
+                    ${v}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <p class="mt-1.5 text-xs text-slate-500">
+              Prevents valuing your trade-in at $0 on the Unlocked + MVNO path. Enter your phone's real Swappa or Apple/Samsung cash resale value when a carrier advertises an inflated bill-credit promo.
+            </p>
+          </div>
+        )}
+      </div>
+
+      {/* Row 5: Bundled Streaming Perks */}
+      <fieldset class="rounded border border-slate-200 bg-white p-3">
+        <legend class="px-1 text-xs font-semibold uppercase tracking-wide text-slate-700">
+          Streaming services your household already pays for (modeled once per household)
+        </legend>
+        <div class="mt-1 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {services.map((s) => {
+            const checked = h.wanted_services.includes(s.id);
+            const customPrice = h.user_perk_prices[s.id];
+            return (
+              <div key={s.id} class="flex flex-col gap-1 rounded border border-slate-100 p-2">
+                <label class="flex cursor-pointer items-start gap-2">
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    onChange={(e) => {
+                      const on = (e.currentTarget as HTMLInputElement).checked;
+                      const nextPrices = { ...h.user_perk_prices };
+                      if (!on) delete nextPrices[s.id];
+                      set({
+                        wanted_services: on
+                          ? [...h.wanted_services, s.id]
+                          : h.wanted_services.filter((x) => x !== s.id),
+                        user_perk_prices: nextPrices,
+                      });
+                    }}
+                    class="mt-0.5"
+                  />
+                  <span class="text-xs text-slate-800">
+                    <strong>{s.name}</strong> <span class="text-slate-500">({s.tier} · {usd(s.standalone_monthly_price)}/mo)</span>
+                  </span>
+                </label>
+                {checked && (
+                  <label class="ml-5 flex items-center gap-1.5 text-[11px] text-slate-600">
+                    You pay $/mo:
+                    <input
+                      type="number"
+                      min={0}
+                      step="0.01"
+                      placeholder={String(s.standalone_monthly_price)}
+                      value={customPrice ?? ''}
+                      onInput={(e) => {
+                        const parsed = parseMoneyInput((e.currentTarget as HTMLInputElement).value);
+                        const nextPrices = { ...h.user_perk_prices };
+                        if (parsed === null) delete nextPrices[s.id];
+                        else nextPrices[s.id] = parsed;
+                        set({ user_perk_prices: nextPrices });
+                      }}
+                      class="w-20 rounded border border-slate-300 px-1.5 py-0.5 text-[11px] text-slate-900"
+                    />
+                  </label>
+                )}
+              </div>
+            );
+          })}
+        </div>
       </fieldset>
-      <div class="sm:col-span-2">
-        <button type="button" onClick={copy} class="rounded bg-slate-900 px-3 py-1.5 text-white">
-          {copied ? 'Copied' : 'Copy link'}
-        </button>
+
+      {/* Row 6: Actions & Synced Cross-View Switcher */}
+      <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={copyShareLink}
+            class="rounded bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-700"
+          >
+            {copied ? 'Copied shareable link!' : 'Copy shareable link'}
+          </button>
+          <button
+            type="button"
+            onClick={resetAll}
+            class="rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-700 hover:bg-slate-100"
+          >
+            Reset
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+          <span>Keep inputs &amp; switch view:</span>
+          <a
+            href={buildSyncedPathUrl('/us/wireless/', h)}
+            class={`underline hover:text-slate-900 ${mode === 'wireless' ? 'font-semibold text-slate-900' : ''}`}
+          >
+            Wireless Plans
+          </a>
+          <span>·</span>
+          <a
+            href={buildSyncedPathUrl('/us/wireless/free-phone-calculator/', h)}
+            class={`underline hover:text-slate-900 ${mode === 'free-phone' ? 'font-semibold text-slate-900' : ''}`}
+          >
+            Free Phone Trap
+          </a>
+          <span>·</span>
+          <a href={buildSyncedPathUrl('/us/wireless/streaming-perks/', h)} class="underline hover:text-slate-900">
+            Streaming Perks
+          </a>
+        </div>
       </div>
     </form>
   );

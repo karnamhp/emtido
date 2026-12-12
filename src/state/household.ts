@@ -298,3 +298,26 @@ export function buildShareUrl(pageHref: string, h: HouseholdInput): string {
   out.searchParams.set('utm_medium', 'receipt');
   return out.toString();
 }
+
+/**
+ * ".ics Reminder" URL: page path + household state + ONLY
+ * utm_source=ics&utm_medium=reminder.
+ */
+export function buildIcsReminderUrl(pageHref: string, h: HouseholdInput): string {
+  const url = new URL(pageHref);
+  const out = new URL(url.origin + url.pathname);
+  for (const [k, v] of serializeHousehold(h)) out.searchParams.set(k, v);
+  out.searchParams.set('utm_source', 'ics');
+  out.searchParams.set('utm_medium', 'reminder');
+  return out.toString();
+}
+
+/**
+ * Internal cross-calculator navigation URL preserving household state only
+ * (zero utm_* parameters).
+ */
+export function buildSyncedPathUrl(pathname: string, h: HouseholdInput): string {
+  const qs = serializeHousehold(h).toString();
+  return qs ? `${pathname}?${qs}` : pathname;
+}
+

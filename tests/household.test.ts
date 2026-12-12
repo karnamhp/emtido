@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   DEFAULT_HOUSEHOLD,
+  buildIcsReminderUrl,
   buildShareUrl,
+  buildSyncedPathUrl,
   captureAttributionOnLanding,
   createHouseholdStore,
   parseHousehold,
@@ -102,9 +104,21 @@ describe('attribution', () => {
   });
 });
 
-describe('Copy Link', () => {
+describe('Copy Link & Synced URLs', () => {
   it('appends only utm_source=share&utm_medium=receipt plus household state', () => {
     const url = buildShareUrl('https://emtido.com/wireless/?utm_source=x&gclid=abc&fbclid=def', { ...DEFAULT_HOUSEHOLD, lines: 3 });
     expect(url).toBe('https://emtido.com/wireless/?l=3&utm_source=share&utm_medium=receipt');
+  });
+
+  it('builds .ics reminder URLs with utm_source=ics&utm_medium=reminder only', () => {
+    const url = buildIcsReminderUrl('https://emtido.com/us/wireless/?utm_source=hn&fbclid=1', { ...DEFAULT_HOUSEHOLD, lines: 4, state: 'CA' });
+    expect(url).toBe('https://emtido.com/us/wireless/?l=4&st=CA&utm_source=ics&utm_medium=reminder');
+  });
+
+  it('builds clean cross-view paths preserving household state with zero utm params', () => {
+    expect(buildSyncedPathUrl('/us/wireless/free-phone-calculator/', DEFAULT_HOUSEHOLD)).toBe('/us/wireless/free-phone-calculator/');
+    expect(buildSyncedPathUrl('/us/wireless/free-phone-calculator/', { ...DEFAULT_HOUSEHOLD, lines: 3, is_port_in: false })).toBe(
+      '/us/wireless/free-phone-calculator/?l=3&pi=0',
+    );
   });
 });

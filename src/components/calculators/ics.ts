@@ -63,6 +63,9 @@ export function generateIcs(events: readonly IcsEvent[], stamp: number): string 
   return lines.map(foldLine).join('\r\n') + '\r\n';
 }
 
+/** Default lead time before an intro cliff or credit-term end (days). */
+export const REMINDER_LEAD_DAYS = 30;
+
 /** Add whole calendar months in UTC (clamped to month end). */
 export function addMonthsUtc(ms: number, months: number): number {
   const d = new Date(ms);
@@ -71,3 +74,10 @@ export function addMonthsUtc(ms: number, months: number): number {
   target.setUTCDate(Math.min(d.getUTCDate(), lastDay));
   return target.getTime();
 }
+
+/** Subtract whole days in UTC (clamped to floorMs when provided). */
+export function subtractDaysUtc(ms: number, days: number, floorMs?: number): number {
+  const shifted = ms - days * DAY_MS;
+  return floorMs !== undefined ? Math.max(shifted, floorMs) : shifted;
+}
+
