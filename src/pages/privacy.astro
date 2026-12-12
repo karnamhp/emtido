@@ -1,12 +1,105 @@
 ---
 import LegalLayout from '../layouts/LegalLayout.astro';
 ---
-<LegalLayout title="Privacy" updated="2026-12-11">
-  <p>Parmeon LLC (d/b/a Emtido) does not set advertising or tracking cookies.</p>
-  <ul class="list-disc pl-5">
-    <li>Calculators run entirely in your browser. Household inputs stay in the page URL and aren't sent to us.</li>
-    <li>If analytics are enabled, they're cookieless and session-scoped. On landing we record <code>utm_source</code>, <code>utm_medium</code>, and the referring site's origin (never its full address), then remove the <code>utm_*</code> parameters from your address bar.</li>
-    <li>Calendar reminders (.ics) are generated on your device.</li>
-    <li>Outbound links take you to third-party sites with their own privacy policies.</li>
+
+<LegalLayout title="Privacy Policy" updated="2026-12-12">
+  <p>
+    This policy explains what information Emtido handles and why. “Emtido,” “we,” and “us” mean Parmeon LLC
+    (d/b/a Emtido), a Texas limited liability company. It applies to
+    <a href="https://emtido.com">https://emtido.com</a>.
+  </p>
+
+  <h2>The short version</h2>
+  <ul>
+    <li>No accounts and no login.</li>
+    <li>No advertising or tracking cookies.</li>
+    <li>We don’t sell your personal information, and we don’t share it for targeted advertising.</li>
+    <li>The calculator runs in your browser.</li>
+    <li>We use two cookie-free analytics tools to count visits, described below.</li>
   </ul>
+
+  <h2>Calculator inputs</h2>
+  <p>
+    Your calculator inputs, such as line count, current bill, state, and payment method, are processed in
+    your browser. You don’t need to give us your name, email, phone number, or address to use Emtido.
+  </p>
+  <p>
+    <strong>Shared links contain your inputs.</strong> When you copy or share a results link, your household
+    calculator inputs are written into the link’s query string, so the page can rebuild your results.
+    Anyone who has the link can see those inputs. Only share links you’re comfortable sharing.
+  </p>
+  <p>
+    <strong>Calendar reminders.</strong> Reminder files (<code>.ics</code>), for example for a promo ending,
+    are created entirely in your browser. We never receive them.
+  </p>
+
+  <h2>Analytics</h2>
+  <p>We use two analytics tools to understand overall traffic. Neither one uses cookies.</p>
+  <ul>
+    <li>
+      <strong>Cloudflare Web Analytics</strong> reports aggregate traffic, such as page views and referring
+      sites, without cookies.
+    </li>
+    <li>
+      <strong>PostHog</strong> runs without cookies, and its requests are routed through our own domain
+      rather than sent straight to a third party. Its data is scoped to a single visit: it sets no persistent
+      cookies and doesn’t track you across other websites. When you arrive, it records the
+      <code>utm_source</code> and <code>utm_medium</code> tags in the link you followed, plus the referring
+      site’s origin (for example, <code>https://www.reddit.com</code>, not the full page address). We then
+      remove the <code>utm_*</code> tags from your address bar, so they don’t follow you into links you copy
+      or share.
+    </li>
+  </ul>
+  <p>
+    Like any website, our hosting and analytics providers receive basic technical information needed to
+    deliver pages, such as your IP address and browser type. We don’t use it to identify you or build a
+    profile of you.
+  </p>
+
+  <h2>Email</h2>
+  <p>
+    If you email <a href="mailto:hello@emtido.com">hello@emtido.com</a>, we use your message and email
+    address only to reply and, for correction reports, to verify the issue. We never sell your email address
+    or add it to a marketing list. If you report an error on GitHub instead, that issue is public and
+    subject to GitHub’s own privacy policy.
+  </p>
+
+  <h2>Links to carriers and retailers</h2>
+  <p>
+    When you click through to a carrier, retailer, or other website, that site’s own privacy policy applies.
+    Emtido has no affiliate programs today. If we add them, a carrier or retailer may set a referral cookie
+    on its own website after you click. That cookie belongs to them, not to Emtido. See
+    <a href="/editorial-independence/">Editorial Independence</a>.
+  </p>
+
+  <h2>Children</h2>
+  <p>Emtido is not directed to children under 13, and we don’t knowingly collect information from them.</p>
+
+  <h2>Your privacy rights</h2>
+  <p>
+    Residents of some US states, including Texas (Texas Data Privacy and Security Act) and California
+    (California Consumer Privacy Act), have rights over their personal information. These include the right
+    to know what we hold, to access or correct it, to delete it, and to opt out of its sale, sharing for
+    targeted advertising, or profiling.
+  </p>
+  <p>
+    <strong>Notice: we do not sell or share your personal information</strong>, and we don’t use it for
+    targeted advertising or profiling. In practice, the only personal information we may hold is email you
+    send us. To make a request, email <a href="mailto:hello@emtido.com">hello@emtido.com</a>. We’ll respond
+    within 45 days, and we won’t treat you differently for using your rights.
+  </p>
+
+  <h2>Changes to this policy</h2>
+  <p>
+    If we change this policy, we’ll update the date at the top of this page. Because the site lives in a
+    public repository, every past version of this page can be found in our
+    <a href="https://github.com/karnamhp/emtido">GitHub commit history</a>.
+  </p>
+
+  <h2>Contact</h2>
+  <p>
+    Parmeon LLC (d/b/a Emtido)<br />
+    5900 Balcones Drive Ste 100, Austin, TX 78731<br />
+    <a href="mailto:hello@emtido.com">hello@emtido.com</a>
+  </p>
 </LegalLayout>

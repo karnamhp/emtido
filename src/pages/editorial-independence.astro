@@ -1,14 +1,78 @@
 ---
 import LegalLayout from '../layouts/LegalLayout.astro';
 ---
-<LegalLayout title="Editorial independence" updated="2026-12-11">
-  <p>Parmeon LLC (d/b/a Emtido) may earn a commission when you follow some outbound links. Commissions never affect rankings, figures, eligibility, or which plans we include.</p>
-  <p>This is enforced in our public code, in four layers:</p>
-  <ol class="list-decimal pl-5">
-    <li>Affiliate configuration lives outside the published site files.</li>
-    <li>Plan data is validated by strict schemas that reject any extra field, so commission data can't enter it.</li>
-    <li>A lint rule fails the build if any code other than the single outbound-button component reads affiliate configuration.</li>
-    <li>An automated test proves rankings are identical regardless of affiliate configuration.</li>
+
+<LegalLayout title="Editorial Independence" updated="2026-12-12">
+  <p>
+    Emtido ranks plans by what they cost your household. Nothing else. No carrier, retailer, or advertiser
+    can pay to change a ranking, a number, or a word on this site. This page explains how we make money
+    today, how that may change, and how the code keeps money away from the math.
+  </p>
+
+  <h2>Where we stand today</h2>
+  <p>
+    Emtido currently has <strong>zero affiliate links</strong> and <strong>zero display ads</strong>. We
+    earn nothing when you click through to a carrier or buy a phone. We call this Stage 0.
+  </p>
+
+  <h2>If we add affiliate links later</h2>
+  <p>
+    To keep the site running, we may later add affiliate links to some MVNOs and retailers (Stage 1). If we
+    do:
+  </p>
+  <ul>
+    <li>
+      Every affiliate link will be marked <code>rel="sponsored"</code> and will display a plain-language
+      disclosure directly next to the button, not buried in a footer. That disclosure is rendered inline by
+      <code>src/components/OutboundCta.tsx</code>, in line with the FTC’s Guides Concerning the Use of
+      Endorsements and Testimonials in Advertising (16 CFR Part 255).
+    </li>
+    <li>Commissions will never affect which plan ranks first, or what any plan costs in our results.</li>
+    <li>
+      A plan with no affiliate program will rank exactly where its numbers put it, and its outbound link
+      will still go straight to the carrier.
+    </li>
+  </ul>
+
+  <h2>How the code enforces the separation</h2>
+  <p>
+    “We’re unbiased” is easy to say. We’d rather you check. Four layers in our
+    <a href="https://github.com/karnamhp/emtido">public GitHub repository</a> keep commission data out of
+    the ranking math:
+  </p>
+  <ol>
+    <li>
+      <strong>Separate storage.</strong> Affiliate details live in an <code>affiliates/</code> folder, outside
+      <code>public/</code> and apart from the plan data in <code>data/us/</code>.
+    </li>
+    <li>
+      <strong>Strict data schemas.</strong> Plan data in <code>data/us/**</code> is validated with
+      <code>.strict()</code> Zod schemas, which reject any field they don’t expect, including commission or
+      payout fields. If someone adds one, the build fails.
+    </li>
+    <li>
+      <strong>Import restrictions.</strong> An ESLint rule allows exactly one file to import from
+      <code>affiliates</code>: <code>src/components/OutboundCta.tsx</code>, the outbound button. The
+      calculator engine and the ranking code can’t read affiliate data at all.
+    </li>
+    <li>
+      <strong>An automated test.</strong> <code>tests/ranking-invariance.test.ts</code> checks that rankings
+      come out the same regardless of affiliate data.
+    </li>
   </ol>
-  <p>Links that may earn a commission are marked <code>rel="sponsored"</code> and labelled next to the button.</p>
+
+  <h2>What we will never do</h2>
+  <ul>
+    <li><strong>No paid inclusion.</strong> No one can pay to have a plan added to Emtido.</li>
+    <li><strong>No sponsored rankings.</strong> No one can pay for a higher position or a “featured” slot.</li>
+    <li>
+      <strong>No pay-to-play carrier edits.</strong> Carriers can’t pay to change their data. A carrier that
+      spots an error uses the same public <a href="/corrections/">Corrections</a> process as everyone else,
+      with an official source.
+    </li>
+  </ul>
+  <p>
+    Questions about any of this? Email <a href="mailto:hello@emtido.com">hello@emtido.com</a>. The full
+    ranking method is on our <a href="/methodology/">Methodology</a> page.
+  </p>
 </LegalLayout>

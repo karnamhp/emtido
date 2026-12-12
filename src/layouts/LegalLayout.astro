@@ -5,15 +5,31 @@ interface Props {
   title: string;
   updated: string;
 }
+
 const { title, updated } = Astro.props;
 ---
+
 <BaseLayout title={title}>
-  <article class="prose max-w-none space-y-4 text-sm leading-6">
-    <h1 class="text-2xl font-semibold">{title}</h1>
-    <p class="text-xs text-slate-500">Last updated {updated}. Draft stub, pending legal review.</p>
-    <slot />
-    <p class="text-xs text-slate-500">
-      Emtido is operated by Parmeon LLC (d/b/a Emtido).
-    </p>
-  </article>
+  <div class="max-w-3xl">
+    <header class="mb-8">
+      <h1 class="text-2xl font-semibold tracking-tight text-slate-900">{title}</h1>
+      <p class="mt-2 text-xs text-slate-500">
+        Last updated <time datetime={updated}>{updated}</time>.
+      </p>
+    </header>
+
+    <article class="space-y-4 text-sm leading-6 text-slate-800 [&_h2]:mt-6 [&_h2]:text-base [&_h2]:font-semibold [&_h2]:text-slate-900 [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:space-y-1.5 [&_ol]:pl-5 [&_a]:underline [&_code]:rounded [&_code]:bg-slate-100 [&_code]:px-1 [&_code]:py-0.5 [&_code]:text-xs">
+      <slot />
+    </article>
+
+    <footer class="mt-12 space-y-1 border-t border-slate-200 pt-6 text-xs leading-5 text-slate-600">
+      <p><strong>Parmeon LLC (d/b/a Emtido)</strong>, a Texas limited liability company</p>
+      <address class="not-italic">5900 Balcones Drive Ste 100, Austin, TX 78731</address>
+      <p>Email: <a class="underline" href="mailto:hello@emtido.com">hello@emtido.com</a></p>
+      <p>
+        Source code and data:
+        <a class="underline" href="https://github.com/karnamhp/emtido">github.com/karnamhp/emtido</a>
+      </p>
+    </footer>
+  </div>
 </BaseLayout>
