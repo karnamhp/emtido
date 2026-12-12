@@ -56,6 +56,7 @@ const gscVerification = import.meta.env.PUBLIC_GSC_VERIFICATION;
           is_high_intent_icp: String(icp.is_high_intent_icp),
           icp_segment: icp.icp_segment,
         });
+        sink.capture('$pageview');
       }
     </script>
   </body>

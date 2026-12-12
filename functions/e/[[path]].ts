@@ -28,10 +28,14 @@ export async function onRequest(context: PagesContext): Promise<Response> {
   const targetHost = isStatic ? ASSET_HOST : API_HOST;
   const targetUrl = new URL(`https://${targetHost}${subPath}${url.search}`);
 
+  // Strip hop-by-hop / Cloudflare-specific headers and cookies; let fetch() derive Host from targetUrl.
   const headers = new Headers(request.headers);
   headers.delete('host');
   headers.delete('cookie');
-  headers.set('host', targetHost);
+  headers.delete('cf-connecting-ip');
+  headers.delete('cf-ipcountry');
+  headers.delete('cf-ray');
+  headers.delete('cf-visitor');
 
   const init: RequestInit = {
     method: request.method,
@@ -39,7 +43,7 @@ export async function onRequest(context: PagesContext): Promise<Response> {
     redirect: 'manual',
   };
   if (request.method === 'POST') {
-    init.body = request.body;
+    init.body = await request.arrayBuffer();
   }
 
   const upstream = await fetch(targetUrl.toString(), init);
