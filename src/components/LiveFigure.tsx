@@ -1,7 +1,8 @@
 /**
  * Hydrated island for a single promo-sensitive figure. SSR renders the figure
  * as of build time (labelled), then the client recomputes with Date.now() and
- * the shared household state. Prose must never hardcode these numbers.
+ * either the shared household state or an isolated scenario preset.
+ * Prose must never hardcode these numbers.
  */
 import { computeTco, type TcoResult } from '../engines/wireless-tco';
 import { isOfferExpired } from '../lib/freshness';
@@ -25,6 +26,10 @@ interface Props {
   phones: Phone[];
   initialHousehold: HouseholdInput;
   ssrNow: number;
+  /** When true, always computes against initialHousehold instead of the shared page store. */
+  isolated?: boolean | undefined;
+  /** Hide the freshness pill for compact inline prose (date still in title & data-as-of). */
+  inline?: boolean | undefined;
 }
 
 function pick(result: TcoResult, figure: FigureKind): number | null {
@@ -43,9 +48,20 @@ function pick(result: TcoResult, figure: FigureKind): number | null {
   }
 }
 
-export default function LiveFigure({ plan, figure, perkCatalog, taxStates, phones, initialHousehold, ssrNow }: Props) {
+export default function LiveFigure({
+  plan,
+  figure,
+  perkCatalog,
+  taxStates,
+  phones,
+  initialHousehold,
+  ssrNow,
+  isolated = false,
+  inline = false,
+}: Props) {
   const now = useClientNow(ssrNow);
-  const [household] = useHousehold(initialHousehold);
+  const [sharedHousehold] = useHousehold(initialHousehold);
+  const household = isolated ? initialHousehold : sharedHousehold;
   const { row, missing } = taxRowFor(taxStates, household.state);
   const phone = phones.find((p) => p.slug === household.phone) ?? null;
   const result = computeTco(plan, { household, taxes: row, perkCatalog, asOf: now, phone });
@@ -53,11 +69,17 @@ export default function LiveFigure({ plan, figure, perkCatalog, taxStates, phone
   const expired = isOfferExpired(plan.offer_ends_at, now);
 
   return (
-    <span class="inline-flex items-baseline gap-1.5" data-live-figure={figure} data-as-of={isoDate(now)}>
-      <strong>{value === null ? '—' : usd(value)}</strong>
-      {expired && <span class="text-xs text-red-700">offer ended; standard price shown</span>}
-      {missing && <span class="text-xs text-amber-800">excl. taxes (no {household.state} data)</span>}
-      <FreshnessBadge verifiedAt={plan.verified_at} now={now} example={plan.example} />
+    <span
+      class="inline-flex flex-wrap items-baseline gap-1"
+      data-live-figure={figure}
+      data-plan-id={plan.id}
+      data-as-of={isoDate(now)}
+      title={`${plan.carrier_name} ${plan.plan_name} · ${household.lines}L · ${household.state} · ${household.horizon_months}mo · verified ${plan.verified_at}`}
+    >
+      <strong class="font-semibold text-slate-900">{value === null ? '—' : usd(value)}</strong>
+      {expired && <span class="text-xs text-red-700">(offer ended; standard price)</span>}
+      {missing && <span class="text-xs text-amber-800">(excl. taxes)</span>}
+      {!inline && <FreshnessBadge verifiedAt={plan.verified_at} now={now} example={plan.example} />}
     </span>
   );
 }

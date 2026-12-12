@@ -8,12 +8,16 @@ function liveOrExamples<T extends { example?: true | undefined }>(items: T[]): T
 }
 
 export function islandProps() {
+  const livePlans = liveOrExamples(plans);
   return {
-    plans: liveOrExamples(plans),
+    plans: livePlans,
+    plansById: Object.fromEntries(livePlans.map((p) => [p.id, p])),
     phones: liveOrExamples(phones),
     perkCatalog,
     services: liveOrExamples(streamingPerks),
     taxStates: stateTaxes.states,
+    taxSourceUrl: stateTaxes.source_url,
+    taxVerifiedAt: stateTaxes.verified_at,
     initialHousehold: DEFAULT_HOUSEHOLD,
     /** Build time. Islands replace it with Date.now() once hydrated. */
     ssrNow: Date.now(),

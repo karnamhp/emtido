@@ -46,6 +46,7 @@ export const US_STATE_CODES = [
   'ND', 'OH', 'OK', 'OR', 'PA', 'RI', 'SC', 'SD', 'TN', 'TX', 'UT', 'VT', 'VA', 'WA', 'WV', 'WI', 'WY',
 ] as const;
 export const UsStateCode = z.enum(US_STATE_CODES);
+export type UsStateCode = z.infer<typeof UsStateCode>;
 
 /**
  * Marks a record as a synthetic example fixture. Example records are never
