@@ -1,74 +1,332 @@
-/** Free Phone Trap: locked-in carrier promo vs. buying unlocked, across leave-early and full-term horizons. */
+/**
+ * Free Phone Trap: locked-in carrier promo vs. buying unlocked, across
+ * leave-early (horizon) and full-term financing horizons.
+ * MUST NOT import affiliates/** (delegates outbound links solely to OutboundCta).
+ */
+import { useState } from 'preact/hooks';
 import { compareFreePhoneTrap } from '../../engines/wireless-tco';
 import { isoDate, usd } from '../../lib/format';
+import { formatFreePhoneMarkdownReceipt } from '../../lib/markdown-receipt';
 import { taxRowFor } from '../../lib/taxes';
 import type { HouseholdInput } from '../../schemas/household';
 import type { Phone } from '../../schemas/phone';
 import type { StateWirelessTaxes } from '../../schemas/state-taxes';
 import type { StreamingPerk } from '../../schemas/streaming-perk';
 import type { WirelessPlan } from '../../schemas/wireless-plan';
+import { buildShareUrl } from '../../state/household';
+import FreshnessBadge from '../FreshnessBadge';
+import OutboundCta from '../OutboundCta';
 import { useClientNow, useHousehold } from '../hooks';
 import AddToCalendar from './AddToCalendar';
 
 interface Props {
   plans: WirelessPlan[];
   phones: Phone[];
+  /** Optional default evergreen phone slug (used on Pages 4 & 5). */
+  defaultPhoneSlug?: string | undefined;
   perkCatalog: Record<string, StreamingPerk>;
   taxStates: StateWirelessTaxes['states'];
   initialHousehold: HouseholdInput;
   ssrNow: number;
+  caption?: string | undefined;
 }
 
-export default function FreePhoneTrapCalculator({ plans, phones, perkCatalog, taxStates, initialHousehold, ssrNow }: Props) {
+function formatUnlockPolicy(minDays: number, requiresPaidOff: boolean): string {
+  if (requiresPaidOff && minDays === 0) return 'Requires full payoff (0-day wait after payoff)';
+  if (requiresPaidOff) return `Requires full payoff + ${minDays} days active`;
+  return `${minDays} days active`;
+}
+
+export default function FreePhoneTrapCalculator({
+  plans,
+  phones,
+  defaultPhoneSlug,
+  perkCatalog,
+  taxStates,
+  initialHousehold,
+  ssrNow,
+  caption,
+}: Props) {
   const now = useClientNow(ssrNow);
   const [h] = useHousehold(initialHousehold);
-  const phone = phones.find((p) => p.slug === h.phone) ?? phones[0] ?? null;
-  if (!phone) return <p class="text-sm">No phones in the dataset yet.</p>;
-  const { row } = taxRowFor(taxStates, h.state);
+  const [copiedMd, setCopiedMd] = useState(false);
+
+  const phone =
+    phones.find((p) => p.slug === h.phone) ??
+    (defaultPhoneSlug ? phones.find((p) => p.slug === defaultPhoneSlug) : undefined) ??
+    phones[0] ??
+    null;
+
+  if (!phone) return <p class="text-sm text-slate-600">No phones in the dataset yet.</p>;
+
+  const { row, missing } = taxRowFor(taxStates, h.state);
   const byId = Object.fromEntries(plans.map((p) => [p.id, p]));
   const comparisons = compareFreePhoneTrap(plans, phone, { household: h, taxes: row, perkCatalog, asOf: now });
+  const financedCount = Math.min(h.financed_phones_count, h.lines);
+
+  const copyMarkdown = async () => {
+    const shareUrl = typeof window !== 'undefined' ? buildShareUrl(window.location.href, h) : undefined;
+    const md = formatFreePhoneMarkdownReceipt({
+      phone,
+      comparisons,
+      plansById: byId,
+      household: h,
+      asOf: now,
+      ...(shareUrl ? { shareUrl } : {}),
+    });
+    await navigator.clipboard.writeText(md);
+    setCopiedMd(true);
+    setTimeout(() => setCopiedMd(false), 2000);
+  };
 
   return (
     <div class="space-y-6" data-as-of={isoDate(now)}>
-      {comparisons.length === 0 && <p class="text-sm">No eligible carrier promos on file for {phone.model_name}.</p>}
+      {/* Active audit summary header */}
+      <div class="flex flex-wrap items-center justify-between gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs text-slate-700">
+        <div>
+          {caption && <div class="mb-0.5 font-semibold text-slate-900">{caption}</div>}
+          <span>
+            Auditing <strong>{phone.maker_name} {phone.model_name}</strong> ({usd(phone.unlocked_msrp)} unlocked MSRP) ·{' '}
+            <strong>{financedCount}</strong> {financedCount === 1 ? 'phone' : 'phones'} across{' '}
+            <strong>{h.lines}</strong> {h.lines === 1 ? 'line' : 'lines'} · {h.state} ({row.sales_tax_pct.toFixed(2)}% sales tax on full MSRP) ·{' '}
+            Old-phone resale credit: <strong>{usd(h.old_phone_resale_value)}/phone</strong> ·{' '}
+            {h.is_port_in ? 'Switching / Port-in' : 'Existing customer'}
+          </span>
+          {missing && (
+            <span class="ml-2 font-medium text-amber-800">No verified {h.state} tax data.</span>
+          )}
+        </div>
+        <button
+          type="button"
+          onClick={copyMarkdown}
+          class="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-800 hover:bg-slate-100"
+        >
+          {copiedMd ? 'Copied Markdown!' : 'Copy Markdown breakdown'}
+        </button>
+      </div>
+
+      {comparisons.length === 0 && (
+        <p class="rounded border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+          No eligible carrier promos on file for {phone.model_name} matching your current filters ({h.lines} line(s),{' '}
+          {h.is_port_in ? 'switching' : 'existing customer'}, {h.host_network_filter} network).
+        </p>
+      )}
+
       {comparisons.map((c) => {
         const plan = byId[c.locked_in_plan_id]!;
+        const promo = phone.device_promos.find((p) => p.id === c.promo_id) ?? null;
         const unlockedPlan = c.best_unlocked_at_horizon ? byId[c.best_unlocked_at_horizon.plan_id] : null;
-        const diffSamePlan = c.promo_at_horizon.total_net_of_perks - c.same_plan_unlocked_at_horizon.total_net_of_perks;
+        const unlockedFullTermPlan = c.best_unlocked_full_term ? byId[c.best_unlocked_full_term.plan_id] : null;
+
+        const diffSamePlan =
+          c.promo_at_horizon.total_net_of_perks - c.same_plan_unlocked_at_horizon.total_net_of_perks;
+        const diffBestUnlocked = c.best_unlocked_at_horizon
+          ? c.promo_at_horizon.total_net_of_perks - c.best_unlocked_at_horizon.total_net_of_perks
+          : null;
         const fullTermMonths = c.promo_full_term?.months.length ?? null;
+        const diffBestFullTerm =
+          c.promo_full_term && c.best_unlocked_full_term
+            ? c.promo_full_term.total_net_of_perks - c.best_unlocked_full_term.total_net_of_perks
+            : null;
+
+        const buyout = c.promo_at_horizon.device?.early_exit_buyout ?? 0;
+        const forfeited = c.promo_at_horizon.device?.forfeited_credits ?? 0;
+
         return (
-          <section key={`${c.carrier}-${c.promo_id}`} class="rounded border p-4">
-            <h3 class="font-semibold">
-              {plan.carrier_name} {plan.plan_name} <span class="text-xs font-normal text-slate-500">(cheapest promo-eligible tier)</span>
-            </h3>
-            <dl class="mt-2 grid grid-cols-2 gap-2 text-sm">
-              <dt>Leave at Month {h.horizon_months} (incl. remaining balance buyout)</dt>
-              <dd>{usd(c.promo_at_horizon.total_net_of_perks)}</dd>
-              {c.promo_full_term && fullTermMonths !== null && (
-                <>
-                  <dt>Stay Full {fullTermMonths}-Month Term</dt>
-                  <dd>{usd(c.promo_full_term.total_net_of_perks)}</dd>
-                </>
-              )}
-              <dt>Buy unlocked, same plan ({h.horizon_months} mo)</dt>
-              <dd>{usd(c.same_plan_unlocked_at_horizon.total_net_of_perks)}</dd>
-              {c.best_unlocked_at_horizon && unlockedPlan && (
-                <>
-                  <dt>Best unlocked + {unlockedPlan.carrier_name} {unlockedPlan.plan_name} ({h.horizon_months} mo)</dt>
-                  <dd>{usd(c.best_unlocked_at_horizon.total_net_of_perks)}</dd>
-                </>
-              )}
-              <dt>Difference vs. unlocked on same plan</dt>
-              <dd>{diffSamePlan >= 0 ? `${usd(diffSamePlan)} more with promo` : `${usd(-diffSamePlan)} less with promo`}</dd>
-              <dt>Remaining device balance due at Month {h.horizon_months}</dt>
-              <dd>{usd(c.promo_at_horizon.device?.early_exit_buyout ?? 0)}</dd>
-              <dt>Unearned credits forfeited at Month {h.horizon_months} (info only)</dt>
-              <dd>{usd(c.promo_at_horizon.device?.forfeited_credits ?? 0)}</dd>
-              <dt>Earliest unlock</dt>
-              <dd>{c.promo_at_horizon.device?.unlock_after_days != null ? `day ${c.promo_at_horizon.device.unlock_after_days}` : '—'}</dd>
-            </dl>
-            <div class="mt-3">
-              <AddToCalendar plan={plan} result={c.promo_at_horizon} />
+          <section key={`${c.carrier}-${c.promo_id}`} class="rounded-lg border border-slate-200 bg-white p-4 shadow-xs">
+            <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3">
+              <div>
+                <h3 class="text-base font-semibold text-slate-900">
+                  {plan.carrier_name} {plan.plan_name}{' '}
+                  <span class="text-xs font-normal text-slate-500">(cheapest eligible plan for this promo)</span>
+                </h3>
+                {promo && (
+                  <div class="mt-1 flex flex-wrap gap-1.5 text-xs text-slate-600">
+                    <span class="rounded bg-slate-100 px-2 py-0.5">
+                      Up to {usd(promo.total_credit)} credit / phone ({promo.credit_months} mo{' '}
+                      {promo.trade_in_delivery === 'instant' ? 'instant' : 'bill credits'})
+                    </span>
+                    {promo.requires_trade_in && (
+                      <span class="rounded bg-amber-50 px-2 py-0.5 text-amber-900">Trade-in required</span>
+                    )}
+                    {promo.requires_port_in && (
+                      <span class="rounded bg-sky-50 px-2 py-0.5 text-sky-900">Port-in required</span>
+                    )}
+                    {promo.pick_cost !== undefined && (
+                      <span class="rounded bg-indigo-50 px-2 py-0.5 text-indigo-900">
+                        Costs {promo.pick_cost} T-Mix Pick{promo.pick_cost === 1 ? '' : 's'} / phone
+                      </span>
+                    )}
+                  </div>
+                )}
+                {c.promo_at_horizon.device?.promo_skipped_for_picks && (
+                  <p class="mt-1.5 text-xs font-medium text-sky-800">
+                    Exact Picks Solver Note: Keeping Picks for your household streaming beat taking this Pick-consuming device promo.
+                  </p>
+                )}
+                <div class="mt-2">
+                  <FreshnessBadge
+                    verifiedAt={promo?.verified_at ?? phone.verified_at}
+                    now={now}
+                    example={phone.example}
+                    sourceUrl={promo?.source_url ?? phone.source_url}
+                  />
+                </div>
+              </div>
+
+              <OutboundCta
+                planId={plan.id}
+                carrier={plan.carrier}
+                carrierName={plan.carrier_name}
+                sourceUrl={promo?.source_url ?? plan.source_url}
+                example={plan.example}
+              />
+            </div>
+
+            {/* Dual-row / Side-by-side comparison table */}
+            <div class="mt-3 overflow-x-auto">
+              <table class="w-full border-collapse text-left text-sm">
+                <thead class="border-b border-slate-200 text-xs uppercase text-slate-500">
+                  <tr>
+                    <th class="py-2 pr-3">Path</th>
+                    <th class="py-2 pr-3 text-right">Upfront / Mo 1</th>
+                    <th class="py-2 pr-3 text-right">Monthly Avg</th>
+                    <th class="py-2 pr-3 text-right">Total Net of Perks</th>
+                    <th class="py-2 text-right">Notes</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr>
+                    <td class="py-2.5 pr-3 font-medium text-slate-900">
+                      Carrier Promo — Leave at Month {h.horizon_months}
+                    </td>
+                    <td class="py-2.5 pr-3 text-right font-mono">{usd(c.promo_at_horizon.upfront_cash_due)}</td>
+                    <td class="py-2.5 pr-3 text-right font-mono">{usd(c.promo_at_horizon.normalized_monthly_avg)}/mo</td>
+                    <td class="py-2.5 pr-3 text-right font-mono font-semibold">{usd(c.promo_at_horizon.total_net_of_perks)}</td>
+                    <td class="py-2.5 text-right text-xs text-slate-600">
+                      {buyout > 0 ? `Includes ${usd(buyout)} remaining balance buyout` : 'Paid off at horizon'}
+                    </td>
+                  </tr>
+
+                  {c.promo_full_term && fullTermMonths !== null && (
+                    <tr class="bg-slate-50/70">
+                      <td class="py-2.5 pr-3 font-medium text-slate-900">
+                        Carrier Promo — Stay Full {fullTermMonths}-Month Term
+                      </td>
+                      <td class="py-2.5 pr-3 text-right font-mono">{usd(c.promo_full_term.upfront_cash_due)}</td>
+                      <td class="py-2.5 pr-3 text-right font-mono">{usd(c.promo_full_term.normalized_monthly_avg)}/mo</td>
+                      <td class="py-2.5 pr-3 text-right font-mono font-semibold">{usd(c.promo_full_term.total_net_of_perks)}</td>
+                      <td class="py-2.5 text-right text-xs text-slate-600">
+                        $0 early-exit buyout (all {fullTermMonths} credits earned)
+                      </td>
+                    </tr>
+                  )}
+
+                  <tr>
+                    <td class="py-2.5 pr-3 text-slate-800">
+                      Buy Unlocked + Same Plan ({plan.carrier_name} {plan.plan_name}, {h.horizon_months} mo)
+                    </td>
+                    <td class="py-2.5 pr-3 text-right font-mono">
+                      {usd(c.same_plan_unlocked_at_horizon.upfront_cash_due)}
+                    </td>
+                    <td class="py-2.5 pr-3 text-right font-mono">
+                      {usd(c.same_plan_unlocked_at_horizon.normalized_monthly_avg)}/mo
+                    </td>
+                    <td class="py-2.5 pr-3 text-right font-mono">
+                      {usd(c.same_plan_unlocked_at_horizon.total_net_of_perks)}
+                    </td>
+                    <td class="py-2.5 text-right text-xs text-slate-600">
+                      {diffSamePlan >= 0
+                        ? `Unlocked saves ${usd(diffSamePlan)}`
+                        : `Carrier promo saves ${usd(-diffSamePlan)}`}
+                    </td>
+                  </tr>
+
+                  {c.best_unlocked_at_horizon && unlockedPlan && (
+                    <tr class="bg-emerald-50/40">
+                      <td class="py-2.5 pr-3 font-medium text-slate-900">
+                        Buy Unlocked + Best Plan: {unlockedPlan.carrier_name} {unlockedPlan.plan_name} ({h.horizon_months} mo)
+                      </td>
+                      <td class="py-2.5 pr-3 text-right font-mono">
+                        {usd(c.best_unlocked_at_horizon.upfront_cash_due)}
+                      </td>
+                      <td class="py-2.5 pr-3 text-right font-mono">
+                        {usd(c.best_unlocked_at_horizon.normalized_monthly_avg)}/mo
+                      </td>
+                      <td class="py-2.5 pr-3 text-right font-mono font-semibold text-emerald-900">
+                        {usd(c.best_unlocked_at_horizon.total_net_of_perks)}
+                      </td>
+                      <td class="py-2.5 text-right text-xs font-medium">
+                        {diffBestUnlocked !== null &&
+                          (diffBestUnlocked >= 0 ? (
+                            <span class="text-emerald-700">Unlocked + MVNO saves {usd(diffBestUnlocked)}</span>
+                          ) : (
+                            <span class="text-slate-700">Carrier promo saves {usd(-diffBestUnlocked)}</span>
+                          ))}
+                      </td>
+                    </tr>
+                  )}
+
+                  {c.best_unlocked_full_term && unlockedFullTermPlan && fullTermMonths !== null && (
+                    <tr class="bg-emerald-50/40">
+                      <td class="py-2.5 pr-3 font-medium text-slate-900">
+                        Buy Unlocked + Best Plan: {unlockedFullTermPlan.carrier_name} {unlockedFullTermPlan.plan_name} ({fullTermMonths} mo)
+                      </td>
+                      <td class="py-2.5 pr-3 text-right font-mono">
+                        {usd(c.best_unlocked_full_term.upfront_cash_due)}
+                      </td>
+                      <td class="py-2.5 pr-3 text-right font-mono">
+                        {usd(c.best_unlocked_full_term.normalized_monthly_avg)}/mo
+                      </td>
+                      <td class="py-2.5 pr-3 text-right font-mono font-semibold text-emerald-900">
+                        {usd(c.best_unlocked_full_term.total_net_of_perks)}
+                      </td>
+                      <td class="py-2.5 text-right text-xs font-medium">
+                        {diffBestFullTerm !== null &&
+                          (diffBestFullTerm >= 0 ? (
+                            <span class="text-emerald-700">
+                              Unlocked + MVNO saves {usd(diffBestFullTerm)} over {fullTermMonths} mo
+                            </span>
+                          ) : (
+                            <span class="text-slate-700">
+                              Staying full {fullTermMonths} mo saves {usd(-diffBestFullTerm)}
+                            </span>
+                          ))}
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Early-exit info & unlock policy */}
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3 text-xs text-slate-600">
+              <div class="space-y-1">
+                {forfeited > 0 && (
+                  <div>
+                    <strong>Unearned bill credits forfeited if leaving at Mo {h.horizon_months}:</strong>{' '}
+                    <span class="font-mono text-amber-800">{usd(forfeited)}</span>{' '}
+                    <em>(info label only — never double-counted in buyout math)</em>
+                  </div>
+                )}
+                {promo && (
+                  <div>
+                    <strong>Carrier unlock policy:</strong>{' '}
+                    {formatUnlockPolicy(promo.unlock_policy.min_days_active, promo.unlock_policy.requires_paid_off)}{' '}
+                    ·{' '}
+                    <a
+                      href={promo.unlock_policy.source_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="underline hover:text-slate-900"
+                    >
+                      Verify unlock policy ↗
+                    </a>
+                  </div>
+                )}
+              </div>
+
+              <AddToCalendar plan={plan} result={c.promo_at_horizon} household={h} promo={promo} />
             </div>
           </section>
         );
