@@ -6,7 +6,7 @@ export const MAX_CARRIERS = 10;
 /** pick options + paid add-ons per plan; 2^9 = 512 solver states. */
 export const MAX_PERK_DECISIONS = 9;
 
-export const HostNetwork = z.enum(['att', 'tmobile', 'verizon']);
+export const HostNetwork = z.enum(['att', 'tmobile', 'verizon', 'multi_network']);
 
 /** Unlimited or a numeric GB allowance (0 = none). */
 const GbAllowance = z.union([z.number().nonnegative().finite(), z.literal('unlimited')]);
@@ -53,9 +53,13 @@ export const PaidAddonPerk = z
 export const PickBudgetPerk = z
   .object({
     mode: z.literal('pick_budget'),
-    /** Picks granted per scope unit. */
+    /** Picks granted per scope unit (fallback when picks_budget_by_count omits the line count). */
     picks_budget: z.number().int().min(1).max(12),
     picks_budget_scope: PerkScope,
+    /** Optional exact account-level Pick budgets by line count (e.g. T-Mix non-linear 4-line budgets). */
+    picks_budget_by_count: z
+      .record(z.string().regex(/^(?:[1-9]|1[0-2])$/, 'line-count keys are "1".."12"'), z.number().int().min(0).max(24))
+      .optional(),
     perk_scope: PerkScope,
     options: z
       .array(
@@ -149,6 +153,17 @@ export const WirelessPlan = z
         }
       }
     }
+    p.prepay_schedules.forEach((sched, idx) => {
+      for (let n = p.lines.min; n <= p.lines.max; n++) {
+        if (sched.total_by_count[String(n)] === undefined) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['prepay_schedules', idx, 'total_by_count', String(n)],
+            message: `missing prepay price for ${n} line(s)`,
+          });
+        }
+      }
+    });
     if (p.fees_included && p.carrier_monthly_fee_per_line !== 0) {
       ctx.addIssue({
         code: 'custom',
@@ -171,4 +186,5 @@ export const WirelessPlan = z
 
 export type WirelessPlan = z.infer<typeof WirelessPlan>;
 export type Perk = z.infer<typeof Perk>;
+export type PrepaySchedule = z.infer<typeof PrepaySchedule>;
 export type AutopayMethod = keyof z.infer<typeof AutopayDiscountPerLine>;

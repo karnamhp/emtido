@@ -15,7 +15,7 @@ import type { WirelessPlan } from '../schemas/wireless-plan';
 import FreshnessBadge from './FreshnessBadge';
 import { useClientNow, useHousehold } from './hooks';
 
-export type FigureKind = 'month1_cash' | 'total_cash' | 'total_net_of_perks' | 'monthly_after_intro';
+export type FigureKind = 'month1_cash' | 'upfront_cash_due' | 'total_cash' | 'total_net_of_perks' | 'monthly_after_intro';
 
 interface Props {
   plan: WirelessPlan;
@@ -32,6 +32,8 @@ function pick(result: TcoResult, figure: FigureKind): number | null {
   switch (figure) {
     case 'month1_cash':
       return result.months[0]?.cash_total ?? null;
+    case 'upfront_cash_due':
+      return result.upfront_cash_due;
     case 'total_cash':
       return result.total_cash;
     case 'total_net_of_perks':

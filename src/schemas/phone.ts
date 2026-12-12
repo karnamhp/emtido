@@ -25,6 +25,8 @@ export const DevicePromo = z
     credit_months: z.number().int().min(1).max(48),
     financing_months: z.number().int().min(1).max(48),
     down_payment: Money,
+    /** Picks consumed per financed phone when this promo uses a plan's Pick budget (e.g. T-Mix). */
+    pick_cost: z.number().int().min(1).max(12).optional(),
     offer_ends_at: OffsetDateTime.optional(),
     unlock_policy: UnlockPolicy,
     source_url: HttpsUrl,

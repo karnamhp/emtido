@@ -7,7 +7,7 @@
  * Browser APIs are injected so everything here is unit-testable in Node.
  * MUST NOT import affiliates/**.
  */
-import { HouseholdInput, type AutopayChoice } from '../schemas/household';
+import { HouseholdInput, type AutopayChoice, type HostNetworkFilter } from '../schemas/household';
 import { US_STATE_CODES } from '../schemas/common';
 
 export type { HouseholdInput };
@@ -19,6 +19,15 @@ export const DEFAULT_HOUSEHOLD: HouseholdInput = Object.freeze({
   wanted_services: [],
   horizon_months: 24,
   phone: null,
+  is_port_in: true,
+  current_bill: null,
+  current_device_installments: 0,
+  host_network_filter: 'any',
+  min_high_speed_gb: 0,
+  min_hotspot_gb: 0,
+  financed_phones_count: 1,
+  old_phone_resale_value: 0,
+  user_perk_prices: Object.freeze({}),
 }) as HouseholdInput;
 
 // ---------------------------------------------------------------------------
@@ -33,9 +42,25 @@ const KEYS = {
   wanted_services: 'sv',
   horizon_months: 'mo',
   phone: 'ph',
+  is_port_in: 'pi',
+  current_bill: 'cb',
+  current_device_installments: 'cdi',
+  host_network_filter: 'net',
+  min_high_speed_gb: 'gb',
+  min_hotspot_gb: 'hs',
+  financed_phones_count: 'fc',
+  old_phone_resale_value: 'rv',
+  user_perk_prices: 'up',
 } as const satisfies Record<keyof HouseholdInput, string>;
 
 export const HOUSEHOLD_PARAM_KEYS: readonly string[] = Object.values(KEYS);
+
+function serializePerkPrices(prices: Record<string, number>): string {
+  return Object.keys(prices)
+    .sort()
+    .map((k) => `${k}:${prices[k]}`)
+    .join(',');
+}
 
 /** Serialize only values that differ from defaults, in a fixed key order. */
 export function serializeHousehold(h: HouseholdInput, defaults: HouseholdInput = DEFAULT_HOUSEHOLD): URLSearchParams {
@@ -47,6 +72,22 @@ export function serializeHousehold(h: HouseholdInput, defaults: HouseholdInput =
   if (sv.join(',') !== [...defaults.wanted_services].sort().join(',')) p.set(KEYS.wanted_services, sv.join(','));
   if (h.horizon_months !== defaults.horizon_months) p.set(KEYS.horizon_months, String(h.horizon_months));
   if (h.phone !== defaults.phone) p.set(KEYS.phone, h.phone ?? '');
+  if (h.is_port_in !== defaults.is_port_in) p.set(KEYS.is_port_in, h.is_port_in ? '1' : '0');
+  if (h.current_bill !== defaults.current_bill) p.set(KEYS.current_bill, h.current_bill === null ? '' : String(h.current_bill));
+  if (h.current_device_installments !== defaults.current_device_installments) {
+    p.set(KEYS.current_device_installments, String(h.current_device_installments));
+  }
+  if (h.host_network_filter !== defaults.host_network_filter) p.set(KEYS.host_network_filter, h.host_network_filter);
+  if (h.min_high_speed_gb !== defaults.min_high_speed_gb) p.set(KEYS.min_high_speed_gb, String(h.min_high_speed_gb));
+  if (h.min_hotspot_gb !== defaults.min_hotspot_gb) p.set(KEYS.min_hotspot_gb, String(h.min_hotspot_gb));
+  if (h.financed_phones_count !== defaults.financed_phones_count) {
+    p.set(KEYS.financed_phones_count, String(h.financed_phones_count));
+  }
+  if (h.old_phone_resale_value !== defaults.old_phone_resale_value) {
+    p.set(KEYS.old_phone_resale_value, String(h.old_phone_resale_value));
+  }
+  const up = serializePerkPrices(h.user_perk_prices);
+  if (up !== serializePerkPrices(defaults.user_perk_prices)) p.set(KEYS.user_perk_prices, up);
   return p;
 }
 
@@ -56,11 +97,19 @@ export function serializeHousehold(h: HouseholdInput, defaults: HouseholdInput =
  */
 export function parseHousehold(search: string | URLSearchParams, defaults: HouseholdInput = DEFAULT_HOUSEHOLD): HouseholdInput {
   const p = typeof search === 'string' ? new URLSearchParams(search) : search;
-  const draft: HouseholdInput = { ...defaults, wanted_services: [...defaults.wanted_services] };
+  const draft: HouseholdInput = {
+    ...defaults,
+    wanted_services: [...defaults.wanted_services],
+    user_perk_prices: { ...defaults.user_perk_prices },
+  };
 
   const int = (k: string): number | null => {
     const v = p.get(k);
     return v !== null && /^\d{1,3}$/.test(v) ? Number(v) : null;
+  };
+  const money = (k: string): number | null => {
+    const v = p.get(k);
+    return v !== null && /^\d{1,6}(?:\.\d{1,2})?$/.test(v) ? Number(v) : null;
   };
 
   const lines = int(KEYS.lines);
@@ -75,6 +124,45 @@ export function parseHousehold(search: string | URLSearchParams, defaults: House
   if (mo !== null) draft.horizon_months = mo;
   const ph = p.get(KEYS.phone);
   if (ph !== null) draft.phone = ph === '' ? null : ph;
+
+  const pi = p.get(KEYS.is_port_in);
+  if (pi === '0' || pi === 'false') draft.is_port_in = false;
+  else if (pi === '1' || pi === 'true') draft.is_port_in = true;
+
+  const cbRaw = p.get(KEYS.current_bill);
+  if (cbRaw !== null) {
+    if (cbRaw === '') draft.current_bill = null;
+    else {
+      const cb = money(KEYS.current_bill);
+      if (cb !== null) draft.current_bill = cb;
+    }
+  }
+  const cdi = money(KEYS.current_device_installments);
+  if (cdi !== null) draft.current_device_installments = cdi;
+
+  const net = p.get(KEYS.host_network_filter);
+  if (net === 'any' || net === 'att' || net === 'tmobile' || net === 'verizon') {
+    draft.host_network_filter = net satisfies HostNetworkFilter;
+  }
+
+  const gb = money(KEYS.min_high_speed_gb);
+  if (gb !== null) draft.min_high_speed_gb = gb;
+  const hs = money(KEYS.min_hotspot_gb);
+  if (hs !== null) draft.min_hotspot_gb = hs;
+  const fc = int(KEYS.financed_phones_count);
+  if (fc !== null) draft.financed_phones_count = fc;
+  const rv = money(KEYS.old_phone_resale_value);
+  if (rv !== null) draft.old_phone_resale_value = rv;
+
+  const upRaw = p.get(KEYS.user_perk_prices);
+  if (upRaw !== null) {
+    const parsed: Record<string, number> = {};
+    for (const pair of upRaw.split(',').filter(Boolean)) {
+      const [k, v] = pair.split(':');
+      if (k && v && /^\d{1,4}(?:\.\d{1,2})?$/.test(v)) parsed[k] = Number(v);
+    }
+    draft.user_perk_prices = parsed;
+  }
 
   // Field-by-field fallback so one bad value never discards the rest.
   const result: Record<string, unknown> = { ...draft };
