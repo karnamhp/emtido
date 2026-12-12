@@ -1,8 +1,55 @@
 ---
 import LegalLayout from '../layouts/LegalLayout.astro';
 ---
-<LegalLayout title="Corrections" updated="2026-12-11">
-  <p>If a figure is wrong or out of date, tell us and include the carrier page or broadband label that shows the correct value. We re-verify against the source, fix the data, and record the change in this repository's public history.</p>
-  <p>Flagship Study snapshots are never edited after publication. When live data differs, the study page shows the differences next to the original figures.</p>
-  <p>Corrections log: none yet.</p>
+
+<LegalLayout title="Corrections" updated="2026-12-12">
+  <p>
+    Carriers change prices, fees, and promotions often, and we will sometimes get something wrong. When we
+    do, we fix it in public. Anyone can report an error, carriers included, and every report is judged on
+    its evidence.
+  </p>
+
+  <h2>How to report an error</h2>
+  <p>
+    Email <a href="mailto:hello@emtido.com">hello@emtido.com</a>, or open an issue at
+    <a href="https://github.com/karnamhp/emtido/issues">github.com/karnamhp/emtido/issues</a>. Please
+    include:
+  </p>
+  <ul>
+    <li>The carrier and plan name</li>
+    <li>The number of lines</li>
+    <li>Your state</li>
+    <li>A link to the official carrier page or FCC Broadband Consumer Label that shows the correct figure</li>
+    <li>The date you saw it</li>
+  </ul>
+  <p>
+    An official source matters most. A screenshot helps, but we can only publish a figure we can confirm on
+    the carrier’s own page or label.
+  </p>
+
+  <h2>What happens next</h2>
+  <ol>
+    <li>We re-check the figure against the official carrier page or Broadband Label.</li>
+    <li>
+      If we got it wrong, we fix the data in Git. Every change is visible in the repository’s public commit
+      history, with the date and what changed.
+    </li>
+    <li>We reply to let you know the outcome, by email or on the issue.</li>
+  </ol>
+  <p>We aim to review every report within 3 to 5 business days.</p>
+
+  <h2>Published studies are never silently edited</h2>
+  <p>
+    Our Flagship Study snapshots, stored in <code>data/us/snapshots/</code>, are frozen when published and
+    are never changed afterward. When live prices later differ from a study, the study page shows a banner
+    (the <code>StudyDiffBanner</code> component) listing what has changed since publication. That way you
+    can always see both what we published and what is true now.
+  </p>
+
+  <h2>Corrections Log</h2>
+  <p>
+    Errors we correct in published content are listed here with the date, what was wrong, and what we
+    changed. Routine price updates are tracked in the commit history.
+  </p>
+  <p><em>No published corrections yet.</em></p>
 </LegalLayout>

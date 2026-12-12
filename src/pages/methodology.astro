@@ -1,18 +1,187 @@
 ---
 import LegalLayout from '../layouts/LegalLayout.astro';
 ---
-<LegalLayout title="Methodology" updated="2026-12-11">
-  <p>Emtido ranks wireless plans with a published, deterministic engine (<code>src/engines/wireless-tco.ts</code>). The same inputs always produce the same result.</p>
-  <h2 class="font-semibold">What we count</h2>
-  <ul class="list-disc pl-5">
-    <li>Month-by-month service price, including intro-price cliffs and expired offers.</li>
-    <li>Autopay discounts by payment method (bank, debit, credit), carrier fees, activation fees.</li>
-    <li>Federal, state and local wireless taxes, per-line 911 fees, and sales tax on the device's full retail price.</li>
-    <li>Device financing, bill credits, credits lost if you leave early, and unlock policy.</li>
-    <li>Streaming perks, valued at retail price only for services you'd pay for anyway, using an exact solver over every combination of picks and add-ons.</li>
+
+<LegalLayout title="Methodology" updated="2026-12-12">
+  <p>
+    Emtido estimates what a US wireless plan will actually cost your household over 24 and 36 months:
+    service, AutoPay discounts, carrier fees, taxes, activation, and the phone itself. It also checks
+    whether a “free phone” deal is really cheaper than buying the phone outright. Every number comes
+    from a deterministic formula: the same inputs always produce the same result. No AI model picks
+    winners or writes verdicts.
+  </p>
+  <p>
+    All of the math lives in one file, <code>src/engines/wireless-tco.ts</code>, in our
+    <a href="https://github.com/karnamhp/emtido">public GitHub repository</a>. This page explains it in
+    plain English. If the page and the code ever disagree, the code is what runs, and we would like to hear
+    about the mismatch on our <a href="/corrections/">Corrections</a> page.
+  </p>
+
+  <h2>1. Households and line counts</h2>
+  <p>
+    Emtido models households of 1 to 4 lines. Each plan is priced from the carrier’s published rate for
+    that exact line count, stored as <code>standard_monthly_rate_by_count</code>. Every line in the household
+    is assumed to be on the same plan tier. We don’t model mixed-tier accounts (for example, one line on a
+    premium tier and three on a value tier) or accounts with 5 or more lines. If your account looks like
+    that, treat our numbers as a rough guide.
+  </p>
+  <p>
+    <strong>Your current bill.</strong> To compare against what you pay today, we subtract any phone
+    payments from your bill first:
+  </p>
+  <p><code>current_service = current_bill - current_device_installments</code></p>
+  <p>
+    Phone installments are a loan you would keep paying even if you switched carriers, so counting them as
+    “service” would make every new plan look like it saves you more than it does.
+  </p>
+
+  <h2>2. Month-by-month service cost</h2>
+  <p>
+    The engine walks through the horizon one month at a time instead of multiplying a single monthly price,
+    because real plans change price partway through.
+  </p>
+  <ul>
+    <li>
+      <strong>Promo cliffs.</strong> If a plan has an introductory price, months 1 through
+      <code>intro_months</code> use the promo rate. Every month after that uses the standard rate for your
+      line count. The jump is counted in the total, not hidden.
+    </li>
+    <li>
+      <strong>Offer expiry.</strong> Promotions carry an <code>offer_ends_at</code> timestamp with an explicit
+      timezone offset, so an offer ends at the moment the carrier says it ends, not at midnight in your
+      browser’s timezone. Once an offer has expired, the engine ignores it and prices every month at
+      <code>standard_monthly_rate_by_count</code>.
+    </li>
+    <li>
+      <strong>Prepaid plans.</strong> Some carriers sell service in blocks. For example, a Mint Mobile
+      3-month intro followed by two 12-month renewals buys 3 + 12 + 12 = 27 months, which runs past a
+      24-month horizon. In the 24-month total, we count only the share of the final 12-month block that
+      falls inside the horizon (9 of its 12 months). The <strong>Month 1 / Upfront Cash Due</strong> figure
+      is different: it shows the actual amount you pay at checkout, with nothing prorated.
+    </li>
   </ul>
-  <h2 class="font-semibold">Freshness</h2>
-  <p>Every figure has a source URL and a verified date. Data older than 21 days gets an amber badge; data older than 45 days can't be Top Winner. Expired offers are priced at the standard rate. These checks run in your browser at the time you view the page.</p>
-  <h2 class="font-semibold">No AI verdicts</h2>
-  <p>We don't publish AI-written verdicts. Rankings come from the engine; Flagship Studies cite immutable, hash-locked data snapshots.</p>
+
+  <h2>3. AutoPay discounts depend on how you pay</h2>
+  <p>
+    Many carriers tie their AutoPay discount to your payment method. Emtido stores three separate values for
+    each plan: bank account (<code>ach</code>), <code>debit</code> card, and <code>credit</code> card. For
+    example, our AT&amp;T data applies $10 for a bank account, $5 for a debit card, and $0 for a credit card.
+    Pick your payment method in the calculator, and only the matching discount is applied.
+  </p>
+
+  <h2>4. Fees and taxes</h2>
+  <ul>
+    <li>
+      <strong>What’s already included.</strong> Each plan has two flags, <code>taxes_included</code> and
+      <code>fees_included</code>. Many prepaid plans include taxes and fees in the advertised price, and we
+      don’t add them a second time.
+    </li>
+    <li>
+      <strong>Carrier fees.</strong> Recurring per-line carrier charges are itemized, for example Verizon’s
+      Administrative and Telco Recovery Charge and Regulatory Charge, T-Mobile’s Regulatory Programs and
+      Telco Recovery Fee, and AT&amp;T’s Administrative &amp; Regulatory Cost Recovery Fee. One-time
+      activation fees are added in Month 1.
+    </li>
+    <li>
+      <strong>Taxes.</strong> For plans that don’t include taxes, we use your state’s combined wireless tax
+      rate from the Tax Foundation (the Federal Universal Service Fund charge plus state and local wireless
+      taxes). That rate is applied to:
+    </li>
+  </ul>
+  <p><code>plan_after_autopay + (fees_included ? 0 : carrier_monthly_fee_per_line) + paid_addons</code></p>
+  <p>
+    We then add your state’s flat monthly 911 fee per line. Local taxes vary by your exact service address
+    and ZIP code, and we use state-level figures, so tax amounts are labeled as estimates everywhere they
+    appear.
+  </p>
+
+  <h2>5. The “Free Phone Trap” audit</h2>
+  <p>
+    Carriers often advertise a phone as “free” when it’s really paid off through monthly bill credits over
+    24 or 36 months, on the condition that you stay on a qualifying plan. Emtido compares two paths for the
+    same phone (or multiple financed phones via <code>financed_phones_count</code>): taking the carrier deal,
+    or buying unlocked and choosing the cheapest plan that fits. Both paths are treated the same way wherever
+    the real world treats them the same way.
+  </p>
+  <ul>
+    <li>
+      <strong>Sales tax on full price, on both paths.</strong> Most states tax a promo phone on its full
+      retail price, not on the discounted price. Both paths pay device sales tax (<code>sales_tax_pct</code>)
+      on the full retail MSRP in Month 1.
+    </li>
+    <li>
+      <strong>Plan lock-in.</strong> The carrier path is priced on the cheapest plan in the offer’s
+      <code>eligible_plan_ids</code> for your line count, because that is the least you can pay and still
+      keep the credits.
+    </li>
+    <li>
+      <strong>Your old phone counts on both paths.</strong> On the carrier path, your old phone usually goes
+      in as a trade-in. On the unlocked path (and on no-trade-in carrier promos), you keep it to sell, so we
+      subtract an editable <code>old_phone_resale_value</code> per phone. Set it to whatever you think you
+      could actually get.
+    </li>
+    <li>
+      <strong>Two horizons, side by side.</strong> Results show a 24-month row and a 36-month row, because a
+      deal that looks good over 24 months can look worse once a 36-month credit schedule is counted in full.
+    </li>
+    <li>
+      <strong>Leaving early.</strong> If you leave after month <code>k</code> of a <code>term</code>-month
+      deal, the remaining phone balance you would owe per financed phone is:
+    </li>
+  </ul>
+  <p><code>(msrp - down - instant_trade_in) * (1 - k / term)</code></p>
+  <p>
+    The bill credits you would lose by leaving are shown as an information label only. They are not added
+    to the cost, because the payoff above already reflects them. Counting both would charge you twice. Each
+    offer also carries a structured <code>unlock_policy</code>, so you can see when the carrier will unlock
+    the phone.
+  </p>
+
+  <h2>6. Streaming perks and T-Mobile T-Mix Picks</h2>
+  <p>
+    A bundled streaming service is only worth money if your household would otherwise pay for it. Emtido
+    asks what you already pay for, and a perk’s credit is capped at whichever is lower: what you currently
+    pay or the included tier’s retail price. A perk you wouldn’t use is worth $0.
+  </p>
+  <p>
+    Each perk is tagged <code>perk_scope: household</code> (one subscription per account, no matter how many
+    lines qualify) or <code>per_line</code>, so a household perk is never counted once per line. For
+    T-Mobile’s T-Mix plans, where you choose your Picks, the engine weighs using a Pick on a phone promotion
+    against using it on streaming, and finds the best combination for your household. It checks every
+    possible combination (at most 512) exactly, rather than estimating.
+  </p>
+
+  <h2>7. Where the data comes from</h2>
+  <ul>
+    <li>
+      <strong>FCC Broadband Consumer Labels</strong> for single-line base rates and fees.
+    </li>
+    <li>
+      <strong>Manual checks of official carrier pages</strong> for multi-line pricing, AutoPay discounts,
+      and promotions, which the labels don’t fully cover.
+    </li>
+  </ul>
+  <p>
+    Every plan record carries the date it was last verified. Freshness is checked in your browser against
+    today’s date each time you load a result:
+  </p>
+  <ul>
+    <li>Data verified more than 21 days ago shows an amber “may be out of date” badge.</li>
+    <li>Data verified more than 45 days ago can’t be named the Top Winner.</li>
+  </ul>
+
+  <h2>8. Flagship Studies</h2>
+  <p>
+    Our published studies are frozen snapshots stored in <code>data/us/snapshots/</code>. Each snapshot is
+    locked by a hash, so anyone can confirm it hasn’t been changed since publication. When live prices
+    later differ from a study, the study page shows a banner (the <code>StudyDiffBanner</code> component)
+    listing what has changed since it was published. We never quietly edit a study.
+  </p>
+
+  <h2>9. What we don’t do</h2>
+  <ul>
+    <li>No AI-generated verdicts, rankings, or recommendations.</li>
+    <li>No commission data anywhere in the ranking math. See <a href="/editorial-independence/">Editorial Independence</a>.</li>
+    <li>No hidden adjustments: if it affects a number, it’s in the public code.</li>
+  </ul>
 </LegalLayout>
