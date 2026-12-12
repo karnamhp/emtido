@@ -1,2 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /e/
+
+Sitemap: https://emtido.com/sitemap.xml

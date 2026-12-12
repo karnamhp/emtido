@@ -5,6 +5,7 @@
  */
 import { useState } from 'preact/hooks';
 import { compareFreePhoneTrap } from '../../engines/wireless-tco';
+import { trackEvent } from '../../lib/analytics';
 import { isoDate, usd } from '../../lib/format';
 import { formatFreePhoneMarkdownReceipt } from '../../lib/markdown-receipt';
 import { taxRowFor } from '../../lib/taxes';
@@ -60,7 +61,17 @@ export default function FreePhoneTrapCalculator({
   const [copiedMd, setCopiedMd] = useState(false);
 
   const h = isolated ? localH : sharedH;
-  const patchLocal = (patch: Partial<HouseholdInput>) => setLocalH((prev) => ({ ...prev, ...patch }));
+  const patchLocal = (patch: Partial<HouseholdInput>) => {
+    setLocalH((prev) => {
+      const next = { ...prev, ...patch };
+      trackEvent('calc_completed', {
+        view: 'embedded_free_phone',
+        lines: next.lines,
+        horizon_months: next.horizon_months,
+      });
+      return next;
+    });
+  };
 
   const phone =
     phones.find((p) => p.slug === h.phone) ??
@@ -86,6 +97,7 @@ export default function FreePhoneTrapCalculator({
       ...(shareUrl ? { shareUrl } : {}),
     });
     await navigator.clipboard.writeText(md);
+    trackEvent('markdown_copied', { view: 'free_phone', phone: phone.slug, isolated });
     setCopiedMd(true);
     setTimeout(() => setCopiedMd(false), 2000);
   };

@@ -3,7 +3,8 @@
  * URL without disturbing incoming utm_* attribution params before landing capture.
  * MUST NOT import affiliates/**.
  */
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { trackEvent } from '../../lib/analytics';
 import { usd } from '../../lib/format';
 import { US_STATE_CODES } from '../../schemas/common';
 import type { HouseholdInput } from '../../schemas/household';
@@ -32,9 +33,31 @@ const HIGH_SPEED_PRESETS = [0, 10, 35, 50, 100] as const;
 const HOTSPOT_PRESETS = [0, 5, 15, 30] as const;
 
 export default function HouseholdForm({ initialHousehold, services, phones, mode = 'wireless' }: Props) {
-  const [h, set] = useHousehold(initialHousehold);
+  const [h, setStore] = useHousehold(initialHousehold);
   const [didHydrate, setDidHydrate] = useState(false);
   const [copied, setCopied] = useState(false);
+  const calcTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const set = (patch: Partial<HouseholdInput>) => {
+    setStore(patch);
+    const next = { ...h, ...patch };
+    if (calcTimer.current) clearTimeout(calcTimer.current);
+    calcTimer.current = setTimeout(() => {
+      trackEvent('calc_completed', {
+        view: mode,
+        lines: next.lines,
+        horizon_months: next.horizon_months,
+        has_current_bill: next.current_bill !== null,
+        has_phone: next.phone !== null,
+      });
+    }, 800);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (calcTimer.current) clearTimeout(calcTimer.current);
+    };
+  }, []);
 
   // Runs after useHousehold's hydration effect so incoming URL params are never overwritten.
   useEffect(() => {
@@ -54,6 +77,7 @@ export default function HouseholdForm({ initialHousehold, services, phones, mode
 
   const copyShareLink = async () => {
     await navigator.clipboard.writeText(buildShareUrl(window.location.href, h));
+    trackEvent('share_link_copied', { view: mode });
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };

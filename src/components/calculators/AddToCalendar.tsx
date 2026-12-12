@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
 import type { TcoResult } from '../../engines/wireless-tco';
+import { trackEvent } from '../../lib/analytics';
 import { isoDate } from '../../lib/format';
 import type { HouseholdInput } from '../../schemas/household';
 import type { DevicePromo } from '../../schemas/phone';
@@ -104,6 +105,7 @@ export default function AddToCalendar({ plan, result, household, promo, compact 
     a.download = `emtido-${plan.id}-reminders.ics`;
     a.click();
     URL.revokeObjectURL(url);
+    trackEvent('ics_downloaded', { plan_id: plan.id, event_count: events.length });
   };
 
   if (disabled) {
