@@ -1,0 +1,4 @@
+# Cloudflare Pages: static site only. No Functions, no bindings, no secrets.
+name = "emtido"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-12-01"

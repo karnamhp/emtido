@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LiveFigure from '../../components/LiveFigure';
+import { islandProps } from '../../lib/page-props';
+const p = islandProps();
+---
+<BaseLayout title="Bundled streaming perks">
+  <h1 class="text-2xl font-semibold">Bundled streaming perks</h1>
+  <p class="mt-2 text-sm text-slate-600">A perk is worth its retail price only if you'd pay for that service anyway. Choose services on the <a class="underline" href="/wireless/">plans page</a>.</p>
+  <table class="mt-6 w-full text-sm">
+    <thead><tr class="border-b text-left"><th class="py-2">Plan</th><th class="py-2">Perks</th><th class="py-2">Total, net of perks</th></tr></thead>
+    <tbody>
+      {p.plans.map((plan) => (
+        <tr class="border-b align-top">
+          <td class="py-2">{plan.carrier_name} {plan.plan_name}</td>
+          <td class="py-2">{plan.perks.map((k) => `${k.mode === 'pick_budget' ? `${k.picks_budget} pick(s)` : k.service_id} (${k.mode})`).join(', ') || 'None'}</td>
+          <td class="py-2"><LiveFigure client:load plan={plan} figure="total_net_of_perks" perkCatalog={p.perkCatalog} taxStates={p.taxStates} phones={p.phones} initialHousehold={p.initialHousehold} ssrNow={p.ssrNow} /></td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</BaseLayout>

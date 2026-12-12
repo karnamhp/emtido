@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "example": true,
+  "slug": "example-phone",
+  "maker": "examplemaker",
+  "maker_name": "Example Maker",
+  "model_name": "Example Phone",
+  "unlocked_msrp": 799.99,
+  "source_url": "https://example.com/examplemaker/example-phone",
+  "verified_at": "2026-12-01",
+  "device_promos": [
+    {
+      "id": "example-free-phone",
+      "carrier": "examplemobile",
+      "eligible_plan_ids": ["example-unlimited"],
+      "requires_new_line": true,
+      "requires_port_in": false,
+      "requires_trade_in": false,
+      "trade_in_delivery": "monthly_credits",
+      "total_credit": 799.99,
+      "credit_months": 36,
+      "financing_months": 36,
+      "down_payment": 0,
+      "offer_ends_at": "2027-06-30T23:59:59-04:00",
+      "unlock_policy": {
+        "min_days_active": 60,
+        "requires_paid_off": true,
+        "source_url": "https://example.com/examplemobile/unlock-policy",
+        "verified_at": "2026-12-01"
+      },
+      "source_url": "https://example.com/examplemobile/deals/example-phone",
+      "verified_at": "2026-12-01"
+    }
+  ]
+}

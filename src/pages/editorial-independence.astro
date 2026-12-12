@@ -1,0 +1,14 @@
+---
+import LegalLayout from '../layouts/LegalLayout.astro';
+---
+<LegalLayout title="Editorial independence" updated="2026-12-11">
+  <p>Parmeon LLC (d/b/a Emtido) may earn a commission when you follow some outbound links. Commissions never affect rankings, figures, eligibility, or which plans we include.</p>
+  <p>This is enforced in our public code, in four layers:</p>
+  <ol class="list-decimal pl-5">
+    <li>Affiliate configuration lives outside the published site files.</li>
+    <li>Plan data is validated by strict schemas that reject any extra field, so commission data can't enter it.</li>
+    <li>A lint rule fails the build if any code other than the single outbound-button component reads affiliate configuration.</li>
+    <li>An automated test proves rankings are identical regardless of affiliate configuration.</li>
+  </ol>
+  <p>Links that may earn a commission are marked <code>rel="sponsored"</code> and labelled next to the button.</p>
+</LegalLayout>

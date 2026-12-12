@@ -1,0 +1,15 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EngineTable from '../../components/EngineTable';
+import HouseholdForm from '../../components/calculators/HouseholdForm';
+import { islandProps } from '../../lib/page-props';
+const p = islandProps();
+---
+<BaseLayout title="US wireless plans ranked by total cost">
+  <h1 class="text-2xl font-semibold">Wireless plans ranked by total cost</h1>
+  <p class="mt-2 text-sm text-slate-600">Figures are computed live in your browser from source-linked data. See <a class="underline" href="/methodology/">methodology</a>.</p>
+  <div class="mt-6"><HouseholdForm client:load initialHousehold={p.initialHousehold} services={p.services} phones={p.phones} /></div>
+  <div class="mt-6">
+    <EngineTable client:load plans={p.plans} perkCatalog={p.perkCatalog} taxStates={p.taxStates} phones={p.phones} initialHousehold={p.initialHousehold} ssrNow={p.ssrNow} />
+  </div>
+</BaseLayout>

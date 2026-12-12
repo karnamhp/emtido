@@ -1,0 +1,18 @@
+---
+import LegalLayout from '../layouts/LegalLayout.astro';
+---
+<LegalLayout title="Methodology" updated="2026-12-11">
+  <p>Emtido ranks wireless plans with a published, deterministic engine (<code>src/engines/wireless-tco.ts</code>). The same inputs always produce the same result.</p>
+  <h2 class="font-semibold">What we count</h2>
+  <ul class="list-disc pl-5">
+    <li>Month-by-month service price, including intro-price cliffs and expired offers.</li>
+    <li>Autopay discounts by payment method (bank, debit, credit), carrier fees, activation fees.</li>
+    <li>Federal, state and local wireless taxes, per-line 911 fees, and sales tax on the device's full retail price.</li>
+    <li>Device financing, bill credits, credits lost if you leave early, and unlock policy.</li>
+    <li>Streaming perks, valued at retail price only for services you'd pay for anyway, using an exact solver over every combination of picks and add-ons.</li>
+  </ul>
+  <h2 class="font-semibold">Freshness</h2>
+  <p>Every figure has a source URL and a verified date. Data older than 21 days gets an amber badge; data older than 45 days can't be Top Winner. Expired offers are priced at the standard rate. These checks run in your browser at the time you view the page.</p>
+  <h2 class="font-semibold">No AI verdicts</h2>
+  <p>We don't publish AI-written verdicts. Rankings come from the engine; Flagship Studies cite immutable, hash-locked data snapshots.</p>
+</LegalLayout>

@@ -1,0 +1,15 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FreePhoneTrapCalculator from '../../components/calculators/FreePhoneTrapCalculator';
+import HouseholdForm from '../../components/calculators/HouseholdForm';
+import { islandProps } from '../../lib/page-props';
+const p = islandProps();
+---
+<BaseLayout title="The Free Phone Trap calculator">
+  <h1 class="text-2xl font-semibold">The Free Phone Trap</h1>
+  <p class="mt-2 text-sm text-slate-600">A "free" phone is usually bill credits spread over years. Compare it with buying the same phone unlocked, on the same plan.</p>
+  <div class="mt-6"><HouseholdForm client:load initialHousehold={p.initialHousehold} services={p.services} phones={p.phones} /></div>
+  <div class="mt-6">
+    <FreePhoneTrapCalculator client:load plans={p.plans} phones={p.phones} perkCatalog={p.perkCatalog} taxStates={p.taxStates} initialHousehold={p.initialHousehold} ssrNow={p.ssrNow} />
+  </div>
+</BaseLayout>

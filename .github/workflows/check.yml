@@ -1,0 +1,46 @@
+# PR / push gate. Zero secrets, read-only token, no AI actions, no auto-merge.
+# Third-party actions are pinned to full commit SHAs (tag in trailing comment).
+name: check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # Full history so the snapshot hash-lock can be compared against the base ref.
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      # tsc --noEmit · .strict() Zod data validation · snapshot hash-lock ·
+      # ESLint (affiliate boundary) · Vitest (incl. ranking invariance) · astro build
+      - name: npm run check
+        run: npm run check
+        env:
+          # Snapshots are append-only relative to the base ref.
+          SNAPSHOT_BASE_REF: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
