@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "slug": "galaxy-s-standard",
+  "maker": "samsung",
+  "maker_name": "Samsung",
+  "model_name": "Galaxy S26 (256GB)",
+  "unlocked_msrp": 999.99,
+  "source_url": "https://www.samsung.com/us/smartphones/galaxy-s26/buy/galaxy-s26-256gb-unlocked-sku-sm-s942uzwexaa/",
+  "verified_at": "2026-12-12",
+  "device_promos": [
+    {
+      "id": "tmobile-galaxy-s26-upgrade-trade-in-2026",
+      "carrier": "tmobile",
+      "eligible_plan_ids": [
+        "t-mix-standard",
+        "t-mix-more"
+      ],
+      "requires_new_line": false,
+      "requires_port_in": false,
+      "requires_trade_in": true,
+      "trade_in_delivery": "monthly_credits",
+      "total_credit": 1000,
+      "credit_months": 36,
+      "financing_months": 36,
+      "down_payment": 0,
+      "pick_cost": 2,
+      "unlock_policy": {
+        "min_days_active": 40,
+        "requires_paid_off": true,
+        "source_url": "https://www.t-mobile.com/responsibility/consumer-info/policies/sim-unlock-policy",
+        "verified_at": "2026-12-12"
+      },
+      "source_url": "https://www.t-mobile.com/offers/samsung-phone-deals",
+      "verified_at": "2026-12-12"
+    },
+    {
+      "id": "tmobile-galaxy-s26-new-line-2026",
+      "carrier": "tmobile",
+      "eligible_plan_ids": [
+        "t-mix-standard",
+        "t-mix-more"
+      ],
+      "requires_new_line": true,
+      "requires_port_in": false,
+      "requires_trade_in": false,
+      "trade_in_delivery": "monthly_credits",
+      "total_credit": 1000,
+      "credit_months": 36,
+      "financing_months": 36,
+      "down_payment": 0,
+      "pick_cost": 2,
+      "unlock_policy": {
+        "min_days_active": 40,
+        "requires_paid_off": true,
+        "source_url": "https://www.t-mobile.com/responsibility/consumer-info/policies/sim-unlock-policy",
+        "verified_at": "2026-12-12"
+      },
+      "source_url": "https://www.t-mobile.com/offers/samsung-phone-deals",
+      "verified_at": "2026-12-12"
+    },
+    {
+      "id": "att-galaxy-s26-trade-in-2026",
+      "carrier": "att",
+      "eligible_plan_ids": [
+        "att-premium-2-0"
+      ],
+      "requires_new_line": false,
+      "requires_port_in": false,
+      "requires_trade_in": true,
+      "trade_in_delivery": "monthly_credits",
+      "total_credit": 1000,
+      "credit_months": 36,
+      "financing_months": 36,
+      "down_payment": 0,
+      "unlock_policy": {
+        "min_days_active": 60,
+        "requires_paid_off": true,
+        "source_url": "https://www.att.com/support/article/wireless/KM1008728/",
+        "verified_at": "2026-12-12"
+      },
+      "source_url": "https://www.att.com/buy/phones/samsung-galaxy-s26.html",
+      "verified_at": "2026-12-12"
+    }
+  ]
+}
