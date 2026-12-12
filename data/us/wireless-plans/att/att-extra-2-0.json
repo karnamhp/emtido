@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "plan_type": "postpaid",
+  "verified_at": "2026-12-12",
+  "lines": {
+    "min": 1,
+    "max": 4
+  },
+  "taxes_included": false,
+  "fees_included": false,
+  "prepay_schedules": [],
+  "id": "att-extra-2-0",
+  "carrier": "att",
+  "carrier_name": "AT&T",
+  "host_network": "att",
+  "source_url": "https://www.att.com/plans/unlimited-data-plans/",
+  "fcc_label_url": "https://www.att.com/plans/unlimited-data-plans/",
+  "requires_port_in": false,
+  "carrier_monthly_fee_per_line": 4.99,
+  "activation_fee_per_line": 35,
+  "autopay_discount_per_line": {
+    "ach": 10,
+    "debit": 5,
+    "credit": 0
+  },
+  "perks": [],
+  "plan_name": "AT&T Unlimited Extra 2.0",
+  "monthly_rate_by_count": {
+    "1": 80,
+    "2": 140,
+    "3": 180,
+    "4": 200
+  },
+  "high_speed_data_gb": "unlimited",
+  "priority_data_gb": 100,
+  "hotspot_high_speed_gb": 50,
+  "hotspot_throttled_kbps": 128
+}

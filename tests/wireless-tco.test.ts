@@ -63,10 +63,29 @@ describe('computeTco (hand-checked against fixture)', () => {
     expect(capped.total_perk_value).toBe(120); // $5/mo × 24 mo, not $9.99/mo
   });
 
-  it('applies the autopay method chosen (credit = 0 on fixture)', () => {
+  it('applies the autopay method chosen (credit = 0 on fixture) and respects per_account scope', () => {
     const credit = computeTco(fixturePlan(), ctx({ household: { ...ctx().household, autopay: 'credit' } }));
     const ach = computeTco(fixturePlan(), ctx());
     expect(credit.total_cash).toBeGreaterThan(ach.total_cash);
+
+    // Cricket-style $5/account AutoPay on 4 lines ($105 -> $100/mo, NOT $85/mo).
+    const perAcct: WirelessPlan = {
+      ...fixturePlan(),
+      taxes_included: true,
+      fees_included: true,
+      carrier_monthly_fee_per_line: 0,
+      activation_fee_per_line: 0,
+      monthly_rate_by_count: { '1': 40, '2': 70, '3': 95, '4': 105 },
+      standard_monthly_rate_by_count: { '1': 40, '2': 70, '3': 95, '4': 105 },
+      intro_monthly_rate_by_count: { '1': 40, '2': 70, '3': 95, '4': 105 },
+      autopay_discount_per_line: { ach: 5, debit: 5, credit: 5 },
+      autopay_discount_scope: 'per_account',
+      perks: [],
+    };
+    const r4 = computeTco(perAcct, ctx({ household: { ...ctx().household, lines: 4, horizon_months: 12 } }));
+    expect(r4.months[0]!.autopay_discount).toBe(5);
+    expect(r4.months[0]!.cash_total).toBe(100);
+    expect(r4.total_cash).toBe(1200);
   });
 
   it('marks unsupported line counts ineligible', () => {

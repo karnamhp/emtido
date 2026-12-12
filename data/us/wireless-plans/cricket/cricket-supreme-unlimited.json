@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "id": "cricket-supreme-unlimited",
+  "carrier": "cricket",
+  "carrier_name": "Cricket Wireless",
+  "plan_name": "Supreme Unlimited",
+  "plan_type": "prepaid",
+  "host_network": "att",
+  "source_url": "https://www.cricketwireless.com/plans/phone",
+  "fcc_label_url": "https://cricketwireless.com/cell-phone-plans/broadband-fact-labels",
+  "verified_at": "2026-12-12",
+  "lines": {
+    "min": 1,
+    "max": 4
+  },
+  "requires_port_in": false,
+  "monthly_rate_by_count": {
+    "1": 60,
+    "2": 95,
+    "3": 115,
+    "4": 135
+  },
+  "taxes_included": true,
+  "fees_included": true,
+  "carrier_monthly_fee_per_line": 0,
+  "activation_fee_per_line": 0,
+  "autopay_discount_per_line": {
+    "ach": 5,
+    "debit": 5,
+    "credit": 5
+  },
+  "prepay_schedules": [],
+  "high_speed_data_gb": "unlimited",
+  "priority_data_gb": "unlimited",
+  "hotspot_high_speed_gb": 50,
+  "hotspot_throttled_kbps": null,
+  "perks": [
+    {
+      "mode": "included",
+      "service_id": "hbo-max-with-ads",
+      "perk_scope": "household"
+    }
+  ],
+  "autopay_discount_scope": "per_account"
+}

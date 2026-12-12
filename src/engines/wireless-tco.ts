@@ -593,7 +593,9 @@ function evaluateTcoWithPromo(
     reservedPicks,
   });
   const addonCents = toCents(perks.monthly_addon_cost);
-  const autopayCents = h.autopay === 'none' ? 0 : toCents(plan.autopay_discount_per_line[h.autopay]) * lines;
+  const autopayMultiplier = plan.autopay_discount_scope === 'per_account' ? 1 : lines;
+  const autopayCents =
+    h.autopay === 'none' ? 0 : toCents(plan.autopay_discount_per_line[h.autopay]) * autopayMultiplier;
   const feeCents = plan.fees_included ? 0 : toCents(plan.carrier_monthly_fee_per_line) * lines;
   const activationCents = toCents(plan.activation_fee_per_line) * lines;
   const flat911Cents = toCents(taxes.state_flat_911_fee_per_line) * lines;

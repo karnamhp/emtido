@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "id": "fi-unlimited-premium",
+  "carrier": "google-fi",
+  "carrier_name": "Google Fi",
+  "plan_name": "Unlimited Premium",
+  "plan_type": "prepaid",
+  "host_network": "tmobile",
+  "source_url": "https://fi.google.com/about/plans/unlimited-premium",
+  "fcc_label_url": "https://support.google.com/fi/answer/6343762",
+  "verified_at": "2026-12-12",
+  "lines": {
+    "min": 1,
+    "max": 4
+  },
+  "requires_port_in": false,
+  "monthly_rate_by_count": {
+    "1": 65,
+    "2": 110,
+    "3": 135,
+    "4": 160
+  },
+  "taxes_included": false,
+  "fees_included": false,
+  "carrier_monthly_fee_per_line": 0,
+  "activation_fee_per_line": 0,
+  "autopay_discount_per_line": {
+    "ach": 0,
+    "debit": 0,
+    "credit": 0
+  },
+  "prepay_schedules": [],
+  "high_speed_data_gb": 100,
+  "priority_data_gb": 100,
+  "hotspot_high_speed_gb": 50,
+  "hotspot_throttled_kbps": 256,
+  "perks": []
+}
