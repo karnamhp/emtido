@@ -6,7 +6,12 @@ describe('fixtures validate against .strict() schemas', () => {
   it('wireless plan', () => expect(WirelessPlan.safeParse(fixturePlan()).success).toBe(true));
   it('phone', () => expect(Phone.safeParse(fixturePhone()).success).toBe(true));
   it('streaming perk', () => expect(StreamingPerk.safeParse(fixturePerk()).success).toBe(true));
-  it('state taxes', () => expect(StateWirelessTaxes.safeParse(fixtureTaxes()).success).toBe(true));
+  it('state taxes (synthetic fixture + real 51-jurisdiction dataset)', () => {
+    expect(StateWirelessTaxes.safeParse(fixtureTaxes()).success).toBe(true);
+    const live = StateWirelessTaxes.parse(readJson('data/us/taxes/state-wireless-taxes.json'));
+    expect(live.example).toBeUndefined();
+    expect(Object.keys(live.states)).toHaveLength(51);
+  });
   it('study snapshot', () =>
     expect(StudySnapshot.safeParse(readJson('data/us/snapshots/example-two-line-household.json')).success).toBe(true));
 });

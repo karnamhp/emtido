@@ -90,9 +90,12 @@ import LegalLayout from '../layouts/LegalLayout.astro';
   </ul>
   <p><code>plan_after_autopay + (fees_included ? 0 : carrier_monthly_fee_per_line) + paid_addons</code></p>
   <p>
-    We then add your state’s flat monthly 911 fee per line. Local taxes vary by your exact service address
-    and ZIP code, and we use state-level figures, so tax amounts are labeled as estimates everywhere they
-    appear.
+    Where a source reports flat monthly 911 fees separately, we add <code>state_flat_911_fee_per_line</code>
+    per line; because Tax Foundation’s 2026 combined wireless percentages already fold state and local 911/988
+    fees into the effective percentage rate, our 51-jurisdiction table sets
+    <code>state_flat_911_fee_per_line</code> to <code>$0</code> so 911 fees are never double-counted. Local
+    taxes vary by your exact service address and ZIP code, and we use state-level figures, so tax amounts are
+    labeled as estimates everywhere they appear.
   </p>
 
   <h2>5. The “Free Phone Trap” audit</h2>

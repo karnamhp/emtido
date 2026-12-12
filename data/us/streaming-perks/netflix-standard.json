@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "netflix-standard",
+  "name": "Netflix",
+  "tier": "Standard",
+  "ad_supported": false,
+  "standalone_monthly_price": 19.99,
+  "source_url": "https://help.netflix.com/en/node/24926",
+  "verified_at": "2026-12-12"
+}

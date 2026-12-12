@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "paramount-plus-essential",
+  "name": "Paramount+",
+  "tier": "Paramount+ Essential",
+  "ad_supported": true,
+  "standalone_monthly_price": 8.99,
+  "source_url": "https://www.paramountplus.com/",
+  "verified_at": "2026-12-12"
+}
