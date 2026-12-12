@@ -20,8 +20,9 @@ for (const { path, data } of ds.plans) {
   if (planIds.has(data.id)) errors.push(`${path}: duplicate plan id (also ${planIds.get(data.id)})`);
   planIds.set(data.id, data.carrier);
 }
-const carriers = new Set(ds.plans.map((p) => p.data.carrier));
-if (ds.plans.length > MAX_PLANS) errors.push(`v1 scope: ${ds.plans.length} plans > ${MAX_PLANS}`);
+const realPlans = ds.plans.filter((p) => !p.data.example);
+const carriers = new Set(realPlans.map((p) => p.data.carrier));
+if (realPlans.length > MAX_PLANS) errors.push(`v1 scope: ${realPlans.length} plans > ${MAX_PLANS}`);
 if (carriers.size > MAX_CARRIERS) errors.push(`v1 scope: ${carriers.size} carriers > ${MAX_CARRIERS}`);
 
 // Streaming perks

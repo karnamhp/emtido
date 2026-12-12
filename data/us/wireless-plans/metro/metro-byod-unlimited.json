@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "id": "metro-byod-unlimited",
+  "carrier": "metro",
+  "carrier_name": "Metro by T-Mobile",
+  "plan_name": "BYOD $25 Unlimited",
+  "plan_type": "prepaid",
+  "host_network": "tmobile",
+  "source_url": "https://www.metrobyt-mobile.com/deals/one-line-for-25-phone-plan",
+  "fcc_label_url": "https://www.t-mobile.com/landing-pages/broadband-facts/metro-fcc-broadband-facts",
+  "verified_at": "2026-12-12",
+  "lines": {
+    "min": 1,
+    "max": 4
+  },
+  "requires_port_in": false,
+  "monthly_rate_by_count": {
+    "1": 30,
+    "2": 60,
+    "3": 90,
+    "4": 120
+  },
+  "taxes_included": true,
+  "fees_included": true,
+  "carrier_monthly_fee_per_line": 0,
+  "activation_fee_per_line": 0,
+  "autopay_discount_per_line": {
+    "ach": 5,
+    "debit": 5,
+    "credit": 5
+  },
+  "prepay_schedules": [],
+  "high_speed_data_gb": "unlimited",
+  "priority_data_gb": 35,
+  "hotspot_high_speed_gb": 0,
+  "hotspot_throttled_kbps": null,
+  "perks": []
+}

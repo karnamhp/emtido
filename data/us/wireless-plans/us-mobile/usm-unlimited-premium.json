@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "id": "usm-unlimited-premium",
+  "carrier": "us-mobile",
+  "carrier_name": "US Mobile",
+  "plan_name": "Unlimited Premium",
+  "plan_type": "prepaid",
+  "host_network": "multi_network",
+  "source_url": "https://www.usmobile.com/plans",
+  "fcc_label_url": "https://www.usmobile.com/broadband-facts",
+  "verified_at": "2026-12-12",
+  "lines": {
+    "min": 1,
+    "max": 4
+  },
+  "requires_port_in": false,
+  "monthly_rate_by_count": {
+    "1": 44,
+    "2": 88,
+    "3": 132,
+    "4": 176
+  },
+  "taxes_included": true,
+  "fees_included": true,
+  "carrier_monthly_fee_per_line": 0,
+  "activation_fee_per_line": 0,
+  "autopay_discount_per_line": {
+    "ach": 0,
+    "debit": 0,
+    "credit": 0
+  },
+  "prepay_schedules": [
+    {
+      "term_months": 12,
+      "total_by_count": {
+        "1": 299,
+        "2": 598,
+        "3": 897,
+        "4": 1196
+      },
+      "first_term_only": true
+    },
+    {
+      "term_months": 12,
+      "total_by_count": {
+        "1": 390,
+        "2": 780,
+        "3": 1170,
+        "4": 1560
+      },
+      "first_term_only": false
+    }
+  ],
+  "high_speed_data_gb": "unlimited",
+  "priority_data_gb": "unlimited",
+  "hotspot_high_speed_gb": "unlimited",
+  "hotspot_throttled_kbps": null,
+  "perks": []
+}

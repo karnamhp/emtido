@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "id": "mint-17gb",
+  "carrier": "mint-mobile",
+  "carrier_name": "Mint Mobile",
+  "plan_name": "17GB",
+  "plan_type": "prepaid",
+  "host_network": "tmobile",
+  "source_url": "https://www.mintmobile.com/plans/",
+  "fcc_label_url": "https://broadband-labels.mintmobile.com/labels.csv",
+  "verified_at": "2026-12-12",
+  "lines": {
+    "min": 1,
+    "max": 4
+  },
+  "requires_port_in": false,
+  "monthly_rate_by_count": {
+    "1": 20,
+    "2": 40,
+    "3": 60,
+    "4": 80
+  },
+  "taxes_included": false,
+  "fees_included": false,
+  "carrier_monthly_fee_per_line": 1.72,
+  "activation_fee_per_line": 0,
+  "autopay_discount_per_line": {
+    "ach": 0,
+    "debit": 0,
+    "credit": 0
+  },
+  "prepay_schedules": [
+    {
+      "term_months": 3,
+      "total_by_count": {
+        "1": 45,
+        "2": 90,
+        "3": 135,
+        "4": 180
+      },
+      "first_term_only": true
+    },
+    {
+      "term_months": 12,
+      "total_by_count": {
+        "1": 240,
+        "2": 480,
+        "3": 720,
+        "4": 960
+      },
+      "first_term_only": false
+    }
+  ],
+  "high_speed_data_gb": 17,
+  "priority_data_gb": 17,
+  "hotspot_high_speed_gb": 17,
+  "hotspot_throttled_kbps": null,
+  "perks": []
+}

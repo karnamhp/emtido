@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "plan_type": "postpaid",
+  "verified_at": "2026-12-12",
+  "lines": {
+    "min": 1,
+    "max": 4
+  },
+  "taxes_included": false,
+  "fees_included": false,
+  "prepay_schedules": [],
+  "id": "t-mix-standard",
+  "carrier": "tmobile",
+  "carrier_name": "T-Mobile",
+  "host_network": "tmobile",
+  "source_url": "https://www.t-mobile.com/cell-phone-plans",
+  "fcc_label_url": "https://www.t-mobile.com/cell-phone-plans",
+  "requires_port_in": false,
+  "carrier_monthly_fee_per_line": 5.49,
+  "activation_fee_per_line": 35,
+  "autopay_discount_per_line": {
+    "ach": 10,
+    "debit": 10,
+    "credit": 0
+  },
+  "plan_name": "T-Mix Standard",
+  "monthly_rate_by_count": {
+    "1": 65,
+    "2": 105,
+    "3": 130,
+    "4": 155
+  },
+  "high_speed_data_gb": "unlimited",
+  "priority_data_gb": 50,
+  "hotspot_high_speed_gb": 0,
+  "hotspot_throttled_kbps": null,
+  "perks": [
+    {
+      "mode": "pick_budget",
+      "picks_budget": 4,
+      "picks_budget_scope": "household",
+      "picks_budget_by_count": {
+        "1": 1,
+        "2": 2,
+        "3": 3,
+        "4": 4
+      },
+      "perk_scope": "household",
+      "options": [
+        {
+          "service_id": "netflix-standard-with-ads",
+          "pick_cost": 1
+        },
+        {
+          "service_id": "netflix-standard",
+          "pick_cost": 3
+        },
+        {
+          "service_id": "hulu-with-ads",
+          "pick_cost": 1
+        },
+        {
+          "service_id": "apple-tv-plus",
+          "pick_cost": 1
+        },
+        {
+          "service_id": "paramount-plus-essential",
+          "pick_cost": 1
+        }
+      ]
+    }
+  ]
+}

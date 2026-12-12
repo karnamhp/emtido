@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "id": "tello-unlimited",
+  "carrier": "tello",
+  "carrier_name": "Tello",
+  "plan_name": "Max Unlimited",
+  "plan_type": "prepaid",
+  "host_network": "tmobile",
+  "source_url": "https://tello.com/buy/custom_plans",
+  "fcc_label_url": "https://tello.com/broadband_facts/M00245106460000000000018E7",
+  "verified_at": "2026-12-12",
+  "lines": {
+    "min": 1,
+    "max": 4
+  },
+  "requires_port_in": false,
+  "monthly_rate_by_count": {
+    "1": 25,
+    "2": 50,
+    "3": 75,
+    "4": 100
+  },
+  "standard_monthly_rate_by_count": {
+    "1": 25,
+    "2": 50,
+    "3": 75,
+    "4": 100
+  },
+  "intro_months": 3,
+  "intro_monthly_rate_by_count": {
+    "1": 15,
+    "2": 30,
+    "3": 45,
+    "4": 60
+  },
+  "taxes_included": false,
+  "fees_included": false,
+  "carrier_monthly_fee_per_line": 0.3,
+  "activation_fee_per_line": 0,
+  "autopay_discount_per_line": {
+    "ach": 0,
+    "debit": 0,
+    "credit": 0
+  },
+  "prepay_schedules": [],
+  "high_speed_data_gb": 50,
+  "priority_data_gb": 50,
+  "hotspot_high_speed_gb": 10,
+  "hotspot_throttled_kbps": null,
+  "perks": []
+}

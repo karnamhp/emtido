@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "id": "visible-base",
+  "carrier": "visible",
+  "carrier_name": "Visible",
+  "plan_name": "Visible",
+  "plan_type": "prepaid",
+  "host_network": "verizon",
+  "source_url": "https://www.visible.com/plans",
+  "fcc_label_url": "https://www.visible.com/plans/broadband-facts",
+  "verified_at": "2026-12-12",
+  "lines": {
+    "min": 1,
+    "max": 4
+  },
+  "requires_port_in": false,
+  "monthly_rate_by_count": {
+    "1": 25,
+    "2": 50,
+    "3": 75,
+    "4": 100
+  },
+  "taxes_included": true,
+  "fees_included": true,
+  "carrier_monthly_fee_per_line": 0,
+  "activation_fee_per_line": 0,
+  "autopay_discount_per_line": {
+    "ach": 0,
+    "debit": 0,
+    "credit": 0
+  },
+  "prepay_schedules": [
+    {
+      "term_months": 12,
+      "total_by_count": {
+        "1": 275,
+        "2": 550,
+        "3": 825,
+        "4": 1100
+      },
+      "first_term_only": false
+    }
+  ],
+  "high_speed_data_gb": "unlimited",
+  "priority_data_gb": 0,
+  "hotspot_high_speed_gb": 0,
+  "hotspot_throttled_kbps": 5000,
+  "perks": []
+}

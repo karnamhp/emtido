@@ -109,6 +109,8 @@ export const WirelessPlan = z
     carrier_monthly_fee_per_line: Money,
     activation_fee_per_line: Money,
     autopay_discount_per_line: AutopayDiscountPerLine,
+    /** Whether autopay_discount_per_line applies per line (Big 3) or once per account (Cricket, Metro). */
+    autopay_discount_scope: z.enum(['per_line', 'per_account']).default('per_line'),
     prepay_schedules: z.array(PrepaySchedule),
 
     high_speed_data_gb: GbAllowance,
