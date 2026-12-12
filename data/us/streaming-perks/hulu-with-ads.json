@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "hulu-with-ads",
+  "name": "Hulu",
+  "tier": "Hulu (With Ads)",
+  "ad_supported": true,
+  "standalone_monthly_price": 12.49,
+  "source_url": "https://help.hulu.com/article/hulu-how-much-does-hulu-cost",
+  "verified_at": "2026-12-12"
+}

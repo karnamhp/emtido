@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "hbo-max-with-ads",
+  "name": "HBO Max",
+  "tier": "Basic with Ads",
+  "ad_supported": true,
+  "standalone_monthly_price": 10.99,
+  "source_url": "https://help.hbomax.com/US-en/answer/detail/000002547",
+  "verified_at": "2026-12-12"
+}

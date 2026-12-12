@@ -8,7 +8,16 @@ export const readJson = <T>(rel: string): T => JSON.parse(readFileSync(join(ROOT
 export const fixturePlan = () => readJson<WirelessPlan>('data/us/wireless-plans/examplemobile/example-unlimited.json');
 export const fixturePhone = () => readJson<Phone>('data/us/phones/examplemaker/example-phone.json');
 export const fixturePerk = () => readJson<StreamingPerk>('data/us/streaming-perks/example-stream.json');
-export const fixtureTaxes = () => readJson<StateWirelessTaxes>('data/us/taxes/state-wireless-taxes.json');
+export const fixtureTaxes = (): StateWirelessTaxes => ({
+  schema_version: 1,
+  example: true,
+  source_url: 'https://example.com/state-wireless-taxes',
+  verified_at: '2026-12-01',
+  states: {
+    CA: { combined_fed_state_local_pct: 20, state_flat_911_fee_per_line: 0.5, sales_tax_pct: 8 },
+    TX: { combined_fed_state_local_pct: 18, state_flat_911_fee_per_line: 0.5, sales_tax_pct: 8 },
+  },
+});
 
 /** Synthetic plan variants for ranking tests (all flagged example). */
 export function syntheticPlans(): WirelessPlan[] {

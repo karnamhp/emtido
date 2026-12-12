@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "netflix-standard-with-ads",
+  "name": "Netflix",
+  "tier": "Standard with ads",
+  "ad_supported": true,
+  "standalone_monthly_price": 8.99,
+  "source_url": "https://help.netflix.com/en/node/24926",
+  "verified_at": "2026-12-12"
+}
