@@ -3,6 +3,8 @@
  *
  * - Runs PostHog strictly in `persistence: 'memory'` + `person_profiles: 'never'`
  *   mode through Emtido's own first-party `/e` reverse proxy.
+ * - Matches PostHog's exact `array.js` bootstrap contract (`__SV = 1.2`, `_i`,
+ *   `people`, queued method tuples) so `array.js` initializes reliably.
  * - Activates only when `PUBLIC_POSTHOG_KEY` is provided at build time; safely
  *   no-ops in local dev / CI with zero external network calls.
  * - MUST NOT import affiliates/**.
@@ -66,7 +68,10 @@ export function classifyIcpSession(attr: Attribution): IcpClassification {
 
 export interface AnalyticsClient extends SessionPropsSink {
   capture(event: string, properties?: Record<string, string | number | boolean>): void;
-  init?(token: string, config: Record<string, unknown>): void;
+  init?(token: string, config: Record<string, unknown>, name?: string): void;
+  __SV?: number;
+  _i?: Array<[string, Record<string, unknown>, string]>;
+  people?: unknown[];
 }
 
 declare global {
@@ -76,41 +81,61 @@ declare global {
 }
 
 /**
- * Lightweight PostHog stub loader routing both JS assets and event beacons
- * through Emtido's own `/e` reverse proxy with strict cookieless settings.
+ * Official PostHog stub contract (`__SV = 1.2`, `_i` init registry, queued method
+ * array) routing both JS assets and event beacons through Emtido's own `/e`
+ * Cloudflare Pages reverse proxy in strict cookieless mode.
  */
 export function initPostHogCookieless(token: string, apiHost = '/e'): AnalyticsClient | null {
-  if (typeof window === 'undefined' || !token.trim()) return null;
+  const cleanToken = token.trim();
+  if (typeof window === 'undefined' || !cleanToken) return null;
 
   const w = window;
-  if (!w.posthog) {
+  if (!w.posthog || !w.posthog.__SV) {
     const queue: unknown[] = [];
     const stub = queue as unknown as AnalyticsClient & unknown[];
-    const methods = ['capture', 'register_for_session', 'init'] as const;
+    stub._i = [];
+    stub.people = [];
+    stub.__SV = 1.2;
+
+    const methods = [
+      'capture',
+      'register',
+      'register_once',
+      'register_for_session',
+      'unregister',
+      'unregister_for_session',
+      'opt_out_capturing',
+      'reset',
+    ] as const;
     for (const m of methods) {
       (stub as unknown as Record<string, unknown>)[m] = (...args: unknown[]) => {
         queue.push([m, ...args]);
       };
     }
-    w.posthog = stub;
 
-    const script = document.createElement('script');
-    script.type = 'text/javascript';
-    script.async = true;
-    script.crossOrigin = 'anonymous';
-    script.src = `${apiHost}/static/array.js`;
-    const first = document.getElementsByTagName('script')[0];
-    if (first?.parentNode) first.parentNode.insertBefore(script, first);
-    else document.head.appendChild(script);
+    stub.init = (initToken: string, config: Record<string, unknown>, name = 'posthog') => {
+      stub._i!.push([initToken, config, name]);
+      const script = document.createElement('script');
+      script.type = 'text/javascript';
+      script.async = true;
+      script.crossOrigin = 'anonymous';
+      script.src = `${apiHost}/static/array.js`;
+      const first = document.getElementsByTagName('script')[0];
+      if (first?.parentNode) first.parentNode.insertBefore(script, first);
+      else document.head.appendChild(script);
+    };
+
+    w.posthog = stub;
   }
 
-  w.posthog.init?.(token.trim(), {
+  w.posthog.init?.(cleanToken, {
     api_host: apiHost,
     ui_host: 'https://us.posthog.com',
     persistence: 'memory',
     person_profiles: 'never',
     autocapture: false,
-    capture_pageview: true,
+    // Manual $pageview fired right after landing UTM + ICP session props are registered.
+    capture_pageview: false,
     capture_pageleave: true,
     disable_session_recording: true,
     disable_surveys: true,
@@ -120,6 +145,7 @@ export function initPostHogCookieless(token: string, apiHost = '/e'): AnalyticsC
 }
 
 export type EmtidoEventName =
+  | '$pageview'
   | 'calc_completed'
   | 'outbound_cta_click'
   | 'share_link_copied'

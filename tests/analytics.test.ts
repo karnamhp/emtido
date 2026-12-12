@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { onRequest } from '../functions/e/[[path]]';
-import { classifyIcpSession } from '../src/lib/analytics';
+import { classifyIcpSession, initPostHogCookieless } from '../src/lib/analytics';
 import { buildSitemapXml } from '../src/pages/sitemap.xml';
 
 describe('Gate-1 Exclusion-First ICP classifier', () => {
@@ -78,5 +78,44 @@ describe('Cloudflare Pages /e/* proxy guardrails', () => {
       params: { path: ['..'] },
     });
     expect(travResp.status).toBe(400);
+  });
+});
+
+describe('PostHog array.js cookieless bootstrap contract', () => {
+  it('sets __SV=1.2, registers [token, config, "posthog"] in _i, loads /e/static/array.js, and queues session props before $pageview', () => {
+    const scripts: Record<string, unknown>[] = [];
+    const appendChild = vi.fn((el: Record<string, unknown>) => scripts.push(el));
+    const fakeWin: Record<string, unknown> = {};
+    const fakeDoc = {
+      createElement: () => ({}),
+      getElementsByTagName: () => [],
+      head: { appendChild },
+    };
+
+    vi.stubGlobal('window', fakeWin);
+    vi.stubGlobal('document', fakeDoc);
+    try {
+      const client = initPostHogCookieless('phc_test_key', '/e');
+      expect(client).not.toBeNull();
+      expect(client!.__SV).toBe(1.2);
+      expect(client!._i).toHaveLength(1);
+      const [token, config, name] = client!._i![0]!;
+      expect(token).toBe('phc_test_key');
+      expect(name).toBe('posthog');
+      expect(config['api_host']).toBe('/e');
+      expect(config['persistence']).toBe('memory');
+      expect(config['person_profiles']).toBe('never');
+      expect(config['capture_pageview']).toBe(false);
+      expect(scripts).toHaveLength(1);
+      expect(scripts[0]!['src']).toBe('/e/static/array.js');
+
+      client!.register_for_session({ is_high_intent_icp: 'true' });
+      client!.capture('$pageview');
+      const queued = fakeWin['posthog'] as unknown[];
+      expect(queued[0]).toEqual(['register_for_session', { is_high_intent_icp: 'true' }]);
+      expect(queued[1]).toEqual(['capture', '$pageview']);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
