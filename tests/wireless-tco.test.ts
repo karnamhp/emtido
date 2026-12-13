@@ -220,6 +220,19 @@ describe('Free Phone Trap device math (P1-05)', () => {
     expect(promo.warnings).toContain('device_credits_forfeited_if_leaving_at_horizon');
   });
 
+  it('finances and taxes a promo retail_price above MSRP on the carrier path only', () => {
+    const phone = fixturePhone();
+    const pricier: Phone = { ...phone, device_promos: phone.device_promos.map((p) => ({ ...p, retail_price: 899.99 })) };
+    const base = computeTco(fixturePlan(), ctx({ phone }));
+    const withRetail = computeTco(fixturePlan(), ctx({ phone: pricier }));
+    // $100 more financed (paid over 24 months plus the payoff at the horizon) + 8% sales tax on it = $108.
+    expect(Math.round((withRetail.total_cash - base.total_cash) * 100) / 100).toBe(108);
+    // Buying unlocked still uses unlocked_msrp.
+    const unlocked = computeTco(fixturePlan(), ctx({ phone: { ...pricier, device_promos: [] } }));
+    const unlockedBase = computeTco(fixturePlan(), ctx({ phone: { ...phone, device_promos: [] } }));
+    expect(unlocked.total_cash).toBe(unlockedBase.total_cash);
+  });
+
   it('deducts instant trade-in credit from financed principal for accurate early-exit buyout', () => {
     const base = fixturePhone();
     const instantPhone: Phone = {
