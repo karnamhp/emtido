@@ -47,5 +47,6 @@
   "priority_data_gb": 50,
   "hotspot_high_speed_gb": 10,
   "hotspot_throttled_kbps": null,
-  "perks": []
+  "perks": [],
+  "offer_ends_at": "2026-12-17T23:59:59-05:00"
 }

@@ -16,9 +16,9 @@
   "requires_port_in": false,
   "monthly_rate_by_count": {
     "1": 30,
-    "2": 60,
-    "3": 90,
-    "4": 120
+    "2": 50,
+    "3": 70,
+    "4": 90
   },
   "taxes_included": false,
   "fees_included": false,
@@ -44,9 +44,9 @@
       "term_months": 12,
       "total_by_count": {
         "1": 360,
-        "2": 720,
-        "3": 1080,
-        "4": 1440
+        "2": 600,
+        "3": 840,
+        "4": 1080
       },
       "first_term_only": false
     }

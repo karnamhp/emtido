@@ -47,5 +47,5 @@
   "high_speed_data_gb": 500,
   "priority_data_gb": 500,
   "hotspot_high_speed_gb": 10,
-  "hotspot_throttled_kbps": 1000
+  "hotspot_throttled_kbps": null
 }
