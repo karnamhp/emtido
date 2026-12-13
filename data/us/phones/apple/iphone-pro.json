@@ -59,14 +59,14 @@
       "verified_at": "2026-12-12"
     },
     {
-      "id": "verizon-iphone-18-pro-switch-myplan-2026",
+      "id": "verizon-iphone-18-pro-new-line-trade-in-2026",
       "carrier": "verizon",
       "eligible_plan_ids": [
         "verizon-unlimited-ultimate"
       ],
       "requires_new_line": true,
-      "requires_port_in": true,
-      "requires_trade_in": false,
+      "requires_port_in": false,
+      "requires_trade_in": true,
       "trade_in_delivery": "monthly_credits",
       "total_credit": 1200,
       "credit_months": 36,
@@ -78,8 +78,8 @@
         "source_url": "https://www.verizon.com/support/device-unlocking-policy/",
         "verified_at": "2026-12-12"
       },
-      "source_url": "https://www.verizon.com/about/news/iphone-18-pro-max-verizon-offers",
-      "verified_at": "2026-12-12"
+      "source_url": "https://www.apple.com/shop/buy-iphone/iphone-18-pro",
+      "verified_at": "2026-12-13"
     },
     {
       "id": "att-iphone-18-pro-new-line-2026",
