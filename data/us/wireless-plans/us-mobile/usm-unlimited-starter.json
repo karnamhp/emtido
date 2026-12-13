@@ -33,16 +33,6 @@
     {
       "term_months": 12,
       "total_by_count": {
-        "1": 199,
-        "2": 398,
-        "3": 597,
-        "4": 796
-      },
-      "first_term_only": true
-    },
-    {
-      "term_months": 12,
-      "total_by_count": {
         "1": 270,
         "2": 540,
         "3": 810,
