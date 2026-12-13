@@ -2,10 +2,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { computeTco } from '../src/engines/wireless-tco';
 import { walk } from '../scripts/lib/load-data';
-import { DEFAULT_HOUSEHOLD } from '../src/state/household';
-import { ROOT, fixturePerk, fixturePlan, fixtureTaxes } from './helpers';
+import { ROOT } from './helpers';
 
 const FIXTURES = join(ROOT, 'tests', 'fixtures');
 
@@ -37,21 +35,3 @@ describe('fixture privacy', () => {
   });
 });
 
-describe('synthetic bill audit', () => {
-  it('engine month 2 matches the synthetic bill', () => {
-    const bill = JSON.parse(readFileSync(join(FIXTURES, 'bill-audits', 'example-two-line-bill.json'), 'utf8'));
-    const r = computeTco(fixturePlan(), {
-      household: { ...DEFAULT_HOUSEHOLD, lines: bill.lines, state: bill.state, autopay: bill.autopay },
-      taxes: fixtureTaxes().states.TX!,
-      perkCatalog: { 'example-stream': fixturePerk() },
-      asOf: Date.parse('2026-12-11T12:00:00Z'),
-      phone: null,
-    });
-    const m = r.months[bill.bill_month - 1]!;
-    expect(m.service).toBe(bill.line_items.plan_charges);
-    expect(-m.autopay_discount).toBe(bill.line_items.autopay_discount);
-    expect(m.carrier_fees).toBe(bill.line_items.carrier_fees);
-    expect(m.taxes_and_911).toBe(bill.line_items.taxes_and_911);
-    expect(m.cash_total).toBe(bill.total_due);
-  });
-});

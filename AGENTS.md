@@ -38,6 +38,7 @@ src/components/LiveFigure.tsx, EngineTable.tsx hydrated islands with SSR fallbac
 src/components/calculators/                    calculator islands, StudyDiffBanner, .ics generator
 scripts/                                       validate-data, check-freshness, snapshot tooling
 tests/                                         Vitest
+tests/fixtures/bill-audits/                    anonymized bill fixtures, checked by tests/bill-audits.test.ts (format in its README)
 ```
 
 ## Data schemas (`src/schemas/`)
