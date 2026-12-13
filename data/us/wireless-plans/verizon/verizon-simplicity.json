@@ -21,6 +21,7 @@
     "debit": 0,
     "credit": 0
   },
+  "port_in_discount_per_line": 15,
   "perks": [],
   "plan_name": "Simplicity Plan",
   "source_url": "https://www.verizon.com/plans/unlimited/",

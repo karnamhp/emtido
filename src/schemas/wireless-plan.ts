@@ -111,6 +111,11 @@ export const WirelessPlan = z
     autopay_discount_per_line: AutopayDiscountPerLine,
     /** Whether autopay_discount_per_line applies per line (Big 3) or once per account (Cricket, Metro). */
     autopay_discount_scope: z.enum(['per_line', 'per_account']).default('per_line'),
+    /**
+     * Monthly discount per line for households that switch carriers (port in a number), for as
+     * long as the line stays active (e.g. Verizon's $15/mo Switch discount). Omitted when none.
+     */
+    port_in_discount_per_line: Money.optional(),
     prepay_schedules: z.array(PrepaySchedule),
 
     high_speed_data_gb: GbAllowance,
@@ -155,17 +160,21 @@ export const WirelessPlan = z
         }
       }
     }
-    p.prepay_schedules.forEach((sched, idx) => {
+    // A first-term (new-customer) schedule may price only some line counts, e.g. Mint's
+    // single-line 12-month $180 offer. Renewal schedules, taken together, must price every
+    // line count, so the engine always has a renewal price after the first term.
+    const renewals = p.prepay_schedules.filter((s) => !s.first_term_only);
+    if (renewals.length > 0) {
       for (let n = p.lines.min; n <= p.lines.max; n++) {
-        if (sched.total_by_count[String(n)] === undefined) {
+        if (!renewals.some((s) => s.total_by_count[String(n)] !== undefined)) {
           ctx.addIssue({
             code: 'custom',
-            path: ['prepay_schedules', idx, 'total_by_count', String(n)],
-            message: `missing prepay price for ${n} line(s)`,
+            path: ['prepay_schedules'],
+            message: `no renewal prepay price for ${n} line(s)`,
           });
         }
       }
-    });
+    }
     if (p.fees_included && p.carrier_monthly_fee_per_line !== 0) {
       ctx.addIssue({
         code: 'custom',

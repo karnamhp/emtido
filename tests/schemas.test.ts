@@ -105,19 +105,28 @@ describe('WirelessPlan rules', () => {
     expect(WirelessPlan.safeParse(plan).success).toBe(true);
   });
 
-  it('requires prepay_schedules to cover every supported line count', () => {
-    const bad = {
-      ...fixturePlan(),
-      prepay_schedules: [{ term_months: 3, total_by_count: { '1': 45 }, first_term_only: true }],
-    };
-    expect(WirelessPlan.safeParse(bad).success).toBe(false);
-    const good = {
-      ...fixturePlan(),
-      prepay_schedules: [
-        { term_months: 3, total_by_count: { '1': 45, '2': 90, '3': 135, '4': 180 }, first_term_only: true },
-      ],
-    };
-    expect(WirelessPlan.safeParse(good).success).toBe(true);
+  it('lets a first-term prepay price only some line counts, but requires renewals to cover every count', () => {
+    const r = (counts: Record<string, number>, first_term_only: boolean, term_months = 12) => ({
+      term_months,
+      total_by_count: counts,
+      first_term_only,
+    });
+    const all = { '1': 360, '2': 600, '3': 840, '4': 1080 };
+    // Partial first-term offer (Mint single-line 12-month $180) with complete renewals: valid.
+    expect(WirelessPlan.safeParse({ ...fixturePlan(), prepay_schedules: [r({ '1': 180 }, true), r(all, false)] }).success).toBe(true);
+    // Renewals may split the line counts between them (single line 12-month, family 3-month).
+    const split = [r({ '1': 360 }, false), r({ '1': 120, '2': 150, '3': 210, '4': 270 }, false, 3)];
+    expect(WirelessPlan.safeParse({ ...fixturePlan(), prepay_schedules: split }).success).toBe(true);
+    // A line count no renewal prices: rejected.
+    const gap = [r({ '1': 180 }, true), r({ '1': 360, '2': 600, '3': 840 }, false)];
+    expect(WirelessPlan.safeParse({ ...fixturePlan(), prepay_schedules: gap }).success).toBe(false);
+    // First-term only, no renewals: valid (the engine falls back to monthly pricing).
+    expect(WirelessPlan.safeParse({ ...fixturePlan(), prepay_schedules: [r({ '1': 45 }, true, 3)] }).success).toBe(true);
+  });
+
+  it('accepts an optional non-negative port_in_discount_per_line', () => {
+    expect(WirelessPlan.safeParse({ ...fixturePlan(), port_in_discount_per_line: 15 }).success).toBe(true);
+    expect(WirelessPlan.safeParse({ ...fixturePlan(), port_in_discount_per_line: -15 }).success).toBe(false);
   });
 });
 

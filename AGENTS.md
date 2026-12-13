@@ -62,7 +62,8 @@ Top Winner, and skipped by `check:freshness`.
   - `standard_monthly_rate_by_count`: the price after the promo. A `.superRefine()` **requires** it whenever any promo field exists.
 - `taxes_included`, `fees_included` (per plan). `carrier_monthly_fee_per_line` must be 0 when `fees_included`. `activation_fee_per_line`.
 - `autopay_discount_per_line: { ach, debit, credit }`: all three are required (use 0 where it doesn't apply).
-- `prepay_schedules: [{ term_months, total_by_count, first_term_only }]`.
+- `port_in_discount_per_line` (optional): a monthly per-line discount for households that switch carriers, for as long as the line stays active (Verizon's Switch discount). Applied before tax, only when the household ports in.
+- `prepay_schedules: [{ term_months, total_by_count, first_term_only }]`. A `first_term_only` (new-customer) schedule may price only some line counts; renewal schedules together must price every count. The engine picks the first term with the lowest total over the horizon.
 - Data-quality floor: `high_speed_data_gb`, `priority_data_gb`, `hotspot_high_speed_gb` (number or `"unlimited"`), `hotspot_throttled_kbps` (int or null).
 - `perks`: a discriminated union on `mode`:
   - `included`: `{ service_id, perk_scope: household|per_line, min_lines? }`

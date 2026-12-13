@@ -241,6 +241,7 @@ export default function EngineTable({
 
                   const svcTotal = sumField(r.months, 'service');
                   const apTotal = sumField(r.months, 'autopay_discount');
+                  const switchTotal = sumField(r.months, 'switch_discount');
                   const feeTotal = sumField(r.months, 'carrier_fees');
                   const actTotal = sumField(r.months, 'one_time_fees');
                   const taxTotal = sumField(r.months, 'taxes_and_911');
@@ -413,6 +414,13 @@ export default function EngineTable({
                                 <dd class="text-right font-mono text-emerald-700">
                                   {apTotal > 0 ? `−${usd(apTotal)}` : usd(0)}
                                 </dd>
+
+                                {switchTotal > 0 && (
+                                  <>
+                                    <dt class="text-slate-500">Switching discount (per line)</dt>
+                                    <dd class="text-right font-mono text-emerald-700">−{usd(switchTotal)}</dd>
+                                  </>
+                                )}
 
                                 <dt class="text-slate-500">Carrier recurring fees</dt>
                                 <dd class="text-right font-mono">{usd(feeTotal)}</dd>

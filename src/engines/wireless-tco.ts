@@ -17,7 +17,7 @@ import type { Perk, PrepaySchedule, WirelessPlan } from '../schemas/wireless-pla
 import { MAX_PERK_DECISIONS } from '../schemas/wireless-plan';
 import { isOfferExpired, isTopWinnerEligible } from '../lib/freshness';
 
-export const ENGINE_VERSION = '0.2.0';
+export const ENGINE_VERSION = '0.3.0';
 
 // ---------------------------------------------------------------------------
 // Public types
@@ -39,6 +39,8 @@ export interface MonthBreakdown {
   month: number;
   service: number;
   autopay_discount: number;
+  /** Per-line discount for switching carriers (plan.port_in_discount_per_line), when porting in. */
+  switch_discount: number;
   carrier_fees: number;
   one_time_fees: number;
   taxes_and_911: number;
@@ -216,20 +218,20 @@ function pickBestSchedule(schedules: readonly PrepaySchedule[], lines: number): 
  * Resolve multi-month/annual prepay renewal blocks (e.g. Mint 3+12+12 = 27 mo over
  * a 24-mo horizon). Final partial block is prorated for TCO while Block 1 keeps
  * its un-prorated checkout total for Month-1 / Upfront Cash Due.
+ *
+ * Block 1 is whichever first-term offer (or the best renewal term) gives the lowest
+ * total over the horizon, so a longer discounted first term (Mint's 12-month $180)
+ * beats a shorter one at the same monthly price (3-month $45). Ties go to the shorter
+ * Block 1, then to the earlier schedule in the plan's list.
  */
-function buildPrepayAllocation(plan: WirelessPlan, lines: number, horizon: number, asOf: number): PrepayPlanAllocation | null {
-  if (plan.prepay_schedules.length === 0) return null;
-  const expired = isOfferExpired(plan.offer_ends_at, asOf);
-  const intro = expired ? null : pickBestSchedule(plan.prepay_schedules.filter((s) => s.first_term_only), lines);
-  const renewal = pickBestSchedule(plan.prepay_schedules.filter((s) => !s.first_term_only), lines);
-
-  const useIntroFirst =
-    intro !== null &&
-    (renewal === null || intro.totalCents * renewal.schedule.term_months < renewal.totalCents * intro.schedule.term_months);
-
-  const firstBlock = useIntroFirst ? intro : renewal;
-  if (firstBlock === null) return null;
-
+function layOutPrepayBlocks(
+  plan: WirelessPlan,
+  lines: number,
+  horizon: number,
+  asOf: number,
+  firstBlock: { schedule: PrepaySchedule; totalCents: number },
+  renewal: { schedule: PrepaySchedule; totalCents: number } | null,
+): { monthlyCents: number[]; proratedFinalBlock: boolean } | null {
   const monthlyCents: number[] = [];
   let covered = 0;
   let proratedFinalBlock = false;
@@ -259,6 +261,46 @@ function buildPrepayAllocation(plan: WirelessPlan, lines: number, horizon: numbe
       covered += remaining;
     }
   }
+  return { monthlyCents, proratedFinalBlock };
+}
+
+function buildPrepayAllocation(plan: WirelessPlan, lines: number, horizon: number, asOf: number): PrepayPlanAllocation | null {
+  if (plan.prepay_schedules.length === 0) return null;
+  const expired = isOfferExpired(plan.offer_ends_at, asOf);
+  const renewal = pickBestSchedule(plan.prepay_schedules.filter((s) => !s.first_term_only), lines);
+
+  const candidates: { block: { schedule: PrepaySchedule; totalCents: number }; isIntro: boolean }[] = [];
+  if (!expired) {
+    for (const s of plan.prepay_schedules) {
+      if (!s.first_term_only) continue;
+      const total = rateFor(s.total_by_count, lines);
+      if (total !== null) candidates.push({ block: { schedule: s, totalCents: total }, isIntro: true });
+    }
+  }
+  if (renewal !== null) candidates.push({ block: renewal, isIntro: false });
+
+  let best: {
+    candidate: (typeof candidates)[number];
+    layout: { monthlyCents: number[]; proratedFinalBlock: boolean };
+    total: number;
+  } | null = null;
+  for (const c of candidates) {
+    const layout = layOutPrepayBlocks(plan, lines, horizon, asOf, c.block, renewal);
+    if (layout === null) continue;
+    const total = layout.monthlyCents.reduce((a, b) => a + b, 0);
+    if (
+      best === null ||
+      total < best.total ||
+      (total === best.total && c.block.schedule.term_months < best.candidate.block.schedule.term_months)
+    ) {
+      best = { candidate: c, layout, total };
+    }
+  }
+  if (best === null) return null;
+
+  const firstBlock = best.candidate.block;
+  const useIntroFirst = best.candidate.isIntro;
+  const { monthlyCents, proratedFinalBlock } = best.layout;
 
   let promo: PromoApplied = 'none';
   if (expired && plan.prepay_schedules.some((s) => s.first_term_only)) promo = 'expired';
@@ -596,6 +638,7 @@ function evaluateTcoWithPromo(
   const autopayMultiplier = plan.autopay_discount_scope === 'per_account' ? 1 : lines;
   const autopayCents =
     h.autopay === 'none' ? 0 : toCents(plan.autopay_discount_per_line[h.autopay]) * autopayMultiplier;
+  const switchCents = h.is_port_in ? toCents(plan.port_in_discount_per_line ?? 0) * lines : 0;
   const feeCents = plan.fees_included ? 0 : toCents(plan.carrier_monthly_fee_per_line) * lines;
   const activationCents = toCents(plan.activation_fee_per_line) * lines;
   const flat911Cents = toCents(taxes.state_flat_911_fee_per_line) * lines;
@@ -630,8 +673,9 @@ function evaluateTcoWithPromo(
     }
 
     const autopay = Math.min(autopayCents, service);
+    const switchDiscount = Math.min(switchCents, service - autopay);
     const oneTime = m === 1 ? activationCents : 0;
-    const taxable = service - autopay + feeCents + addonCents;
+    const taxable = service - autopay - switchDiscount + feeCents + addonCents;
     const taxesAnd911 = plan.taxes_included ? 0 : pctOf(taxable, taxes.combined_fed_state_local_pct) + flat911Cents;
 
     const devicePayment = device?.payment[m - 1] ?? 0;
@@ -640,13 +684,14 @@ function evaluateTcoWithPromo(
     const exitPayoff = m === h.horizon_months ? (device?.exitPayoff ?? 0) : 0;
 
     const cash =
-      service - autopay + feeCents + oneTime + taxesAnd911 + addonCents + devicePayment - deviceCredit + deviceSalesTax + exitPayoff;
+      service - autopay - switchDiscount + feeCents + oneTime + taxesAnd911 + addonCents + devicePayment - deviceCredit + deviceSalesTax + exitPayoff;
     totalCash += cash;
 
     months.push({
       month: m,
       service: toUsd(service),
       autopay_discount: toUsd(autopay),
+      switch_discount: toUsd(switchDiscount),
       carrier_fees: toUsd(feeCents),
       one_time_fees: toUsd(oneTime),
       taxes_and_911: toUsd(taxesAnd911),
@@ -663,12 +708,13 @@ function evaluateTcoWithPromo(
   if (prepay) {
     const bLen = prepay.block1Months;
     const bAutopay = Math.min(autopayCents * bLen, prepay.block1UnproratedCents);
+    const bSwitch = Math.min(switchCents * bLen, prepay.block1UnproratedCents - bAutopay);
     const bFees = feeCents * bLen;
     const bAddons = addonCents * bLen;
-    const bTaxable = prepay.block1UnproratedCents - bAutopay + bFees + bAddons;
+    const bTaxable = prepay.block1UnproratedCents - bAutopay - bSwitch + bFees + bAddons;
     const bTaxes = plan.taxes_included ? 0 : pctOf(bTaxable, taxes.combined_fed_state_local_pct) + flat911Cents * bLen;
     const m1DeviceNet = (device?.payment[0] ?? 0) - (device?.credit[0] ?? 0) + (device?.salesTax ?? 0);
-    upfrontCashDueCents = prepay.block1UnproratedCents - bAutopay + bFees + activationCents + bTaxes + bAddons + m1DeviceNet;
+    upfrontCashDueCents = prepay.block1UnproratedCents - bAutopay - bSwitch + bFees + activationCents + bTaxes + bAddons + m1DeviceNet;
   } else {
     upfrontCashDueCents = months[0] ? toCents(months[0].cash_total) : 0;
   }
