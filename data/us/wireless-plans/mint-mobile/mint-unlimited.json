@@ -8,7 +8,7 @@
   "host_network": "tmobile",
   "source_url": "https://www.mintmobile.com/plans/",
   "fcc_label_url": "https://broadband-labels.mintmobile.com/labels.csv",
-  "verified_at": "2026-12-12",
+  "verified_at": "2026-12-13",
   "lines": {
     "min": 1,
     "max": 4
@@ -41,12 +41,33 @@
       "first_term_only": true
     },
     {
+      "term_months": 6,
+      "total_by_count": {
+        "1": 90
+      },
+      "first_term_only": true
+    },
+    {
       "term_months": 12,
       "total_by_count": {
-        "1": 360,
-        "2": 600,
-        "3": 840,
-        "4": 1080
+        "1": 180
+      },
+      "first_term_only": true
+    },
+    {
+      "term_months": 12,
+      "total_by_count": {
+        "1": 360
+      },
+      "first_term_only": false
+    },
+    {
+      "term_months": 3,
+      "total_by_count": {
+        "1": 120,
+        "2": 150,
+        "3": 210,
+        "4": 270
       },
       "first_term_only": false
     }

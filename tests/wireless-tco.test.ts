@@ -151,6 +151,54 @@ describe('computeTco (hand-checked against fixture)', () => {
     expect(expired.warnings).not.toContain('prepay_final_term_prorated_to_horizon');
   });
 
+  it('picks the first prepay term with the lowest horizon total, not the shortest at the same monthly price', () => {
+    const mintLike: WirelessPlan = {
+      ...fixturePlan(),
+      id: 'mint-like-first-terms',
+      carrier: 'mintlike',
+      taxes_included: true,
+      fees_included: true,
+      carrier_monthly_fee_per_line: 0,
+      activation_fee_per_line: 0,
+      autopay_discount_per_line: { ach: 0, debit: 0, credit: 0 },
+      perks: [],
+      prepay_schedules: [
+        { term_months: 3, total_by_count: { '1': 45, '2': 90, '3': 135, '4': 180 }, first_term_only: true },
+        { term_months: 6, total_by_count: { '1': 90 }, first_term_only: true },
+        { term_months: 12, total_by_count: { '1': 180 }, first_term_only: true },
+        { term_months: 12, total_by_count: { '1': 360 }, first_term_only: false },
+        { term_months: 3, total_by_count: { '1': 120, '2': 150, '3': 210, '4': 270 }, first_term_only: false },
+      ],
+    };
+    const h1 = { ...ctx().household, lines: 1, horizon_months: 24 };
+    // 1 line: 3-mo $45 + 12 + 9/12 → $675; 6-mo $90 + 12 + 6/12 → $630; 12-mo $180 + 12 → $540 (lowest).
+    const one = computeTco(mintLike, ctx({ household: h1 }));
+    expect(one.total_cash).toBe(540);
+    expect(one.upfront_cash_due).toBe(180);
+    expect(one.promo_applied).toBe('intro');
+    // 2 lines: only the 3-mo first term is priced; family renews in 3-month $150 blocks → $90 + 7 × $150.
+    const two = computeTco(mintLike, ctx({ household: { ...h1, lines: 2 } }));
+    expect(two.total_cash).toBe(1140);
+    expect(two.upfront_cash_due).toBe(90);
+    // Offer expired: no first-term offers; the cheaper 12-month renewal → $720.
+    const expired = computeTco(mintLike, ctx({ household: h1, asOf: AFTER_OFFER_END }));
+    expect(expired.total_cash).toBe(720);
+    expect(expired.promo_applied).toBe('expired');
+  });
+
+  it('applies port_in_discount_per_line every month before tax, only when the household ports in', () => {
+    const plan: WirelessPlan = { ...fixturePlan(), port_in_discount_per_line: 15 };
+    const switching = computeTco(plan, ctx({ household: { ...ctx().household, is_port_in: true } }));
+    const staying = computeTco(plan, ctx({ household: { ...ctx().household, is_port_in: false } }));
+    expect(switching.months[0]!.switch_discount).toBe(30);
+    expect(switching.months[23]!.switch_discount).toBe(30);
+    expect(staying.months[0]!.switch_discount).toBe(0);
+    // 2 lines × $15 × 24 months = $720, plus 18% tax on it = $849.60.
+    expect(Math.round((staying.total_cash - switching.total_cash) * 100) / 100).toBe(849.6);
+    // Plans without the field are unchanged.
+    expect(computeTco(fixturePlan(), ctx()).months[0]!.switch_discount).toBe(0);
+  });
+
   it('is deterministic', () => {
     expect(JSON.stringify(computeTco(fixturePlan(), ctx()))).toBe(JSON.stringify(computeTco(fixturePlan(), ctx())));
   });
