@@ -1,14 +1,18 @@
 {
   "synthetic": true,
-  "description": "Synthetic second-month bill for 2 lines on the example plan in TX, ACH autopay.",
+  "origin": "invented",
+  "description": "Invented second-month bill for 2 lines on the example plan in TX, ACH autopay, no port-in.",
   "plan_id": "example-unlimited",
   "lines": 2,
   "state": "TX",
   "autopay": "ach",
+  "is_port_in": false,
+  "signed_up_on": "2026-12-11",
   "bill_month": 2,
   "line_items": {
     "plan_charges": 80.0,
     "autopay_discount": -10.0,
+    "switch_discount": 0,
     "carrier_fees": 7.0,
     "taxes_and_911": 14.86
   },
