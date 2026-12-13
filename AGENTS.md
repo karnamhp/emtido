@@ -76,7 +76,8 @@ or model numbers). `model_name` may contain numbers but is never used in URLs.
 `device_promos[]` hold `eligible_plan_ids` (each must exist and belong to the
 promo's carrier), `trade_in_delivery: instant | monthly_credits`,
 `total_credit`, `credit_months`, `financing_months`, `down_payment`, optional
-`offer_ends_at`, and a structured
+`retail_price` (the carrier's price when it differs from `unlocked_msrp`; the carrier path
+finances and taxes it), optional `offer_ends_at`, and a structured
 `unlock_policy: { min_days_active, requires_paid_off, source_url, verified_at }`.
 
 **State taxes**: `states.{CODE}: { combined_fed_state_local_pct, state_flat_911_fee_per_line, sales_tax_pct }`.

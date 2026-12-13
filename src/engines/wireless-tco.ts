@@ -17,7 +17,7 @@ import type { Perk, PrepaySchedule, WirelessPlan } from '../schemas/wireless-pla
 import { MAX_PERK_DECISIONS } from '../schemas/wireless-plan';
 import { isOfferExpired, isTopWinnerEligible } from '../lib/freshness';
 
-export const ENGINE_VERSION = '0.3.0';
+export const ENGINE_VERSION = '0.4.0';
 
 // ---------------------------------------------------------------------------
 // Public types
@@ -500,7 +500,8 @@ function deviceSchedule(
   promoSkippedForPicks = false,
 ): DeviceSchedule {
   const count = Math.max(1, financedCount);
-  const msrp = toCents(phone.unlocked_msrp) * count;
+  // The carrier path finances (and taxes) the carrier's retail price; buying unlocked uses MSRP.
+  const msrp = toCents(promo?.retail_price ?? phone.unlocked_msrp) * count;
   const payment = new Array<number>(horizon).fill(0);
   const credit = new Array<number>(horizon).fill(0);
   // Sales tax is charged on the full retail price on BOTH paths, regardless of promo credits.

@@ -25,6 +25,12 @@ export const DevicePromo = z
     credit_months: z.number().int().min(1).max(48),
     financing_months: z.number().int().min(1).max(48),
     down_payment: Money,
+    /**
+     * The carrier's full retail price for the phone when it differs from the unlocked MSRP
+     * (e.g. AT&T sells Pixel 11 at $939.99 against Google's $899). The promo path finances and
+     * taxes this price; the buy-unlocked path always uses unlocked_msrp. Omitted when equal.
+     */
+    retail_price: Money.optional(),
     /** Picks consumed per financed phone when this promo uses a plan's Pick budget (e.g. T-Mix). */
     pick_cost: z.number().int().min(1).max(12).optional(),
     offer_ends_at: OffsetDateTime.optional(),
