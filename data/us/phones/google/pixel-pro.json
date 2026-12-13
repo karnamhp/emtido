@@ -18,7 +18,7 @@
       "requires_port_in": false,
       "requires_trade_in": true,
       "trade_in_delivery": "monthly_credits",
-      "total_credit": 900,
+      "total_credit": 1020,
       "credit_months": 36,
       "financing_months": 36,
       "down_payment": 0,
@@ -28,31 +28,56 @@
         "source_url": "https://www.verizon.com/support/device-unlocking-policy/",
         "verified_at": "2026-12-12"
       },
-      "source_url": "https://www.verizon.com/about/news/verizon-google-pixel-11-pro-fold-offers",
-      "verified_at": "2026-12-12"
+      "source_url": "https://store.google.com/us/config/pixel_11_pro?hl=en-US",
+      "verified_at": "2026-12-13"
     },
     {
-      "id": "verizon-pixel-11-pro-new-line-trade-in-2026",
+      "id": "verizon-pixel-11-pro-simplicity-2026",
       "carrier": "verizon",
       "eligible_plan_ids": [
-        "verizon-unlimited-ultimate"
+        "verizon-simplicity"
       ],
-      "requires_new_line": true,
+      "requires_new_line": false,
+      "requires_trade_in": false,
       "requires_port_in": false,
-      "requires_trade_in": true,
-      "trade_in_delivery": "monthly_credits",
-      "total_credit": 1100,
+      "trade_in_delivery": "instant",
       "credit_months": 36,
       "financing_months": 36,
       "down_payment": 0,
+      "verified_at": "2026-12-13",
+      "total_credit": 620,
       "unlock_policy": {
         "min_days_active": 0,
         "requires_paid_off": true,
         "source_url": "https://www.verizon.com/support/device-unlocking-policy/",
         "verified_at": "2026-12-12"
       },
-      "source_url": "https://www.verizon.com/about/news/verizon-google-pixel-11-pro-fold-offers",
-      "verified_at": "2026-12-12"
+      "source_url": "https://www.verizon.com/smartphones/google-pixel-11-pro/"
+    },
+    {
+      "id": "tmobile-pixel-11-pro-new-line-2026",
+      "carrier": "tmobile",
+      "eligible_plan_ids": [
+        "t-mix-standard",
+        "t-mix-more"
+      ],
+      "requires_new_line": true,
+      "requires_trade_in": false,
+      "requires_port_in": false,
+      "trade_in_delivery": "monthly_credits",
+      "credit_months": 36,
+      "financing_months": 36,
+      "down_payment": 0,
+      "verified_at": "2026-12-13",
+      "total_credit": 1100,
+      "pick_cost": 2,
+      "unlock_policy": {
+        "min_days_active": 40,
+        "requires_paid_off": true,
+        "source_url": "https://www.t-mobile.com/responsibility/consumer-info/policies/sim-unlock-policy",
+        "verified_at": "2026-12-12"
+      },
+      "source_url": "https://www.t-mobile.com/offers/google-phone-deals"
     }
   ]
 }
