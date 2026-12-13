@@ -80,6 +80,75 @@
       },
       "source_url": "https://www.verizon.com/smartphones/samsung-galaxy-s26-ultra/",
       "verified_at": "2026-12-13"
+    },
+    {
+      "id": "att-galaxy-s26-ultra-premium-trade-in-2026",
+      "carrier": "att",
+      "eligible_plan_ids": [
+        "att-premium-2-0"
+      ],
+      "requires_new_line": false,
+      "requires_trade_in": true,
+      "requires_port_in": false,
+      "trade_in_delivery": "monthly_credits",
+      "credit_months": 36,
+      "financing_months": 36,
+      "down_payment": 0,
+      "verified_at": "2026-12-13",
+      "total_credit": 1200,
+      "unlock_policy": {
+        "min_days_active": 60,
+        "requires_paid_off": true,
+        "source_url": "https://www.att.com/support/article/wireless/KM1008728/",
+        "verified_at": "2026-12-12"
+      },
+      "source_url": "https://www.att.com/buy/phones/samsung-galaxy-s26-ultra.html"
+    },
+    {
+      "id": "att-galaxy-s26-ultra-extra-trade-in-2026",
+      "carrier": "att",
+      "eligible_plan_ids": [
+        "att-extra-2-0"
+      ],
+      "requires_new_line": false,
+      "requires_trade_in": true,
+      "requires_port_in": false,
+      "trade_in_delivery": "monthly_credits",
+      "credit_months": 36,
+      "financing_months": 36,
+      "down_payment": 0,
+      "verified_at": "2026-12-13",
+      "total_credit": 1000,
+      "unlock_policy": {
+        "min_days_active": 60,
+        "requires_paid_off": true,
+        "source_url": "https://www.att.com/support/article/wireless/KM1008728/",
+        "verified_at": "2026-12-12"
+      },
+      "source_url": "https://www.att.com/buy/phones/samsung-galaxy-s26-ultra.html"
+    },
+    {
+      "id": "att-galaxy-s26-ultra-value-trade-in-2026",
+      "carrier": "att",
+      "eligible_plan_ids": [
+        "att-value-2-0"
+      ],
+      "requires_new_line": false,
+      "requires_trade_in": true,
+      "requires_port_in": false,
+      "trade_in_delivery": "monthly_credits",
+      "credit_months": 36,
+      "financing_months": 36,
+      "down_payment": 0,
+      "verified_at": "2026-12-13",
+      "total_credit": 500,
+      "unlock_policy": {
+        "min_days_active": 60,
+        "requires_paid_off": true,
+        "source_url": "https://www.att.com/support/article/wireless/KM1008728/",
+        "verified_at": "2026-12-12"
+      },
+      "source_url": "https://www.att.com/buy/phones/samsung-galaxy-s26-ultra.html"
     }
   ]
 }
