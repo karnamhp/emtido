@@ -12,8 +12,7 @@
       "id": "tmobile-iphone-17-switch-holiday-2026",
       "carrier": "tmobile",
       "eligible_plan_ids": [
-        "t-mix-standard",
-        "t-mix-more"
+        "t-mix-standard"
       ],
       "requires_new_line": true,
       "requires_port_in": true,
@@ -23,7 +22,7 @@
       "credit_months": 36,
       "financing_months": 36,
       "down_payment": 0,
-      "pick_cost": 2,
+      "pick_cost": 4,
       "unlock_policy": {
         "min_days_active": 40,
         "requires_paid_off": true,
