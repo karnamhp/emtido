@@ -257,25 +257,39 @@ export default function FreePhoneTrapCalculator({
                   {plan.carrier_name} {plan.plan_name}{' '}
                   <span class="text-xs font-normal text-slate-500">(cheapest eligible plan for this promo)</span>
                 </h3>
-                {promo && (
-                  <div class="mt-1 flex flex-wrap gap-1.5 text-xs text-slate-600">
-                    <span class="rounded bg-slate-100 px-2 py-0.5">
-                      Up to {usd(promo.total_credit)} credit / phone ({promo.credit_months} mo{' '}
-                      {promo.trade_in_delivery === 'instant' ? 'instant' : 'bill credits'})
-                    </span>
-                    {promo.requires_trade_in && (
-                      <span class="rounded bg-amber-50 px-2 py-0.5 text-amber-900">Trade-in required</span>
-                    )}
-                    {promo.requires_port_in && (
-                      <span class="rounded bg-sky-50 px-2 py-0.5 text-sky-900">Port-in required</span>
-                    )}
-                    {promo.pick_cost !== undefined && (
-                      <span class="rounded bg-indigo-50 px-2 py-0.5 text-indigo-900">
-                        Costs {promo.pick_cost} T-Mix Pick{promo.pick_cost === 1 ? '' : 's'} / phone
+                {promo && (() => {
+                  const effectiveRetail = promo.retail_price ?? phone.unlocked_msrp;
+                  const extraCredit = promo.total_credit - effectiveRetail;
+                  return (
+                    <div class="mt-1 flex flex-wrap gap-1.5 text-xs text-slate-600">
+                      <span class="rounded bg-slate-100 px-2 py-0.5">
+                        Up to {usd(promo.total_credit)} credit / phone ({promo.credit_months} mo{' '}
+                        {promo.trade_in_delivery === 'instant' ? 'instant' : 'bill credits'})
                       </span>
-                    )}
-                  </div>
-                )}
+                      {promo.retail_price !== undefined && promo.retail_price !== phone.unlocked_msrp && (
+                        <span class="rounded bg-amber-50 px-2 py-0.5 text-amber-900">
+                          Carrier retail: {usd(promo.retail_price)} (vs. {usd(phone.unlocked_msrp)} unlocked)
+                        </span>
+                      )}
+                      {extraCredit > 2 && (
+                        <span class="rounded bg-emerald-50 px-2 py-0.5 text-emerald-900">
+                          Includes {usd(extraCredit)} in extra bill credits above phone price
+                        </span>
+                      )}
+                      {promo.requires_trade_in && (
+                        <span class="rounded bg-amber-50 px-2 py-0.5 text-amber-900">Trade-in required</span>
+                      )}
+                      {promo.requires_port_in && (
+                        <span class="rounded bg-sky-50 px-2 py-0.5 text-sky-900">Port-in required</span>
+                      )}
+                      {promo.pick_cost !== undefined && (
+                        <span class="rounded bg-indigo-50 px-2 py-0.5 text-indigo-900">
+                          Costs {promo.pick_cost} T-Mix Pick{promo.pick_cost === 1 ? '' : 's'} / phone
+                        </span>
+                      )}
+                    </div>
+                  );
+                })()}
                 {c.promo_at_horizon.device?.promo_skipped_for_picks && (
                   <p class="mt-1.5 text-xs font-medium text-sky-800">
                     Exact Picks Solver Note: Keeping Picks for your household streaming beat taking this Pick-consuming device promo.

@@ -1,7 +1,10 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { onRequest } from '../functions/e/[[path]]';
 import { classifyIcpSession, initPostHogCookieless } from '../src/lib/analytics';
 import { buildSitemapXml } from '../src/pages/sitemap.xml';
+import { ROOT } from './helpers';
 
 describe('Gate-1 Exclusion-First ICP classifier', () => {
   it('always excludes Hacker News and r/dataisbeautiful regardless of other signals', () => {
@@ -117,5 +120,27 @@ describe('PostHog array.js cookieless bootstrap contract', () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+});
+
+describe('SEO & crawler hygiene', () => {
+  it('disallows /e/, example studies, and AI training bots in robots.txt without blocking search or AI-citation bots', () => {
+    const robots = readFileSync(join(ROOT, 'public/robots.txt'), 'utf8');
+    expect(robots).toContain('Disallow: /e/');
+    expect(robots).toContain('Disallow: /us/wireless/studies/example-');
+    expect(robots).toContain('Sitemap: https://emtido.com/sitemap.xml');
+    for (const trainingBot of ['GPTBot', 'CCBot', 'Bytespider', 'Google-Extended', 'Meta-ExternalAgent']) {
+      expect(robots).toContain(`User-agent: ${trainingBot}`);
+    }
+    for (const searchBot of ['Googlebot', 'Bingbot', 'OAI-SearchBot', 'PerplexityBot']) {
+      expect(robots).not.toContain(`User-agent: ${searchBot}`);
+    }
+  });
+
+  it('sets noindex on example study routes and 404.astro', () => {
+    const studyPage = readFileSync(join(ROOT, 'src/pages/us/wireless/studies/[id].astro'), 'utf8');
+    const notFoundPage = readFileSync(join(ROOT, 'src/pages/404.astro'), 'utf8');
+    expect(studyPage).toContain('noindex={Boolean(snapshot.example)}');
+    expect(notFoundPage).toContain('noindex');
   });
 });
