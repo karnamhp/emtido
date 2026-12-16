@@ -5,18 +5,38 @@ import { islandProps } from '../../../../lib/page-props';
 const p = islandProps();
 ---
 <BaseLayout title="Bundled streaming perks">
-  <h1 class="text-2xl font-semibold">Bundled streaming perks</h1>
-  <p class="mt-2 text-sm text-slate-600">A perk is worth its retail price only if you'd pay for that service anyway. Choose services on the <a class="underline" href="/us/wireless/">plans page</a>.</p>
-  <table class="mt-6 w-full text-sm">
-    <thead><tr class="border-b text-left"><th class="py-2">Plan</th><th class="py-2">Perks</th><th class="py-2">Total, net of perks</th></tr></thead>
-    <tbody>
-      {p.plans.map((plan) => (
-        <tr class="border-b align-top">
-          <td class="py-2">{plan.carrier_name} {plan.plan_name}</td>
-          <td class="py-2">{plan.perks.map((k) => `${k.mode === 'pick_budget' ? `${k.picks_budget} pick(s)` : k.service_id} (${k.mode})`).join(', ') || 'None'}</td>
-          <td class="py-2"><LiveFigure client:load plan={plan} figure="total_net_of_perks" perkCatalog={p.perkCatalog} taxStates={p.taxStates} phones={p.phones} initialHousehold={p.initialHousehold} ssrNow={p.ssrNow} /></td>
+  <div class="mb-5">
+    <nav aria-label="Breadcrumb" class="mb-1.5 text-xs text-slate-500">
+      <a href="/" class="hover:text-slate-900 hover:underline">Home</a>
+      <span class="mx-1.5">/</span>
+      <a href="/us/wireless/" class="hover:text-slate-900 hover:underline">Mobile Plans</a>
+      <span class="mx-1.5">/</span>
+      <span class="text-slate-700">Streaming Perks</span>
+    </nav>
+    <h1 class="text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">Bundled streaming perks</h1>
+    <p class="mt-1.5 max-w-2xl text-sm text-slate-600">
+      A perk is worth its retail price only if you’d pay for that service anyway. Select the services your household
+      already pays for on the <a class="font-medium text-slate-900 underline" href="/us/wireless/">plans page</a>.
+    </p>
+  </div>
+  <div class="overflow-x-auto rounded-2xl border border-slate-200/90 bg-white shadow-xs">
+    <table class="w-full min-w-[540px] border-collapse text-left text-sm">
+      <thead class="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+        <tr>
+          <th class="px-4 py-3">Plan</th>
+          <th class="px-4 py-3">Perks</th>
+          <th class="px-4 py-3 text-right">Total, net of perks</th>
         </tr>
-      ))}
-    </tbody>
-  </table>
+      </thead>
+      <tbody class="divide-y divide-slate-200">
+        {p.plans.map((plan) => (
+          <tr class="align-top hover:bg-slate-50/50">
+            <td class="px-4 py-3 font-medium text-slate-900">{plan.carrier_name} {plan.plan_name}</td>
+            <td class="px-4 py-3 text-slate-600">{plan.perks.map((k) => `${k.mode === 'pick_budget' ? `${k.picks_budget} pick(s)` : k.service_id} (${k.mode})`).join(', ') || 'None'}</td>
+            <td class="px-4 py-3 text-right font-mono font-semibold text-slate-900"><LiveFigure client:load plan={plan} figure="total_net_of_perks" perkCatalog={p.perkCatalog} taxStates={p.taxStates} phones={p.phones} initialHousehold={p.initialHousehold} ssrNow={p.ssrNow} /></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
 </BaseLayout>

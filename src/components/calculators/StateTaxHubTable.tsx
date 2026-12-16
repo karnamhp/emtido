@@ -348,8 +348,8 @@ export default function StateTaxHubTable({
       </div>
 
       {/* 51-Jurisdiction Table */}
-      <div class="max-h-[34rem] overflow-auto rounded-lg border border-slate-200">
-        <table class="w-full border-collapse text-left text-sm">
+      <div class="max-h-[34rem] overflow-auto rounded-xl border border-slate-200 bg-white">
+        <table class="w-full min-w-[680px] border-collapse text-left text-xs sm:text-sm">
           <thead class="sticky top-0 bg-slate-50 text-xs uppercase tracking-wide text-slate-600">
             <tr class="border-b border-slate-200">
               <th class="px-3 py-2.5">State</th>

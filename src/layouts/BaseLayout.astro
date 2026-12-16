@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { LIVE_VERTICALS, activeVerticalFor, isToolActive } from '../lib/verticals';
 
 interface Props {
   title: string;
@@ -8,10 +9,12 @@ interface Props {
 }
 const {
   title,
-  description = 'Deterministic, source-linked US wireless plan cost comparisons.',
+  description = 'Deterministic, source-linked US total-cost-of-ownership comparisons with zero sponsored rankings.',
   noindex = false,
 } = Astro.props;
-const canonical = new URL(Astro.url.pathname, Astro.site);
+const pathname = Astro.url.pathname;
+const activeVertical = activeVerticalFor(pathname);
+const canonical = new URL(pathname, Astro.site);
 const gscVerification = import.meta.env.PUBLIC_GSC_VERIFICATION;
 ---
 <!doctype html>
@@ -25,27 +28,138 @@ const gscVerification = import.meta.env.PUBLIC_GSC_VERIFICATION;
     <link rel="canonical" href={canonical} />
     {gscVerification && <meta name="google-site-verification" content={gscVerification} />}
   </head>
-  <body class="min-h-screen bg-white text-slate-900 antialiased">
-    <header class="border-b">
-      <nav class="mx-auto flex max-w-5xl flex-wrap gap-4 px-4 py-3 text-sm">
-        <a href="/" class="font-semibold">Emtido</a>
-        <a href="/us/wireless/">Wireless plans</a>
-        <a href="/us/wireless/free-phone-calculator/">Free Phone Trap</a>
-        <a href="/us/wireless/state-taxes/">State taxes</a>
-        <a href="/us/wireless/streaming-perks/">Streaming perks</a>
-      </nav>
+  <body class="min-h-screen bg-slate-50/70 text-slate-900 antialiased selection:bg-emerald-100 selection:text-emerald-950">
+    <!-- Tier 1: Global Multi-Vertical Header -->
+    <header class="sticky top-0 z-30 border-b border-slate-200/90 bg-white/95 backdrop-blur">
+      <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
+        <div class="flex min-w-0 items-center gap-2 sm:gap-3">
+          <a href="/" class="flex shrink-0 items-center gap-2 text-slate-950 hover:opacity-85">
+            <span
+              class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-slate-900 text-xs font-bold tracking-tight text-white shadow-xs"
+              aria-hidden="true"
+            >
+              E
+            </span>
+            <span class="text-base font-semibold tracking-tight">Emtido</span>
+          </a>
+
+          <nav
+            aria-label="Comparison verticals"
+            class="no-scrollbar flex items-center gap-1 overflow-x-auto pl-1 text-sm"
+          >
+            {LIVE_VERTICALS.map((v) => {
+              const isActive = activeVertical?.id === v.id;
+              return (
+                <a
+                  href={v.href}
+                  class={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition-colors sm:text-sm ${
+                    isActive
+                      ? 'bg-slate-900 text-white shadow-xs'
+                      : 'text-slate-700 hover:bg-slate-100 hover:text-slate-950'
+                  }`}
+                >
+                  <span class="sm:hidden">{v.shortLabel}</span>
+                  <span class="hidden sm:inline">{v.label}</span>
+                </a>
+              );
+            })}
+            <a
+              href="/#roadmap"
+              title="Planned comparison verticals: Home Internet, Cars, Power Stations"
+              class="shrink-0 rounded-full border border-dashed border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-500 transition-colors hover:border-slate-400 hover:bg-slate-50 hover:text-slate-800"
+            >
+              + More
+            </a>
+          </nav>
+        </div>
+
+        <div class="flex shrink-0 items-center gap-2 sm:gap-3">
+          <span class="hidden items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-800 lg:inline-flex">
+            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
+            No Sponsored Rankings
+          </span>
+          <a
+            href="/methodology/"
+            class="hidden text-xs font-medium text-slate-600 hover:text-slate-950 md:inline-block sm:text-sm"
+          >
+            Methodology
+          </a>
+          <a
+            href="/us/wireless/"
+            class="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white shadow-xs transition-colors hover:bg-slate-700 sm:px-3.5 sm:text-sm"
+          >
+            Analyze Bill
+          </a>
+        </div>
+      </div>
+
+      <!-- Tier 2: Per-Vertical Workspace Sub-Navigation -->
+      {activeVertical && activeVertical.tools.length > 0 && (
+        <div class="border-t border-slate-100 bg-slate-50/90">
+          <nav
+            aria-label={`${activeVertical.label} tools`}
+            class="no-scrollbar mx-auto flex max-w-6xl items-center gap-1 overflow-x-auto px-4 py-1.5 text-xs sm:px-6"
+          >
+            {activeVertical.tools.map((tool) => {
+              const active = isToolActive(pathname, tool);
+              return (
+                <a
+                  href={tool.href}
+                  aria-current={active ? 'page' : undefined}
+                  class={`shrink-0 rounded-md px-2.5 py-1.5 font-medium transition-colors ${
+                    active
+                      ? 'bg-white text-slate-950 shadow-xs ring-1 ring-slate-200'
+                      : 'text-slate-600 hover:bg-white/70 hover:text-slate-950'
+                  }`}
+                >
+                  {tool.label}
+                </a>
+              );
+            })}
+          </nav>
+        </div>
+      )}
     </header>
-    <main class="mx-auto max-w-5xl px-4 py-8">
+
+    <main class="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
       <slot />
     </main>
-    <footer class="border-t">
-      <div class="mx-auto flex max-w-5xl flex-wrap gap-4 px-4 py-6 text-xs text-slate-600">
-        <span>© Parmeon LLC (d/b/a Emtido). Estimates only, not binding offers.</span>
-        <a href="/methodology/">Methodology</a>
-        <a href="/editorial-independence/">Editorial independence</a>
-        <a href="/corrections/">Corrections</a>
-        <a href="/privacy/">Privacy</a>
-        <a href="/terms/">Terms</a>
+
+    <footer class="mt-12 border-t border-slate-200 bg-white">
+      <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+        <div class="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
+          <div class="max-w-md space-y-2">
+            <div class="flex items-center gap-2">
+              <span class="inline-flex h-6 w-6 items-center justify-center rounded-md bg-slate-900 text-[11px] font-bold text-white">
+                E
+              </span>
+              <span class="text-sm font-semibold text-slate-950">Emtido</span>
+              <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-800">
+                0% Sponsored · Open-Source Math
+              </span>
+            </div>
+            <p class="text-xs leading-relaxed text-slate-600">
+              Deterministic, source-linked total-cost-of-ownership comparisons. Operated by Parmeon LLC (d/b/a Emtido).
+              Estimates only, not binding offers.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-600">
+            <a class="hover:text-slate-950 hover:underline" href="/methodology/">Methodology</a>
+            <a class="hover:text-slate-950 hover:underline" href="/editorial-independence/">Editorial independence</a>
+            <a class="hover:text-slate-950 hover:underline" href="/corrections/">Corrections</a>
+            <a class="hover:text-slate-950 hover:underline" href="/privacy/">Privacy</a>
+            <a class="hover:text-slate-950 hover:underline" href="/terms/">Terms</a>
+            <a
+              class="hover:text-slate-950 hover:underline"
+              href="https://github.com/karnamhp/emtido"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              GitHub (MIT / CC BY 4.0) ↗
+            </a>
+          </div>
+        </div>
       </div>
     </footer>
     <script>

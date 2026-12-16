@@ -53,7 +53,7 @@ export default function FreePhoneTrapCalculator({
   isolated = false,
 }: Props) {
   const now = useClientNow(ssrNow);
-  const [sharedH] = useHousehold(initialHousehold);
+  const [sharedH, setSharedH] = useHousehold(initialHousehold);
   const [localH, setLocalH] = useState<HouseholdInput>({
     ...initialHousehold,
     phone: initialHousehold.phone ?? defaultPhoneSlug ?? phones[0]?.slug ?? null,
@@ -71,6 +71,10 @@ export default function FreePhoneTrapCalculator({
       });
       return next;
     });
+  };
+  const setHorizon = (mo: number) => {
+    if (isolated) patchLocal({ horizon_months: mo });
+    else setSharedH({ horizon_months: mo });
   };
 
   const phone =
@@ -105,13 +109,13 @@ export default function FreePhoneTrapCalculator({
   return (
     <div class="space-y-4" data-as-of={isoDate(now)}>
       {isolated && (
-        <div class="flex flex-wrap items-center gap-2 rounded border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700">
+        <div class="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-700 shadow-xs">
           <label class="inline-flex items-center gap-1">
             Phone
             <select
               value={phone.slug}
               onChange={(e) => patchLocal({ phone: (e.currentTarget as HTMLSelectElement).value })}
-              class="rounded border border-slate-300 bg-white px-1.5 py-1 text-xs"
+              class="rounded-md border border-slate-300 bg-white px-2 py-1 text-base sm:text-xs"
             >
               {phones.map((p) => (
                 <option key={p.slug} value={p.slug}>
@@ -128,7 +132,7 @@ export default function FreePhoneTrapCalculator({
                 const lines = Number((e.currentTarget as HTMLSelectElement).value);
                 patchLocal({ lines, financed_phones_count: Math.min(h.financed_phones_count, lines) });
               }}
-              class="rounded border border-slate-300 bg-white px-1.5 py-1 text-xs"
+              class="rounded-md border border-slate-300 bg-white px-2 py-1 text-base sm:text-xs"
             >
               {[1, 2, 3, 4].map((n) => (
                 <option key={n} value={String(n)}>
@@ -142,7 +146,7 @@ export default function FreePhoneTrapCalculator({
             <select
               value={String(financedCount)}
               onChange={(e) => patchLocal({ financed_phones_count: Number((e.currentTarget as HTMLSelectElement).value) })}
-              class="rounded border border-slate-300 bg-white px-1.5 py-1 text-xs"
+              class="rounded-md border border-slate-300 bg-white px-2 py-1 text-base sm:text-xs"
             >
               {Array.from({ length: Math.min(h.lines, 4) }, (_, idx) => idx + 1).map((n) => (
                 <option key={n} value={String(n)}>
@@ -156,7 +160,7 @@ export default function FreePhoneTrapCalculator({
             <select
               value={h.state}
               onChange={(e) => patchLocal({ state: (e.currentTarget as HTMLSelectElement).value as HouseholdInput['state'] })}
-              class="rounded border border-slate-300 bg-white px-1.5 py-1 text-xs"
+              class="rounded-md border border-slate-300 bg-white px-2 py-1 text-base sm:text-xs"
             >
               {US_STATE_CODES.map((s) => (
                 <option key={s} value={s}>
@@ -170,8 +174,9 @@ export default function FreePhoneTrapCalculator({
             <select
               value={String(h.horizon_months)}
               onChange={(e) => patchLocal({ horizon_months: Number((e.currentTarget as HTMLSelectElement).value) })}
-              class="rounded border border-slate-300 bg-white px-1.5 py-1 text-xs"
+              class="rounded-md border border-slate-300 bg-white px-2 py-1 text-base sm:text-xs"
             >
+              <option value="12">12 mo</option>
               <option value="24">24 mo</option>
               <option value="36">36 mo</option>
             </select>
@@ -187,7 +192,7 @@ export default function FreePhoneTrapCalculator({
                 const v = Number((e.currentTarget as HTMLInputElement).value);
                 if (Number.isFinite(v) && v >= 0) patchLocal({ old_phone_resale_value: v });
               }}
-              class="w-20 rounded border border-slate-300 bg-white px-1.5 py-1 text-xs"
+              class="w-20 rounded-md border border-slate-300 bg-white px-2 py-1 text-base sm:text-xs"
             />
           </label>
           <a
@@ -198,32 +203,70 @@ export default function FreePhoneTrapCalculator({
           </a>
         </div>
       )}
-      {/* Active audit summary header */}
-      <div class="flex flex-wrap items-center justify-between gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs text-slate-700">
-        <div>
-          {caption && <div class="mb-0.5 font-semibold text-slate-900">{caption}</div>}
-          <span>
-            Auditing <strong>{phone.maker_name} {phone.model_name}</strong> ({usd(phone.unlocked_msrp)} unlocked MSRP) ·{' '}
-            <strong>{financedCount}</strong> {financedCount === 1 ? 'phone' : 'phones'} across{' '}
-            <strong>{h.lines}</strong> {h.lines === 1 ? 'line' : 'lines'} · {h.state} ({row.sales_tax_pct.toFixed(2)}% sales tax on full MSRP) ·{' '}
-            Old-phone resale credit: <strong>{usd(h.old_phone_resale_value)}/phone</strong> ·{' '}
-            {h.is_port_in ? 'Switching / Port-in' : 'Existing customer'}
-          </span>
-          {missing && (
-            <span class="ml-2 font-medium text-amber-800">No verified {h.state} tax data.</span>
-          )}
+
+      {/* Active audit summary header + Interactive Exit Scrubber */}
+      <div class="space-y-3 rounded-xl border border-slate-200/90 bg-white px-4 py-3 text-xs text-slate-700 shadow-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            {caption && <div class="mb-0.5 text-sm font-semibold text-slate-900">{caption}</div>}
+            <span>
+              Auditing <strong>{phone.maker_name} {phone.model_name}</strong> ({usd(phone.unlocked_msrp)} unlocked MSRP) ·{' '}
+              <strong>{financedCount}</strong> {financedCount === 1 ? 'phone' : 'phones'} across{' '}
+              <strong>{h.lines}</strong> {h.lines === 1 ? 'line' : 'lines'} · {h.state} ({row.sales_tax_pct.toFixed(2)}% sales tax on full MSRP) ·{' '}
+              Old-phone resale credit: <strong>{usd(h.old_phone_resale_value)}/phone</strong> ·{' '}
+              {h.is_port_in ? 'Switching / Port-in' : 'Existing customer'}
+            </span>
+            {missing && (
+              <span class="ml-2 font-medium text-amber-800">No verified {h.state} tax data.</span>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={copyMarkdown}
+            class="min-h-[36px] shrink-0 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 transition-colors hover:bg-slate-50"
+          >
+            {copiedMd ? 'Copied Markdown!' : 'Copy Markdown breakdown'}
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={copyMarkdown}
-          class="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-800 hover:bg-slate-100"
-        >
-          {copiedMd ? 'Copied Markdown!' : 'Copy Markdown breakdown'}
-        </button>
+
+        {/* Interactive Leave-Early Exit Scrubber (Month 6–36) */}
+        <div class="flex flex-col gap-2 border-t border-slate-100 pt-2.5 sm:flex-row sm:items-center sm:justify-between">
+          <label class="flex flex-1 flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
+            <span class="shrink-0 font-semibold text-slate-800">
+              Exit horizon scrubber: <span class="rounded bg-slate-900 px-1.5 py-0.5 font-mono text-white">Month {h.horizon_months}</span>
+            </span>
+            <input
+              type="range"
+              min={6}
+              max={36}
+              step={1}
+              value={Math.min(36, Math.max(6, h.horizon_months))}
+              onInput={(e) => setHorizon(Number((e.currentTarget as HTMLInputElement).value))}
+              aria-label="Leave-early exit month slider"
+              class="h-2 w-full cursor-pointer accent-slate-900 sm:max-w-xs"
+            />
+          </label>
+          <div class="flex gap-1">
+            {[12, 18, 24, 36].map((mo) => (
+              <button
+                key={mo}
+                type="button"
+                onClick={() => setHorizon(mo)}
+                class={`rounded-md border px-2 py-1 text-[11px] font-medium transition-colors ${
+                  h.horizon_months === mo
+                    ? 'border-slate-900 bg-slate-900 text-white'
+                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                }`}
+              >
+                {mo}m
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
 
       {comparisons.length === 0 && (
-        <p class="rounded border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+        <p class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
           No eligible carrier promos on file for {phone.model_name} matching your current filters ({h.lines} line(s),{' '}
           {h.is_port_in ? 'switching' : 'existing customer'}, {h.host_network_filter} network).
         </p>
@@ -248,12 +291,13 @@ export default function FreePhoneTrapCalculator({
 
         const buyout = c.promo_at_horizon.device?.early_exit_buyout ?? 0;
         const forfeited = c.promo_at_horizon.device?.forfeited_credits ?? 0;
+        const unlockedWinsAtHorizon = diffBestUnlocked !== null && diffBestUnlocked >= 0;
 
         return (
-          <section key={`${c.carrier}-${c.promo_id}`} class="rounded-lg border border-slate-200 bg-white p-4 shadow-xs">
+          <section key={`${c.carrier}-${c.promo_id}`} class="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs sm:p-5">
             <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3">
               <div>
-                <h3 class="text-base font-semibold text-slate-900">
+                <h3 class="text-base font-semibold text-slate-950">
                   {plan.carrier_name} {plan.plan_name}{' '}
                   <span class="text-xs font-normal text-slate-500">(cheapest eligible plan for this promo)</span>
                 </h3>
@@ -261,29 +305,29 @@ export default function FreePhoneTrapCalculator({
                   const effectiveRetail = promo.retail_price ?? phone.unlocked_msrp;
                   const extraCredit = promo.total_credit - effectiveRetail;
                   return (
-                    <div class="mt-1 flex flex-wrap gap-1.5 text-xs text-slate-600">
-                      <span class="rounded bg-slate-100 px-2 py-0.5">
+                    <div class="mt-1.5 flex flex-wrap gap-1.5 text-xs text-slate-600">
+                      <span class="rounded-md bg-slate-100 px-2 py-0.5 font-medium text-slate-700">
                         Up to {usd(promo.total_credit)} credit / phone ({promo.credit_months} mo{' '}
                         {promo.trade_in_delivery === 'instant' ? 'instant' : 'bill credits'})
                       </span>
                       {promo.retail_price !== undefined && promo.retail_price !== phone.unlocked_msrp && (
-                        <span class="rounded bg-amber-50 px-2 py-0.5 text-amber-900">
+                        <span class="rounded-md bg-amber-50 px-2 py-0.5 text-amber-900">
                           Carrier retail: {usd(promo.retail_price)} (vs. {usd(phone.unlocked_msrp)} unlocked)
                         </span>
                       )}
                       {extraCredit > 2 && (
-                        <span class="rounded bg-emerald-50 px-2 py-0.5 text-emerald-900">
+                        <span class="rounded-md bg-emerald-50 px-2 py-0.5 text-emerald-900">
                           Includes {usd(extraCredit)} in extra bill credits above phone price
                         </span>
                       )}
                       {promo.requires_trade_in && (
-                        <span class="rounded bg-amber-50 px-2 py-0.5 text-amber-900">Trade-in required</span>
+                        <span class="rounded-md bg-amber-50 px-2 py-0.5 text-amber-900">Trade-in required</span>
                       )}
                       {promo.requires_port_in && (
-                        <span class="rounded bg-sky-50 px-2 py-0.5 text-sky-900">Port-in required</span>
+                        <span class="rounded-md bg-sky-50 px-2 py-0.5 text-sky-900">Port-in required</span>
                       )}
                       {promo.pick_cost !== undefined && (
-                        <span class="rounded bg-indigo-50 px-2 py-0.5 text-indigo-900">
+                        <span class="rounded-md bg-indigo-50 px-2 py-0.5 text-indigo-900">
                           Costs {promo.pick_cost} T-Mix Pick{promo.pick_cost === 1 ? '' : 's'} / phone
                         </span>
                       )}
@@ -314,59 +358,144 @@ export default function FreePhoneTrapCalculator({
               />
             </div>
 
-            {/* Dual-row / Side-by-side comparison table */}
-            <div class="mt-3 overflow-x-auto">
-              <table class="w-full border-collapse text-left text-sm">
-                <thead class="border-b border-slate-200 text-xs uppercase text-slate-500">
+            {/* Family A Visual Route A vs. Route B Split Cards (Mobile 1-col · iPad/Desktop 2-col) */}
+            {c.best_unlocked_at_horizon && unlockedPlan && diffBestUnlocked !== null && (
+              <div class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
+                {/* Route A: Unlocked + Best MVNO */}
+                <div
+                  class={`rounded-xl border p-3.5 ${
+                    unlockedWinsAtHorizon
+                      ? 'border-emerald-300 bg-emerald-50/50'
+                      : 'border-slate-200 bg-slate-50/60'
+                  }`}
+                >
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-semibold uppercase tracking-wide text-emerald-800">
+                      Route A · Buy Unlocked + Best Plan
+                    </span>
+                    {unlockedWinsAtHorizon && (
+                      <span class="rounded-full bg-emerald-700 px-2 py-0.5 text-[11px] font-semibold text-white">
+                        Saves {usd(diffBestUnlocked)}
+                      </span>
+                    )}
+                  </div>
+                  <div class="mt-1.5 text-sm font-semibold text-slate-950">
+                    Unlocked {phone.model_name} + {unlockedPlan.carrier_name} {unlockedPlan.plan_name}
+                  </div>
+                  <div class="mt-2 flex items-baseline gap-2">
+                    <span class="font-mono text-2xl font-bold text-slate-950">
+                      {usd(c.best_unlocked_at_horizon.total_net_of_perks)}
+                    </span>
+                    <span class="text-xs text-slate-600">
+                      over {h.horizon_months} mo ({usd(c.best_unlocked_at_horizon.normalized_monthly_avg)}/mo avg)
+                    </span>
+                  </div>
+                  <div class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-600">
+                    <span>Upfront: <strong class="font-mono text-slate-800">{usd(c.best_unlocked_at_horizon.upfront_cash_due)}</strong></span>
+                    <span>$0 lock-in · Unlocked Day 1</span>
+                  </div>
+                </div>
+
+                {/* Route B: Carrier Deal */}
+                <div
+                  class={`rounded-xl border p-3.5 ${
+                    !unlockedWinsAtHorizon
+                      ? 'border-emerald-300 bg-emerald-50/50'
+                      : 'border-amber-200 bg-amber-50/40'
+                  }`}
+                >
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-semibold uppercase tracking-wide text-slate-700">
+                      Route B · Carrier Promo ({h.horizon_months}-Mo Exit)
+                    </span>
+                    {!unlockedWinsAtHorizon ? (
+                      <span class="rounded-full bg-emerald-700 px-2 py-0.5 text-[11px] font-semibold text-white">
+                        Saves {usd(-diffBestUnlocked)}
+                      </span>
+                    ) : (
+                      <span class="rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-semibold text-rose-800">
+                        +{usd(diffBestUnlocked)} more
+                      </span>
+                    )}
+                  </div>
+                  <div class="mt-1.5 text-sm font-semibold text-slate-950">
+                    {plan.carrier_name} {plan.plan_name} + Carrier Credits
+                  </div>
+                  <div class="mt-2 flex items-baseline gap-2">
+                    <span class="font-mono text-2xl font-bold text-slate-950">
+                      {usd(c.promo_at_horizon.total_net_of_perks)}
+                    </span>
+                    <span class="text-xs text-slate-600">
+                      over {h.horizon_months} mo ({usd(c.promo_at_horizon.normalized_monthly_avg)}/mo avg)
+                    </span>
+                  </div>
+                  <div class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-600">
+                    <span>Upfront: <strong class="font-mono text-slate-800">{usd(c.promo_at_horizon.upfront_cash_due)}</strong></span>
+                    {buyout > 0 ? (
+                      <span class="font-medium text-amber-900">
+                        Includes {usd(buyout)} early-exit buyout @ Mo {h.horizon_months}
+                      </span>
+                    ) : (
+                      <span class="text-emerald-800">$0 buyout (paid off)</span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Full Dual-Row / Side-by-Side Comparison Table */}
+            <div class="mt-4 overflow-x-auto rounded-xl border border-slate-200/80">
+              <table class="w-full min-w-[600px] border-collapse text-left text-xs sm:text-sm">
+                <thead class="border-b border-slate-200 bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
                   <tr>
-                    <th class="py-2 pr-3">Path</th>
-                    <th class="py-2 pr-3 text-right">Upfront / Mo 1</th>
-                    <th class="py-2 pr-3 text-right">Monthly Avg</th>
-                    <th class="py-2 pr-3 text-right">Total Net of Perks</th>
-                    <th class="py-2 text-right">Notes</th>
+                    <th class="px-3 py-2">Path</th>
+                    <th class="px-3 py-2 text-right">Upfront / Mo 1</th>
+                    <th class="px-3 py-2 text-right">Monthly Avg</th>
+                    <th class="px-3 py-2 text-right">Total Net of Perks</th>
+                    <th class="px-3 py-2 text-right">Notes</th>
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100">
+                <tbody class="divide-y divide-slate-100 bg-white">
                   <tr>
-                    <td class="py-2.5 pr-3 font-medium text-slate-900">
+                    <td class="px-3 py-2.5 font-medium text-slate-900">
                       Carrier Promo — Leave at Month {h.horizon_months}
                     </td>
-                    <td class="py-2.5 pr-3 text-right font-mono">{usd(c.promo_at_horizon.upfront_cash_due)}</td>
-                    <td class="py-2.5 pr-3 text-right font-mono">{usd(c.promo_at_horizon.normalized_monthly_avg)}/mo</td>
-                    <td class="py-2.5 pr-3 text-right font-mono font-semibold">{usd(c.promo_at_horizon.total_net_of_perks)}</td>
-                    <td class="py-2.5 text-right text-xs text-slate-600">
+                    <td class="px-3 py-2.5 text-right font-mono">{usd(c.promo_at_horizon.upfront_cash_due)}</td>
+                    <td class="px-3 py-2.5 text-right font-mono">{usd(c.promo_at_horizon.normalized_monthly_avg)}/mo</td>
+                    <td class="px-3 py-2.5 text-right font-mono font-semibold">{usd(c.promo_at_horizon.total_net_of_perks)}</td>
+                    <td class="px-3 py-2.5 text-right text-xs text-slate-600">
                       {buyout > 0 ? `Includes ${usd(buyout)} remaining balance buyout` : 'Paid off at horizon'}
                     </td>
                   </tr>
 
                   {c.promo_full_term && fullTermMonths !== null && (
                     <tr class="bg-slate-50/70">
-                      <td class="py-2.5 pr-3 font-medium text-slate-900">
+                      <td class="px-3 py-2.5 font-medium text-slate-900">
                         Carrier Promo — Stay Full {fullTermMonths}-Month Term
                       </td>
-                      <td class="py-2.5 pr-3 text-right font-mono">{usd(c.promo_full_term.upfront_cash_due)}</td>
-                      <td class="py-2.5 pr-3 text-right font-mono">{usd(c.promo_full_term.normalized_monthly_avg)}/mo</td>
-                      <td class="py-2.5 pr-3 text-right font-mono font-semibold">{usd(c.promo_full_term.total_net_of_perks)}</td>
-                      <td class="py-2.5 text-right text-xs text-slate-600">
+                      <td class="px-3 py-2.5 text-right font-mono">{usd(c.promo_full_term.upfront_cash_due)}</td>
+                      <td class="px-3 py-2.5 text-right font-mono">{usd(c.promo_full_term.normalized_monthly_avg)}/mo</td>
+                      <td class="px-3 py-2.5 text-right font-mono font-semibold">{usd(c.promo_full_term.total_net_of_perks)}</td>
+                      <td class="px-3 py-2.5 text-right text-xs text-slate-600">
                         $0 early-exit buyout (all {fullTermMonths} credits earned)
                       </td>
                     </tr>
                   )}
 
                   <tr>
-                    <td class="py-2.5 pr-3 text-slate-800">
+                    <td class="px-3 py-2.5 text-slate-800">
                       Buy Unlocked + Same Plan ({plan.carrier_name} {plan.plan_name}, {h.horizon_months} mo)
                     </td>
-                    <td class="py-2.5 pr-3 text-right font-mono">
+                    <td class="px-3 py-2.5 text-right font-mono">
                       {usd(c.same_plan_unlocked_at_horizon.upfront_cash_due)}
                     </td>
-                    <td class="py-2.5 pr-3 text-right font-mono">
+                    <td class="px-3 py-2.5 text-right font-mono">
                       {usd(c.same_plan_unlocked_at_horizon.normalized_monthly_avg)}/mo
                     </td>
-                    <td class="py-2.5 pr-3 text-right font-mono">
+                    <td class="px-3 py-2.5 text-right font-mono">
                       {usd(c.same_plan_unlocked_at_horizon.total_net_of_perks)}
                     </td>
-                    <td class="py-2.5 text-right text-xs text-slate-600">
+                    <td class="px-3 py-2.5 text-right text-xs text-slate-600">
                       {diffSamePlan >= 0
                         ? `Unlocked saves ${usd(diffSamePlan)}`
                         : `Carrier promo saves ${usd(-diffSamePlan)}`}
@@ -375,19 +504,19 @@ export default function FreePhoneTrapCalculator({
 
                   {c.best_unlocked_at_horizon && unlockedPlan && (
                     <tr class="bg-emerald-50/40">
-                      <td class="py-2.5 pr-3 font-medium text-slate-900">
+                      <td class="px-3 py-2.5 font-medium text-slate-900">
                         Buy Unlocked + Best Plan: {unlockedPlan.carrier_name} {unlockedPlan.plan_name} ({h.horizon_months} mo)
                       </td>
-                      <td class="py-2.5 pr-3 text-right font-mono">
+                      <td class="px-3 py-2.5 text-right font-mono">
                         {usd(c.best_unlocked_at_horizon.upfront_cash_due)}
                       </td>
-                      <td class="py-2.5 pr-3 text-right font-mono">
+                      <td class="px-3 py-2.5 text-right font-mono">
                         {usd(c.best_unlocked_at_horizon.normalized_monthly_avg)}/mo
                       </td>
-                      <td class="py-2.5 pr-3 text-right font-mono font-semibold text-emerald-900">
+                      <td class="px-3 py-2.5 text-right font-mono font-semibold text-emerald-900">
                         {usd(c.best_unlocked_at_horizon.total_net_of_perks)}
                       </td>
-                      <td class="py-2.5 text-right text-xs font-medium">
+                      <td class="px-3 py-2.5 text-right text-xs font-medium">
                         {diffBestUnlocked !== null &&
                           (diffBestUnlocked >= 0 ? (
                             <span class="text-emerald-700">Unlocked + MVNO saves {usd(diffBestUnlocked)}</span>
@@ -400,19 +529,19 @@ export default function FreePhoneTrapCalculator({
 
                   {c.best_unlocked_full_term && unlockedFullTermPlan && fullTermMonths !== null && (
                     <tr class="bg-emerald-50/40">
-                      <td class="py-2.5 pr-3 font-medium text-slate-900">
+                      <td class="px-3 py-2.5 font-medium text-slate-900">
                         Buy Unlocked + Best Plan: {unlockedFullTermPlan.carrier_name} {unlockedFullTermPlan.plan_name} ({fullTermMonths} mo)
                       </td>
-                      <td class="py-2.5 pr-3 text-right font-mono">
+                      <td class="px-3 py-2.5 text-right font-mono">
                         {usd(c.best_unlocked_full_term.upfront_cash_due)}
                       </td>
-                      <td class="py-2.5 pr-3 text-right font-mono">
+                      <td class="px-3 py-2.5 text-right font-mono">
                         {usd(c.best_unlocked_full_term.normalized_monthly_avg)}/mo
                       </td>
-                      <td class="py-2.5 pr-3 text-right font-mono font-semibold text-emerald-900">
+                      <td class="px-3 py-2.5 text-right font-mono font-semibold text-emerald-900">
                         {usd(c.best_unlocked_full_term.total_net_of_perks)}
                       </td>
-                      <td class="py-2.5 text-right text-xs font-medium">
+                      <td class="px-3 py-2.5 text-right text-xs font-medium">
                         {diffBestFullTerm !== null &&
                           (diffBestFullTerm >= 0 ? (
                             <span class="text-emerald-700">

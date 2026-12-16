@@ -6,14 +6,26 @@ import { islandProps } from '../../../../lib/page-props';
 const p = islandProps();
 ---
 <BaseLayout title="The Free Phone Trap calculator">
-  <h1 class="text-2xl font-semibold">The Free Phone Trap</h1>
-  <p class="mt-2 text-sm text-slate-600">
-    Compare carrier 24–36 month bill-credit lock-ins (priced on their cheapest eligible plan) against buying unlocked + MVNO, with symmetric old-phone resale value and full MSRP sales tax on both paths.
-  </p>
-  <div class="mt-6">
+  <div class="mb-5">
+    <nav aria-label="Breadcrumb" class="mb-1.5 text-xs text-slate-500">
+      <a href="/" class="hover:text-slate-900 hover:underline">Home</a>
+      <span class="mx-1.5">/</span>
+      <a href="/us/wireless/" class="hover:text-slate-900 hover:underline">Phones &amp; Wireless</a>
+      <span class="mx-1.5">/</span>
+      <span class="text-slate-700">Free Phone Trap</span>
+    </nav>
+    <h1 class="text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">
+      The Free Phone Trap: Unlocked vs. Carrier Deal
+    </h1>
+    <p class="mt-1.5 max-w-3xl text-sm text-slate-600">
+      Compare Route A (buy unlocked + MVNO, keeping resale value) against Route B (24–36 month carrier bill credits on
+      the cheapest eligible plan), with full MSRP sales tax on both paths and a live leave-early buyout scrubber.
+    </p>
+  </div>
+  <div class="mt-4">
     <HouseholdForm client:load mode="free-phone" initialHousehold={p.initialHousehold} services={p.services} phones={p.phones} />
   </div>
-  <div class="mt-6">
+  <div class="mt-5">
     <FreePhoneTrapCalculator client:load plans={p.plans} phones={p.phones} perkCatalog={p.perkCatalog} taxStates={p.taxStates} initialHousehold={p.initialHousehold} ssrNow={p.ssrNow} />
   </div>
 </BaseLayout>

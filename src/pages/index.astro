@@ -1,67 +1,280 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { ROADMAP_VERTICALS } from '../lib/verticals';
+
+const QUICK_SCENARIOS = [
+  { label: '2 lines in TX (ACH)', href: '/us/wireless/?l=2&st=TX' },
+  { label: '4-line Stay vs. Leave', href: '/us/wireless/?l=4&st=TX&cb=200' },
+  { label: 'Free iPhone Trap (24m vs 36m)', href: '/us/wireless/free-phone-calculator/?l=1&mo=24' },
+  { label: '50-State Wireless Tax Spread', href: '/us/wireless/state-taxes/' },
+];
+
+const GUIDES = [
+  {
+    href: '/us/wireless/compare/t-mobile-t-mix-vs-mvnos/',
+    tag: 'Carrier vs. MVNO',
+    title: 'T-Mobile T-Mix (With Picks) vs. Top MVNOs — 1 to 4 Lines',
+    desc: 'Exact household Picks optimization, Saver 1–2 line cap, and Mint prepay spikes.',
+  },
+  {
+    href: '/us/wireless/compare/verizon-vs-visible-us-mobile/',
+    tag: 'Same-Tower Audit',
+    title: 'Verizon Simplicity & myPlan vs. Visible & US Mobile',
+    desc: 'Same Verizon towers, different bill structure: 1-line & 4-line Stay vs. Leave math.',
+  },
+  {
+    href: '/us/wireless/compare/free-iphone-trap/',
+    tag: 'Phone Lock-In',
+    title: 'Are Carrier "Free" iPhone 36-Month Bill Credits Worth It?',
+    desc: '24-month exit vs. 36-month stay, eligible-tier lock-in, and symmetric resale math.',
+  },
+  {
+    href: '/us/wireless/compare/free-android-phone-trap/',
+    tag: 'Phone Lock-In',
+    title: 'Carrier "Free" Galaxy & Pixel Deals vs. Buying Unlocked',
+    desc: 'Instant manufacturer trade-ins vs. 36-month carrier bill credits and unlock policies.',
+  },
+];
 ---
-<BaseLayout title="Compare US wireless plans by total cost">
-  <h1 class="text-3xl font-semibold">What will your phone plan actually cost?</h1>
-  <p class="mt-3 max-w-2xl text-slate-700">
-    Emtido computes month-by-month total cost of ownership for US wireless plans: intro-price cliffs, carrier fees,
-    50-state taxes, 3-way AutoPay rules, "free" phone credits, and the streaming perks you'd pay for anyway. Every
-    number links to its source.
-  </p>
+<BaseLayout
+  title="Compare US wireless plans & phones by true cost"
+  description="Emtido computes deterministic, month-by-month total cost of ownership for US wireless plans and carrier phone deals. Zero ads, zero sponsored rankings, open-source math."
+>
+  <!-- Hero -->
+  <section class="rounded-2xl border border-slate-200/90 bg-white px-5 py-7 shadow-xs sm:px-8 sm:py-10">
+    <div class="inline-flex flex-wrap items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800">
+      <span class="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
+      <span>No Ads · No Sponsored Rankings · Open-Source Deterministic Math</span>
+    </div>
 
-  <ul class="mt-6 grid gap-4 sm:grid-cols-3">
-    <li class="rounded-lg border border-slate-200 p-4">
-      <a class="font-semibold underline" href="/us/wireless/">Wireless plans</a>
-      <p class="mt-1 text-sm text-slate-600">Ranked by 24- &amp; 36-month total cost with Stay vs. Leave baseline.</p>
-    </li>
-    <li class="rounded-lg border border-slate-200 p-4">
-      <a class="font-semibold underline" href="/us/wireless/free-phone-calculator/">Free Phone Trap</a>
-      <p class="mt-1 text-sm text-slate-600">Carrier 36-month bill credits vs. buying unlocked + MVNO.</p>
-    </li>
-    <li class="rounded-lg border border-slate-200 p-4">
-      <a class="font-semibold underline" href="/us/wireless/state-taxes/">50-State Wireless Tax Hub</a>
-      <p class="mt-1 text-sm text-slate-600">Federal, state &amp; local wireless tax + upfront device sales tax.</p>
-    </li>
-  </ul>
-
-  <section class="mt-10 border-t border-slate-200 pt-6">
-    <h2 class="text-lg font-semibold text-slate-900">In-Depth Comparison Guides</h2>
-    <p class="mt-1 text-sm text-slate-600">
-      Every price and winner below is computed live in your browser from verified data — never hardcoded.
+    <h1 class="mt-4 max-w-3xl text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">
+      Compare anything by its true cost.
+    </h1>
+    <p class="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
+      Advertised prices hide intro cliffs, payment-method AutoPay penalties, carrier recovery fees, state taxes, and
+      36-month phone lock-ins. Emtido exposes every layer in your browser — starting with US wireless plans and flagship
+      phone deals.
     </p>
-    <ul class="mt-4 grid gap-3 sm:grid-cols-2">
-      <li class="rounded-lg border border-slate-200 bg-slate-50/70 p-4 text-sm">
-        <a class="font-medium text-slate-900 underline" href="/us/wireless/compare/t-mobile-t-mix-vs-mvnos/">
-          T-Mobile T-Mix (With Picks) vs. Top MVNOs — 1 to 4 Lines
-        </a>
-        <p class="mt-1 text-xs text-slate-600">
-          Exact household Picks optimization, Saver 1–2 line cap, and Mint prepay spikes.
+
+    <div class="mt-5 flex flex-wrap gap-2.5">
+      <a
+        href="/us/wireless/"
+        class="inline-flex min-h-[42px] items-center justify-center rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-xs transition-colors hover:bg-slate-700"
+      >
+        Open 24-Month Cost X-Ray →
+      </a>
+      <a
+        href="/us/wireless/free-phone-calculator/"
+        class="inline-flex min-h-[42px] items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-50"
+      >
+        Audit a "Free" Phone Deal
+      </a>
+    </div>
+
+    <!-- Quick-start scenario chips -->
+    <div class="mt-6 border-t border-slate-100 pt-4">
+      <div class="text-xs font-medium text-slate-500">Jump straight into a live scenario:</div>
+      <div class="mt-2 flex flex-wrap gap-2">
+        {QUICK_SCENARIOS.map((s) => (
+          <a
+            href={s.href}
+            class="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-100 hover:text-slate-950"
+          >
+            {s.label}
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Live Bento Hub (Mobile 1-col · iPad 2-col · Desktop 3-col) -->
+  <section class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+    <!-- Primary Wide Bento Card -->
+    <article class="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs transition-shadow hover:shadow-sm md:col-span-2">
+      <div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="rounded-md bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-700">Live · Mobile Plans</span>
+          <span class="text-xs text-slate-500">10 US Carriers · FCC Labels + 51-State Tax Table</span>
+        </div>
+        <h2 class="mt-3 text-xl font-semibold text-slate-950">
+          <a href="/us/wireless/" class="hover:underline">True 24- &amp; 36-Month Cost X-Ray</a>
+        </h2>
+        <p class="mt-1.5 text-sm text-slate-600">
+          See every dollar broken into base service, AutoPay payment tier (ACH vs. debit vs. credit), carrier fees,
+          state wireless taxes, and only the streaming perks your household already pays for.
         </p>
-      </li>
-      <li class="rounded-lg border border-slate-200 bg-slate-50/70 p-4 text-sm">
-        <a class="font-medium text-slate-900 underline" href="/us/wireless/compare/verizon-vs-visible-us-mobile/">
-          Verizon Simplicity &amp; myPlan vs. Visible &amp; US Mobile
+
+        <!-- Mini illustrative X-Ray legend bar -->
+        <div class="mt-4 rounded-xl border border-slate-100 bg-slate-50/80 p-3">
+          <div class="flex h-3 w-full overflow-hidden rounded-full bg-slate-200">
+            <div class="w-[62%] bg-blue-600" title="Base service"></div>
+            <div class="w-[14%] bg-amber-500" title="Carrier fees"></div>
+            <div class="w-[16%] bg-rose-500" title="Estimated state wireless taxes"></div>
+            <div class="w-[8%] bg-emerald-500" title="Netted streaming perk value"></div>
+          </div>
+          <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-600">
+            <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-blue-600"></span>Base Plan</span>
+            <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-amber-500"></span>Carrier Fees</span>
+            <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-rose-500"></span>State Taxes</span>
+            <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-emerald-500"></span>Verified Perk Credit</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs">
+        <span class="text-slate-500">Includes 1-click Markdown receipt &amp; .ics reminder export</span>
+        <a href="/us/wireless/" class="font-semibold text-slate-900 underline hover:text-slate-600">
+          Rank plans now →
         </a>
-        <p class="mt-1 text-xs text-slate-600">
-          Same towers, different bill structure: 1-line &amp; 4-line Stay vs. Leave audit.
+      </div>
+    </article>
+
+    <!-- Stay vs Leave Audit Card -->
+    <article class="flex flex-col justify-between rounded-2xl border border-emerald-200/80 bg-gradient-to-b from-emerald-50/60 to-white p-5 shadow-xs transition-shadow hover:shadow-sm">
+      <div>
+        <span class="rounded-md bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-800">Commission-Blind</span>
+        <h2 class="mt-3 text-lg font-semibold text-slate-950">Am I Overpaying?</h2>
+        <p class="mt-1.5 text-sm text-slate-600">
+          Enter your current monthly bill and subtract existing phone installments first (<code class="rounded bg-white px-1 py-0.5 text-xs ring-1 ring-slate-200">bill − device loans</code>)
+          so Emtido tells you honestly when switching saves thousands — and when <strong>staying wins</strong>.
         </p>
-      </li>
-      <li class="rounded-lg border border-slate-200 bg-slate-50/70 p-4 text-sm">
-        <a class="font-medium text-slate-900 underline" href="/us/wireless/compare/free-iphone-trap/">
-          Are Carrier "Free" iPhone 36-Month Bill Credits Worth It?
+      </div>
+      <div class="mt-4 border-t border-emerald-100 pt-3">
+        <a
+          href="/us/wireless/?cb=180"
+          class="inline-flex w-full items-center justify-center rounded-lg bg-emerald-700 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-emerald-800"
+        >
+          Run Stay vs. Leave Audit →
         </a>
-        <p class="mt-1 text-xs text-slate-600">
-          24-month exit vs. 36-month stay, eligible-tier lock-in, and symmetric resale math.
+      </div>
+    </article>
+
+    <!-- Free Phone Trap Card -->
+    <article class="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs transition-shadow hover:shadow-sm">
+      <div>
+        <span class="rounded-md bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-700">Live · Phones</span>
+        <h2 class="mt-3 text-lg font-semibold text-slate-950">
+          <a href="/us/wireless/free-phone-calculator/" class="hover:underline">The Free Phone Trap</a>
+        </h2>
+        <p class="mt-1.5 text-sm text-slate-600">
+          Compare Route A (buy unlocked + MVNO, keeping resale value) against Route B (36-month carrier bill credits),
+          including upfront sales tax on full MSRP and a live Month 6–36 exit buyout slider.
         </p>
-      </li>
-      <li class="rounded-lg border border-slate-200 bg-slate-50/70 p-4 text-sm">
-        <a class="font-medium text-slate-900 underline" href="/us/wireless/compare/free-android-phone-trap/">
-          Carrier "Free" Galaxy &amp; Pixel Deals vs. Buying Unlocked
+      </div>
+      <div class="mt-4 border-t border-slate-100 pt-3 text-xs">
+        <a href="/us/wireless/free-phone-calculator/" class="font-semibold text-slate-900 underline hover:text-slate-600">
+          Compare unlocked vs. carrier deal →
         </a>
-        <p class="mt-1 text-xs text-slate-600">
-          Instant manufacturer trade-ins vs. 36-month carrier bill credits and unlock rules.
+      </div>
+    </article>
+
+    <!-- 50-State Tax Hub Card -->
+    <article class="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs transition-shadow hover:shadow-sm">
+      <div>
+        <span class="rounded-md bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800">50 States + DC</span>
+        <h2 class="mt-3 text-lg font-semibold text-slate-950">
+          <a href="/us/wireless/state-taxes/" class="hover:underline">Wireless Tax &amp; Sales Tax Hub</a>
+        </h2>
+        <p class="mt-1.5 text-sm text-slate-600">
+          Explore Tax Foundation’s State &amp; Local rates alongside full Combined (+Federal USF) rates and upfront
+          device sales tax across all 51 US jurisdictions.
         </p>
-      </li>
-    </ul>
+      </div>
+      <div class="mt-4 border-t border-slate-100 pt-3 text-xs">
+        <a href="/us/wireless/state-taxes/" class="font-semibold text-slate-900 underline hover:text-slate-600">
+          Explore your state’s tax rate →
+        </a>
+      </div>
+    </article>
+
+    <!-- Streaming Perks Card -->
+    <article class="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs transition-shadow hover:shadow-sm">
+      <div>
+        <span class="rounded-md bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700">Exact Picks Solver</span>
+        <h2 class="mt-3 text-lg font-semibold text-slate-950">
+          <a href="/us/wireless/streaming-perks/" class="hover:underline">Bundled Streaming Perks</a>
+        </h2>
+        <p class="mt-1.5 text-sm text-slate-600">
+          A streaming perk is worth $0 unless you already pay for it. See how household-scoped perks and T-Mobile T-Mix
+          Picks change real 24-month totals.
+        </p>
+      </div>
+      <div class="mt-4 border-t border-slate-100 pt-3 text-xs">
+        <a href="/us/wireless/streaming-perks/" class="font-semibold text-slate-900 underline hover:text-slate-600">
+          Inspect perk valuations →
+        </a>
+      </div>
+    </article>
+  </section>
+
+  <!-- In-Depth Comparison Guides -->
+  <section class="mt-10">
+    <div class="flex flex-wrap items-end justify-between gap-2">
+      <div>
+        <h2 class="text-xl font-semibold tracking-tight text-slate-950">In-Depth Comparison Guides</h2>
+        <p class="mt-1 text-sm text-slate-600">
+          Every figure, rank, and savings delta on these guides is computed live in your browser from verified data.
+        </p>
+      </div>
+      <a href="/methodology/" class="text-xs font-medium text-slate-700 underline hover:text-slate-950">
+        Read full methodology →
+      </a>
+    </div>
+
+    <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+      {GUIDES.map((g) => (
+        <a
+          href={g.href}
+          class="group flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs transition-all hover:border-slate-300 hover:shadow-sm"
+        >
+          <div>
+            <span class="inline-block rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
+              {g.tag}
+            </span>
+            <h3 class="mt-2.5 text-base font-semibold text-slate-950 group-hover:underline">{g.title}</h3>
+            <p class="mt-1.5 text-xs leading-relaxed text-slate-600 sm:text-sm">{g.desc}</p>
+          </div>
+          <span class="mt-3 text-xs font-semibold text-slate-800">Open live guide →</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- Multi-Vertical Open-Source Roadmap -->
+  <section id="roadmap" class="mt-12 rounded-2xl border border-dashed border-slate-300 bg-white/80 p-5 sm:p-6">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-wide text-slate-500">Multi-Vertical Platform</span>
+        <h2 class="mt-0.5 text-lg font-semibold text-slate-950">Next on Emtido’s Open-Source Roadmap</h2>
+      </div>
+      <span class="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
+        Built only after US Wireless validation
+      </span>
+    </div>
+    <p class="mt-1.5 max-w-3xl text-xs leading-relaxed text-slate-600 sm:text-sm">
+      Emtido’s architecture is built to compare any recurring or multi-year purchase by its true cost — using the same
+      deterministic, source-linked engine and zero sponsored rankings.
+    </p>
+
+    <div class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
+      {ROADMAP_VERTICALS.map((rv) => (
+        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-semibold text-slate-900">{rv.label}</h3>
+            <span class="rounded bg-white px-1.5 py-0.5 text-[10px] font-medium text-slate-500 ring-1 ring-slate-200">
+              {rv.status}
+            </span>
+          </div>
+          <p class="mt-1.5 text-xs text-slate-600">{rv.tagline}</p>
+          <div class="mt-2.5 flex flex-wrap gap-1.5">
+            {rv.metrics.map((m) => (
+              <span class="rounded bg-white px-2 py-0.5 text-[11px] text-slate-600 ring-1 ring-slate-200/80">
+                {m}
+              </span>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
   </section>
 </BaseLayout>
