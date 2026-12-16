@@ -1,0 +1,20 @@
+{
+  "synthetic": true,
+  "origin": "invented",
+  "description": "Synthetic 1-line TX AT&T Unlimited Value 2.0 bill with debit card AutoPay ($5/line instead of $10 ACH).",
+  "plan_id": "att-value-2-0",
+  "lines": 1,
+  "state": "TX",
+  "autopay": "debit",
+  "is_port_in": false,
+  "signed_up_on": "2026-12-12",
+  "bill_month": 2,
+  "line_items": {
+    "plan_charges": 60.0,
+    "autopay_discount": -5.0,
+    "switch_discount": 0,
+    "carrier_fees": 4.99,
+    "taxes_and_911": 10.49
+  },
+  "total_due": 70.48
+}

@@ -1,0 +1,36 @@
+{
+  "synthetic": true,
+  "origin": "anonymized",
+  "description": "Anonymized 4-line TX legacy taxes-included T-Mobile bill (service only, ACH AutoPay, no device installments).",
+  "plan_id": "t-mix-more",
+  "plan_overrides": {
+    "taxes_included": true,
+    "fees_included": true,
+    "carrier_monthly_fee_per_line": 0,
+    "autopay_discount_per_line": {
+      "ach": 5,
+      "debit": 5,
+      "credit": 0
+    },
+    "monthly_rate_by_count": {
+      "1": 65,
+      "2": 120,
+      "3": 160,
+      "4": 200
+    }
+  },
+  "lines": 4,
+  "state": "TX",
+  "autopay": "ach",
+  "is_port_in": false,
+  "signed_up_on": "2026-12-12",
+  "bill_month": 2,
+  "line_items": {
+    "plan_charges": 200.0,
+    "autopay_discount": -20.0,
+    "switch_discount": 0,
+    "carrier_fees": 0,
+    "taxes_and_911": 0
+  },
+  "total_due": 180.0
+}

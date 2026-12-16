@@ -1,0 +1,20 @@
+{
+  "synthetic": true,
+  "origin": "invented",
+  "description": "Synthetic 2-line CA Verizon Unlimited Ultimate bill with ACH AutoPay and $4.95/line carrier fees (service only).",
+  "plan_id": "verizon-unlimited-ultimate",
+  "lines": 2,
+  "state": "CA",
+  "autopay": "ach",
+  "is_port_in": false,
+  "signed_up_on": "2026-12-12",
+  "bill_month": 2,
+  "line_items": {
+    "plan_charges": 190.0,
+    "autopay_discount": -20.0,
+    "switch_discount": 0,
+    "carrier_fees": 9.9,
+    "taxes_and_911": 23.82
+  },
+  "total_due": 203.72
+}

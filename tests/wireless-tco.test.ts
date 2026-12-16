@@ -472,3 +472,23 @@ describe('ranking', () => {
     expect(pickTopWinner(rankPlans(syntheticPlans(), ctx()), Object.fromEntries(syntheticPlans().map((p) => [p.id, p])), now)).toBeNull();
   });
 });
+
+describe('tax_mode (State & Local default vs. Combined incl. Fed USF)', () => {
+  it('applies state_local_pct by default and combined_fed_state_local_pct when tax_mode is combined', () => {
+    const plan = fixturePlan();
+    const realLikeTx = {
+      state_local_pct: 17.49,
+      combined_fed_state_local_pct: 31.88,
+      state_flat_911_fee_per_line: 0,
+      sales_tax_pct: 8.2,
+    };
+    const baseCtx = ctx({ taxes: realLikeTx, household: { ...DEFAULT_HOUSEHOLD, lines: 2, state: 'TX', horizon_months: 1, autopay: 'ach' } });
+    const sl = computeTco(plan, baseCtx);
+    const comb = computeTco(plan, { ...baseCtx, household: { ...baseCtx.household, tax_mode: 'combined' } });
+    // Month 1 taxable = 80 - 10 + 7 = $77.00
+    expect(sl.months[0]?.taxes_and_911).toBe(13.47); // 17.49% of $77.00
+    expect(comb.months[0]?.taxes_and_911).toBe(24.55); // 31.88% of $77.00
+    expect(comb.total_cash).toBeGreaterThan(sl.total_cash);
+  });
+});
+

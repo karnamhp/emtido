@@ -14,7 +14,7 @@ import {
   formatPlansMarkdownReceipt,
   hostNetworkLabel,
 } from '../lib/markdown-receipt';
-import { taxRowFor } from '../lib/taxes';
+import { taxModeShortLabel, taxRowFor, wirelessTaxPct } from '../lib/taxes';
 import { US_STATE_CODES } from '../schemas/common';
 import type { HouseholdInput } from '../schemas/household';
 import type { Phone } from '../schemas/phone';
@@ -79,6 +79,8 @@ export default function EngineTable({
 
   const scopedPlans = planIds ? plans.filter((p) => planIds.includes(p.id)) : plans;
   const { row, missing } = taxRowFor(taxStates, household.state);
+  const activeTaxPct = wirelessTaxPct(row, household.tax_mode);
+  const activeTaxLabel = taxModeShortLabel(household.tax_mode);
   const phone = phones.find((p) => p.slug === household.phone) ?? null;
   const ranked = rankPlans(scopedPlans, { household, taxes: row, perkCatalog, asOf: now, phone });
   const byId = Object.fromEntries(scopedPlans.map((p) => [p.id, p]));
@@ -174,6 +176,19 @@ export default function EngineTable({
               <option value="existing">Existing</option>
             </select>
           </label>
+          <label class="inline-flex items-center gap-1">
+            Taxes
+            <select
+              value={household.tax_mode}
+              onChange={(e) =>
+                patchLocal({ tax_mode: (e.currentTarget as HTMLSelectElement).value as HouseholdInput['tax_mode'] })
+              }
+              class="rounded border border-slate-300 bg-white px-1.5 py-1 text-xs"
+            >
+              <option value="state_local">State &amp; Local</option>
+              <option value="combined">Combined (+USF)</option>
+            </select>
+          </label>
           <a
             href={buildSyncedPathUrl('/us/wireless/', household)}
             class="ml-auto font-medium text-slate-900 underline hover:text-slate-600"
@@ -187,7 +202,7 @@ export default function EngineTable({
           {caption && <div class="mb-0.5 font-semibold text-slate-900">{caption}</div>}
           <span>
             Showing <strong>{ranked.length}</strong> of {scopedPlans.length} plans · {household.lines}{' '}
-            {household.lines === 1 ? 'line' : 'lines'} · {household.state} ({row.combined_fed_state_local_pct.toFixed(2)}% wireless tax est.) · {household.horizon_months} mo ·{' '}
+            {household.lines === 1 ? 'line' : 'lines'} · {household.state} ({activeTaxPct.toFixed(2)}% {activeTaxLabel} tax est.) · {household.horizon_months} mo ·{' '}
             {household.is_port_in ? 'Switching' : 'Existing customer'} · computed {isoDate(now)}
           </span>
           {missing && (
@@ -429,7 +444,7 @@ export default function EngineTable({
                                 <dd class="text-right font-mono">{usd(actTotal)}</dd>
 
                                 <dt class="text-slate-500">
-                                  Est. wireless taxes ({household.state} {row.combined_fed_state_local_pct.toFixed(2)}%)
+                                  Est. wireless taxes ({household.state} {activeTaxPct.toFixed(2)}% {activeTaxLabel})
                                 </dt>
                                 <dd class="text-right font-mono">{usd(taxTotal)}</dd>
 

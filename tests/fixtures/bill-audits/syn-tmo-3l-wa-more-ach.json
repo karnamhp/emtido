@@ -1,0 +1,20 @@
+{
+  "synthetic": true,
+  "origin": "invented",
+  "description": "Synthetic 3-line WA T-Mobile T-Mix More bill with ACH AutoPay ($10/line) and $5.49/line carrier fees.",
+  "plan_id": "t-mix-more",
+  "lines": 3,
+  "state": "WA",
+  "autopay": "ach",
+  "is_port_in": true,
+  "signed_up_on": "2026-12-12",
+  "bill_month": 2,
+  "line_items": {
+    "plan_charges": 185.0,
+    "autopay_discount": -30.0,
+    "switch_discount": 0,
+    "carrier_fees": 16.47,
+    "taxes_and_911": 37.47
+  },
+  "total_due": 208.94
+}

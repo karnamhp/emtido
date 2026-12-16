@@ -26,17 +26,28 @@ describe('5 Core Pages anti-staleness & StateTaxHubTable integrity', () => {
   });
 
   it('computes live wireless & sales tax rows for all 51 US jurisdictions without 911 double-counting', () => {
-    const rows = computeStateTaxRows(stateTaxes.states, 2, 100, 1000);
-    expect(rows).toHaveLength(51);
-    for (const r of rows) {
+    const slRows = computeStateTaxRows(stateTaxes.states, 2, 100, 1000, 'state_local');
+    const combRows = computeStateTaxRows(stateTaxes.states, 2, 100, 1000, 'combined');
+    expect(slRows).toHaveLength(51);
+    expect(combRows).toHaveLength(51);
+    for (const r of slRows) {
       expect(r.flat911PerLine).toBe(0);
+      expect(r.stateLocalWirelessPct).toBeGreaterThan(0);
+      expect(Math.round((r.stateLocalWirelessPct + (stateTaxes.federal_usf_pct ?? 0)) * 100)).toBe(
+        Math.round(r.combinedWirelessPct * 100),
+      );
+      expect(r.activeWirelessPct).toBe(r.stateLocalWirelessPct);
       expect(r.monthlyTaxUsd).toBeGreaterThan(0);
       expect(r.twoYearTaxUsd).toBeCloseTo(r.monthlyTaxUsd * 24, 2);
       expect(r.phoneSalesTaxUsd).toBeGreaterThanOrEqual(0);
     }
-    const tx = rows.find((r) => r.code === 'TX')!;
-    const or = rows.find((r) => r.code === 'OR')!;
-    expect(tx.combinedWirelessPct).toBeGreaterThan(or.combinedWirelessPct);
+    const txSl = slRows.find((r) => r.code === 'TX')!;
+    const txComb = combRows.find((r) => r.code === 'TX')!;
+    const or = slRows.find((r) => r.code === 'OR')!;
+    expect(txSl.stateLocalWirelessPct).toBe(17.49);
+    expect(txComb.activeWirelessPct).toBe(31.88);
+    expect(txComb.monthlyTaxUsd).toBeGreaterThan(txSl.monthlyTaxUsd);
+    expect(txSl.combinedWirelessPct).toBeGreaterThan(or.combinedWirelessPct);
     expect(or.phoneSalesTaxUsd).toBe(0);
   });
 });

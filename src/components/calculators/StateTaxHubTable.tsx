@@ -5,7 +5,9 @@
  */
 import { useMemo, useState } from 'preact/hooks';
 import { usd } from '../../lib/format';
+import { wirelessTaxPct } from '../../lib/taxes';
 import type { UsStateCode } from '../../schemas/common';
+import type { TaxMode } from '../../schemas/household';
 import type { StateWirelessTaxes } from '../../schemas/state-taxes';
 import FreshnessBadge from '../FreshnessBadge';
 import { useClientNow } from '../hooks';
@@ -70,7 +72,9 @@ export interface StateTaxDisplayRow {
   code: UsStateCode;
   name: string;
   region: UsRegion;
+  stateLocalWirelessPct: number;
   combinedWirelessPct: number;
+  activeWirelessPct: number;
   flat911PerLine: number;
   salesTaxPct: number;
   monthlyTaxUsd: number;
@@ -84,6 +88,7 @@ export function computeStateTaxRows(
   lines: number,
   monthlyBaseUsd: number,
   phoneMsrpUsd: number,
+  taxMode: TaxMode = 'state_local',
 ): StateTaxDisplayRow[] {
   const baseCents = Math.round(monthlyBaseUsd * 100);
   const msrpCents = Math.round(phoneMsrpUsd * 100);
@@ -93,7 +98,9 @@ export function computeStateTaxRows(
     if (!data) continue;
     const meta = STATE_META[code as UsStateCode];
     if (!meta) continue;
-    const pctTaxCents = Math.round((baseCents * data.combined_fed_state_local_pct) / 100);
+    const stateLocalPct = wirelessTaxPct(data, 'state_local');
+    const activePct = wirelessTaxPct(data, taxMode);
+    const pctTaxCents = Math.round((baseCents * activePct) / 100);
     const flatCents = Math.round(data.state_flat_911_fee_per_line * 100) * lines;
     const monthlyCents = pctTaxCents + flatCents;
     const phoneTaxCents = Math.round((msrpCents * data.sales_tax_pct) / 100);
@@ -102,7 +109,9 @@ export function computeStateTaxRows(
       code: code as UsStateCode,
       name: meta.name,
       region: meta.region,
+      stateLocalWirelessPct: stateLocalPct,
       combinedWirelessPct: data.combined_fed_state_local_pct,
+      activeWirelessPct: activePct,
       flat911PerLine: data.state_flat_911_fee_per_line,
       salesTaxPct: data.sales_tax_pct,
       monthlyTaxUsd: monthlyCents / 100,
@@ -142,18 +151,19 @@ export default function StateTaxHubTable({
   const [lines, setLines] = useState(defaultLines);
   const [monthlyBase, setMonthlyBase] = useState(defaultMonthlyBase);
   const [phoneMsrp, setPhoneMsrp] = useState(defaultPhoneMsrp);
+  const [taxMode, setTaxMode] = useState<TaxMode>('state_local');
   const [region, setRegion] = useState<'All' | UsRegion>('All');
   const [search, setSearch] = useState('');
   const [sortBy, setSortBy] = useState<SortKey>('wireless_desc');
 
   const allRows = useMemo(
-    () => computeStateTaxRows(taxStates, lines, monthlyBase, phoneMsrp),
-    [taxStates, lines, monthlyBase, phoneMsrp],
+    () => computeStateTaxRows(taxStates, lines, monthlyBase, phoneMsrp, taxMode),
+    [taxStates, lines, monthlyBase, phoneMsrp, taxMode],
   );
 
   const summary = useMemo(() => {
     if (allRows.length === 0) return null;
-    const byRate = [...allRows].sort((a, b) => b.combinedWirelessPct - a.combinedWirelessPct);
+    const byRate = [...allRows].sort((a, b) => b.activeWirelessPct - a.activeWirelessPct);
     const highest = byRate[0]!;
     const lowest = byRate.at(-1)!;
     const spread24Mo = highest.twoYearTaxUsd - lowest.twoYearTaxUsd;
@@ -170,9 +180,9 @@ export default function StateTaxHubTable({
     return filtered.sort((a, b) => {
       switch (sortBy) {
         case 'wireless_desc':
-          return b.combinedWirelessPct - a.combinedWirelessPct || a.name.localeCompare(b.name);
+          return b.activeWirelessPct - a.activeWirelessPct || a.name.localeCompare(b.name);
         case 'wireless_asc':
-          return a.combinedWirelessPct - b.combinedWirelessPct || a.name.localeCompare(b.name);
+          return a.activeWirelessPct - b.activeWirelessPct || a.name.localeCompare(b.name);
         case 'sales_desc':
           return b.salesTaxPct - a.salesTaxPct || a.name.localeCompare(b.name);
         case 'name_asc':
@@ -181,22 +191,24 @@ export default function StateTaxHubTable({
     });
   }, [allRows, region, search, sortBy]);
 
+  const activeModeLabel = taxMode === 'combined' ? 'Combined incl. Fed USF' : 'State & Local';
+
   return (
     <div class="space-y-4" data-state-tax-hub>
       {/* Dynamic spread summary cards */}
       {summary && (
         <div class="grid gap-3 sm:grid-cols-3">
           <div class="rounded-lg border border-slate-200 bg-slate-50 p-3">
-            <div class="text-xs text-slate-500">Highest wireless tax rate</div>
+            <div class="text-xs text-slate-500">Highest wireless tax ({activeModeLabel})</div>
             <div class="mt-0.5 text-lg font-semibold text-slate-900">
-              {summary.highest.name} ({summary.highest.combinedWirelessPct.toFixed(2)}%)
+              {summary.highest.name} ({summary.highest.activeWirelessPct.toFixed(2)}%)
             </div>
             <div class="text-xs text-slate-600">{usd(summary.highest.twoYearTaxUsd)} over 24 mo on {usd(monthlyBase)}/mo</div>
           </div>
           <div class="rounded-lg border border-slate-200 bg-slate-50 p-3">
-            <div class="text-xs text-slate-500">Lowest wireless tax rate</div>
+            <div class="text-xs text-slate-500">Lowest wireless tax ({activeModeLabel})</div>
             <div class="mt-0.5 text-lg font-semibold text-slate-900">
-              {summary.lowest.name} ({summary.lowest.combinedWirelessPct.toFixed(2)}%)
+              {summary.lowest.name} ({summary.lowest.activeWirelessPct.toFixed(2)}%)
             </div>
             <div class="text-xs text-slate-600">{usd(summary.lowest.twoYearTaxUsd)} over 24 mo on {usd(monthlyBase)}/mo</div>
           </div>
@@ -269,21 +281,47 @@ export default function StateTaxHubTable({
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-          <div class="flex flex-wrap gap-1" role="group" aria-label="Filter by US region">
-            {REGIONS.map((r) => (
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex flex-wrap gap-1" role="group" aria-label="Filter by US region">
+              {REGIONS.map((r) => (
+                <button
+                  key={r}
+                  type="button"
+                  onClick={() => setRegion(r)}
+                  class={`rounded border px-2.5 py-1 font-medium ${
+                    region === r
+                      ? 'border-slate-900 bg-slate-900 text-white'
+                      : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
+                  }`}
+                >
+                  {r}
+                </button>
+              ))}
+            </div>
+            <div class="flex flex-wrap gap-1" role="group" aria-label="Wireless tax benchmark column">
               <button
-                key={r}
                 type="button"
-                onClick={() => setRegion(r)}
+                onClick={() => setTaxMode('state_local')}
                 class={`rounded border px-2.5 py-1 font-medium ${
-                  region === r
+                  taxMode === 'state_local'
                     ? 'border-slate-900 bg-slate-900 text-white'
                     : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
                 }`}
               >
-                {r}
+                State &amp; Local (Default)
               </button>
-            ))}
+              <button
+                type="button"
+                onClick={() => setTaxMode('combined')}
+                class={`rounded border px-2.5 py-1 font-medium ${
+                  taxMode === 'combined'
+                    ? 'border-slate-900 bg-slate-900 text-white'
+                    : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
+                }`}
+              >
+                Combined (+Fed USF)
+              </button>
+            </div>
           </div>
 
           <label class="inline-flex items-center gap-1.5">
@@ -303,7 +341,7 @@ export default function StateTaxHubTable({
 
         <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-2">
           <span>
-            Showing <strong>{visibleRows.length}</strong> of {allRows.length} US jurisdictions (flat 911/988 fees are already converted into the combined wireless % — never double-counted).
+            Showing <strong>{visibleRows.length}</strong> of {allRows.length} US jurisdictions (flat 911/988 fees are already folded into Tax Foundation’s state &amp; local % — never double-counted).
           </span>
           <FreshnessBadge verifiedAt={verifiedAt} now={now} sourceUrl={sourceUrl} />
         </div>
@@ -315,7 +353,8 @@ export default function StateTaxHubTable({
           <thead class="sticky top-0 bg-slate-50 text-xs uppercase tracking-wide text-slate-600">
             <tr class="border-b border-slate-200">
               <th class="px-3 py-2.5">State</th>
-              <th class="px-3 py-2.5 text-right">Combined Wireless Tax</th>
+              <th class="px-3 py-2.5 text-right">State &amp; Local</th>
+              <th class="px-3 py-2.5 text-right">Combined (+USF)</th>
               <th class="px-3 py-2.5 text-right">Est. Monthly Tax</th>
               <th class="px-3 py-2.5 text-right">Est. 24-Mo Tax</th>
               <th class="px-3 py-2.5 text-right">Device Sales Tax</th>
@@ -330,14 +369,19 @@ export default function StateTaxHubTable({
                   <span class="font-medium text-slate-900">{r.name}</span>{' '}
                   <span class="text-xs text-slate-500">({r.code} · {r.region})</span>
                 </td>
-                <td class="px-3 py-2 text-right font-mono font-medium">{r.combinedWirelessPct.toFixed(2)}%</td>
+                <td class={`px-3 py-2 text-right font-mono ${taxMode === 'state_local' ? 'font-semibold text-slate-900' : 'text-slate-600'}`}>
+                  {r.stateLocalWirelessPct.toFixed(2)}%
+                </td>
+                <td class={`px-3 py-2 text-right font-mono ${taxMode === 'combined' ? 'font-semibold text-slate-900' : 'text-slate-600'}`}>
+                  {r.combinedWirelessPct.toFixed(2)}%
+                </td>
                 <td class="px-3 py-2 text-right font-mono">{usd(r.monthlyTaxUsd)}/mo</td>
                 <td class="px-3 py-2 text-right font-mono font-semibold text-slate-900">{usd(r.twoYearTaxUsd)}</td>
                 <td class="px-3 py-2 text-right font-mono">{r.salesTaxPct.toFixed(2)}%</td>
                 <td class="px-3 py-2 text-right font-mono">{usd(r.phoneSalesTaxUsd)}</td>
                 <td class="px-3 py-2 text-right whitespace-nowrap">
                   <a
-                    href={`/us/wireless/?st=${r.code}&l=${lines}`}
+                    href={`/us/wireless/?st=${r.code}&l=${lines}${taxMode === 'combined' ? '&tm=combined' : ''}`}
                     class="text-xs font-medium text-slate-900 underline hover:text-slate-600"
                   >
                     Run {r.code} →

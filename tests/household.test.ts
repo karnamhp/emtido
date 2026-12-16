@@ -23,7 +23,7 @@ describe('URL serializer', () => {
   });
 
   it('falls back per field on invalid input', () => {
-    const h = parseHousehold('l=99&st=ZZ&ap=bitcoin&mo=6&ph=Bad Slug 17&cb=nope&net=mars&fc=99');
+    const h = parseHousehold('l=99&st=ZZ&ap=bitcoin&mo=6&ph=Bad Slug 17&cb=nope&net=mars&fc=99&tm=bogus');
     expect(h).toEqual({ ...DEFAULT_HOUSEHOLD, horizon_months: 6 });
   });
 
@@ -40,8 +40,10 @@ describe('URL serializer', () => {
       financed_phones_count: 2,
       old_phone_resale_value: 400,
       user_perk_prices: { 'netflix-standard': 15.49 },
+      tax_mode: 'combined' as const,
     };
     const qs = serializeHousehold(h).toString();
+    expect(qs).toContain('tm=combined');
     expect(parseHousehold(qs)).toEqual(h);
   });
 });

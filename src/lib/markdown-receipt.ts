@@ -9,6 +9,7 @@ import type { HouseholdInput } from '../schemas/household';
 import type { Phone } from '../schemas/phone';
 import type { WirelessPlan } from '../schemas/wireless-plan';
 import { isoDate, usd } from './format';
+import { taxModeShortLabel } from './taxes';
 
 const AUTOPAY_LABELS: Record<HouseholdInput['autopay'], string> = {
   none: 'No AutoPay',
@@ -65,7 +66,7 @@ function householdHeaderLines(h: HouseholdInput, asOf: number): string[] {
   const status = h.is_port_in ? 'Switching / Porting in' : 'Existing customer';
   const net = h.host_network_filter === 'any' ? 'Any network' : `${h.host_network_filter.toUpperCase()} network`;
   const lines = [
-    `**Assumptions (as of ${isoDate(asOf)}):** ${lineWord} · ${h.state} · ${h.horizon_months} months · ${AUTOPAY_LABELS[h.autopay]} · ${status} · ${net}`,
+    `**Assumptions (as of ${isoDate(asOf)}):** ${lineWord} · ${h.state} · ${h.horizon_months} months · ${AUTOPAY_LABELS[h.autopay]} · ${status} · ${net} · Taxes: ${taxModeShortLabel(h.tax_mode)}`,
   ];
   if (h.current_bill !== null) {
     const svc = Math.max(0, h.current_bill - h.current_device_installments);

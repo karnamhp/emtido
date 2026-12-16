@@ -62,12 +62,12 @@ const related = [
       defaultLines={2}
       defaultMonthlyBase={100}
       defaultPhoneMsrp={1000}
-      caption="Combined federal, state and local wireless taxes plus device sales tax for all 50 states and DC, applied to the plan base and phone price you choose."
+      caption="State & local wireless taxes, combined rates (including Federal USF), and device sales tax for all 50 states and DC, applied to the plan base and phone price you choose."
     />
   </div>
 
   <p>
-    Sort the table by combined wireless rate and the spread between states is immediately visible. Two households on the
+    Sort the table by wireless tax rate and the spread between states is immediately visible. Two households on the
     identical plan, with identical phones, can pay noticeably different amounts every month purely because of where they
     live. That difference compounds over a 24- or 36-month comparison, which is why Emtido asks for your state before
     ranking anything.
@@ -75,15 +75,17 @@ const related = [
 
   <h2>Layer 1: Government wireless taxes and surcharges</h2>
   <p>
-    These are the charges a government actually levies. They include the Federal Universal Service Fund (USF)
-    contribution, state and local wireless and telecom taxes, state and local sales taxes where they apply to wireless
-    service, and 911 and 988 fees.
+    These are the charges a government actually levies. They include state and local wireless and telecom taxes, state
+    and local sales taxes where they apply to wireless service, 911 and 988 fees, and any Federal Universal Service Fund
+    (USF) contribution assessed on the voice share of a plan.
   </p>
   <p>
     Many states charge 911 (and, where adopted, 988) fees as a flat amount per line rather than as a percentage.
-    Emtido's tax data comes from the Tax Foundation's annual wireless tax study, whose combined wireless methodology
-    already converts those flat per-line fees into the combined percentage for each state. Emtido applies that combined
-    rate once and does not add a separate 911 line on top, so 911 fees are never counted twice.
+    Emtido's tax data comes from the Tax Foundation's annual wireless tax study, which publishes both a state and local
+    wireless rate (already folding in flat 911 and 988 fees) and a combined rate that adds the federal USF benchmark. By
+    default, Emtido uses the state and local column because modern unlimited data plans allocate most of the bill to
+    USF-exempt broadband data; you can switch to the combined rate in one click to see the statutory upper bound, and
+    Emtido never adds a separate 911 line on top.
   </p>
 
   <h2>Layer 2: Carrier-imposed fees (not taxes)</h2>

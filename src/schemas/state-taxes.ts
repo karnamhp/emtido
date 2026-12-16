@@ -3,6 +3,8 @@ import { ExampleFlag, HttpsUrl, Money, Percent, UsStateCode, VerifiedAt } from '
 
 export const StateWirelessTaxRow = z
   .object({
+    /** State + local wireless taxes/fees (excludes Federal USF), % of taxable service. */
+    state_local_pct: Percent.optional(),
     /** Combined federal + state + local wireless taxes/fees, % of taxable service. */
     combined_fed_state_local_pct: Percent,
     /** Flat state/local 911 fee per line per month. */
@@ -18,6 +20,8 @@ export const StateWirelessTaxes = z
     example: ExampleFlag,
     source_url: HttpsUrl,
     verified_at: VerifiedAt,
+    /** Published Federal Universal Service Fund rate folded into combined_fed_state_local_pct. */
+    federal_usf_pct: Percent.optional(),
     states: z.partialRecord(UsStateCode, StateWirelessTaxRow),
   })
   .strict();
