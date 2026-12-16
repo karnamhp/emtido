@@ -16,8 +16,9 @@ import type { StreamingPerk } from '../schemas/streaming-perk';
 import type { Perk, PrepaySchedule, WirelessPlan } from '../schemas/wireless-plan';
 import { MAX_PERK_DECISIONS } from '../schemas/wireless-plan';
 import { isOfferExpired, isTopWinnerEligible } from '../lib/freshness';
+import { wirelessTaxPct } from '../lib/taxes';
 
-export const ENGINE_VERSION = '0.4.0';
+export const ENGINE_VERSION = '0.5.0';
 
 // ---------------------------------------------------------------------------
 // Public types
@@ -643,6 +644,7 @@ function evaluateTcoWithPromo(
   const feeCents = plan.fees_included ? 0 : toCents(plan.carrier_monthly_fee_per_line) * lines;
   const activationCents = toCents(plan.activation_fee_per_line) * lines;
   const flat911Cents = toCents(taxes.state_flat_911_fee_per_line) * lines;
+  const taxPct = wirelessTaxPct(taxes, h.tax_mode);
 
   const device = ctx.phone
     ? deviceSchedule(
@@ -677,7 +679,7 @@ function evaluateTcoWithPromo(
     const switchDiscount = Math.min(switchCents, service - autopay);
     const oneTime = m === 1 ? activationCents : 0;
     const taxable = service - autopay - switchDiscount + feeCents + addonCents;
-    const taxesAnd911 = plan.taxes_included ? 0 : pctOf(taxable, taxes.combined_fed_state_local_pct) + flat911Cents;
+    const taxesAnd911 = plan.taxes_included ? 0 : pctOf(taxable, taxPct) + flat911Cents;
 
     const devicePayment = device?.payment[m - 1] ?? 0;
     const deviceCredit = device?.credit[m - 1] ?? 0;
@@ -713,7 +715,7 @@ function evaluateTcoWithPromo(
     const bFees = feeCents * bLen;
     const bAddons = addonCents * bLen;
     const bTaxable = prepay.block1UnproratedCents - bAutopay - bSwitch + bFees + bAddons;
-    const bTaxes = plan.taxes_included ? 0 : pctOf(bTaxable, taxes.combined_fed_state_local_pct) + flat911Cents * bLen;
+    const bTaxes = plan.taxes_included ? 0 : pctOf(bTaxable, taxPct) + flat911Cents * bLen;
     const m1DeviceNet = (device?.payment[0] ?? 0) - (device?.credit[0] ?? 0) + (device?.salesTax ?? 0);
     upfrontCashDueCents = prepay.block1UnproratedCents - bAutopay - bSwitch + bFees + activationCents + bTaxes + bAddons + m1DeviceNet;
   } else {

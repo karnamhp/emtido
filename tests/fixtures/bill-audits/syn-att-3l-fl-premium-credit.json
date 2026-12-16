@@ -1,0 +1,20 @@
+{
+  "synthetic": true,
+  "origin": "invented",
+  "description": "Synthetic 3-line FL AT&T Unlimited Premium 2.0 bill with credit card AutoPay ($0 discount) and $4.99/line fees.",
+  "plan_id": "att-premium-2-0",
+  "lines": 3,
+  "state": "FL",
+  "autopay": "credit",
+  "is_port_in": false,
+  "signed_up_on": "2026-12-12",
+  "bill_month": 2,
+  "line_items": {
+    "plan_charges": 225.0,
+    "autopay_discount": 0,
+    "switch_discount": 0,
+    "carrier_fees": 14.97,
+    "taxes_and_911": 36.26
+  },
+  "total_due": 276.23
+}

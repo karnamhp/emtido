@@ -1,0 +1,32 @@
+{
+  "synthetic": true,
+  "origin": "invented",
+  "description": "Synthetic 1-line CA Verizon Unlimited Plus service bill calibrated against a real public CA Verizon per-line government tax total ($5.30 incl. $0.41 FUSF).",
+  "plan_id": "verizon-unlimited-plus",
+  "lines": 1,
+  "state": "CA",
+  "autopay": "ach",
+  "is_port_in": false,
+  "signed_up_on": "2026-12-12",
+  "bill_month": 2,
+  "line_items": {
+    "plan_charges": 90.0,
+    "autopay_discount": -10.0,
+    "switch_discount": 0,
+    "carrier_fees": 4.95,
+    "taxes_and_911": 5.3
+  },
+  "total_due": 90.25,
+  "known_gaps": [
+    {
+      "field": "taxes_and_911",
+      "engine": 11.25,
+      "reason": "Tax Foundation CA state & local rate (13.24%) converts flat 911 fees off $33.14 ARPU, so it stays slightly conservative vs. data-heavy Verizon bills ($5.30 observed)"
+    },
+    {
+      "field": "total_due",
+      "engine": 96.2,
+      "reason": "Reflects the $5.95 state-level wireless tax benchmark difference above"
+    }
+  ]
+}

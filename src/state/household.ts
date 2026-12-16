@@ -7,7 +7,7 @@
  * Browser APIs are injected so everything here is unit-testable in Node.
  * MUST NOT import affiliates/**.
  */
-import { HouseholdInput, type AutopayChoice, type HostNetworkFilter } from '../schemas/household';
+import { HouseholdInput, type AutopayChoice, type HostNetworkFilter, type TaxMode } from '../schemas/household';
 import { US_STATE_CODES } from '../schemas/common';
 
 export type { HouseholdInput };
@@ -28,6 +28,7 @@ export const DEFAULT_HOUSEHOLD: HouseholdInput = Object.freeze({
   financed_phones_count: 1,
   old_phone_resale_value: 0,
   user_perk_prices: Object.freeze({}),
+  tax_mode: 'state_local',
 }) as HouseholdInput;
 
 // ---------------------------------------------------------------------------
@@ -51,6 +52,7 @@ const KEYS = {
   financed_phones_count: 'fc',
   old_phone_resale_value: 'rv',
   user_perk_prices: 'up',
+  tax_mode: 'tm',
 } as const satisfies Record<keyof HouseholdInput, string>;
 
 export const HOUSEHOLD_PARAM_KEYS: readonly string[] = Object.values(KEYS);
@@ -88,6 +90,7 @@ export function serializeHousehold(h: HouseholdInput, defaults: HouseholdInput =
   }
   const up = serializePerkPrices(h.user_perk_prices);
   if (up !== serializePerkPrices(defaults.user_perk_prices)) p.set(KEYS.user_perk_prices, up);
+  if (h.tax_mode !== defaults.tax_mode) p.set(KEYS.tax_mode, h.tax_mode);
   return p;
 }
 
@@ -163,6 +166,9 @@ export function parseHousehold(search: string | URLSearchParams, defaults: House
     }
     draft.user_perk_prices = parsed;
   }
+
+  const tm = p.get(KEYS.tax_mode);
+  if (tm === 'state_local' || tm === 'combined') draft.tax_mode = tm satisfies TaxMode;
 
   // Field-by-field fallback so one bad value never discards the rest.
   const result: Record<string, unknown> = { ...draft };

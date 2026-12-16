@@ -225,9 +225,36 @@ export default function HouseholdForm({ initialHousehold, services, phones, mode
         </div>
       </div>
 
-      <p class="text-xs text-slate-600">
-        Models 1–4 lines on the same plan tier; for mixed-tier accounts, enter your current service-only bill below to compare honestly.
-      </p>
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+        <p>
+          Models 1–4 lines on the same plan tier; for mixed-tier accounts, enter your current service-only bill below to compare honestly.
+        </p>
+        <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Wireless tax benchmark">
+          <span class="font-medium text-slate-700">Tax estimate:</span>
+          <button
+            type="button"
+            onClick={() => set({ tax_mode: 'state_local' })}
+            class={`rounded border px-2 py-0.5 text-xs font-medium ${
+              h.tax_mode === 'state_local'
+                ? 'border-slate-900 bg-slate-900 text-white'
+                : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
+            }`}
+          >
+            State &amp; Local (Default)
+          </button>
+          <button
+            type="button"
+            onClick={() => set({ tax_mode: 'combined' })}
+            class={`rounded border px-2 py-0.5 text-xs font-medium ${
+              h.tax_mode === 'combined'
+                ? 'border-slate-900 bg-slate-900 text-white'
+                : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
+            }`}
+          >
+            Combined (+14.39% Fed USF)
+          </button>
+        </div>
+      </div>
 
       {/* Row 2: Existing Postpaid "Stay vs. Leave" Baseline */}
       <div class="rounded border border-slate-200 bg-white p-3">

@@ -2,7 +2,7 @@
 import LegalLayout from '../layouts/LegalLayout.astro';
 ---
 
-<LegalLayout title="Methodology" updated="2026-12-12">
+<LegalLayout title="Methodology" updated="2026-12-16">
   <p>
     Emtido estimates what a US wireless plan will actually cost your household over 24 and 36 months:
     service, AutoPay discounts, carrier fees, taxes, activation, and the phone itself. It also checks
@@ -83,19 +83,28 @@ import LegalLayout from '../layouts/LegalLayout.astro';
       activation fees are added in Month 1.
     </li>
     <li>
-      <strong>Taxes.</strong> For plans that don’t include taxes, we use your state’s combined wireless tax
-      rate from the Tax Foundation (the Federal Universal Service Fund charge plus state and local wireless
-      taxes). That rate is applied to:
+      <strong>Taxes (State &amp; Local default vs. Combined upper bound).</strong> For plans that don’t include
+      taxes, Emtido uses the Tax Foundation’s 2026 state wireless tax study, which publishes two separate
+      official columns for every state: the <strong>State &amp; Local Wireless Rate</strong>
+      (<code>state_local_pct</code>) and the <strong>Combined Federal/State/Local Rate</strong>
+      (<code>combined_fed_state_local_pct</code>, which adds the flat 14.39% Federal Universal Service Fund
+      safe-harbor rate on top). By default, Emtido applies the <strong>State &amp; Local Wireless Rate</strong>
+      because real-world bills on modern unlimited data plans allocate most of the charge to USF-exempt
+      broadband data — leaving actual Federal USF charges far below 14.39% of the plan price. You can switch
+      the calculator to <strong>Combined (+14.39% Fed USF)</strong> at any time to see the statutory upper
+      bound. The active rate is applied to:
     </li>
   </ul>
   <p><code>plan_after_autopay + (fees_included ? 0 : carrier_monthly_fee_per_line) + paid_addons</code></p>
   <p>
     Where a source reports flat monthly 911 fees separately, we add <code>state_flat_911_fee_per_line</code>
-    per line; because Tax Foundation’s 2026 combined wireless percentages already fold state and local 911/988
-    fees into the effective percentage rate, our 51-jurisdiction table sets
-    <code>state_flat_911_fee_per_line</code> to <code>$0</code> so 911 fees are never double-counted. Local
-    taxes vary by your exact service address and ZIP code, and we use state-level figures, so tax amounts are
-    labeled as estimates everywhere they appear.
+    per line; because Tax Foundation’s 2026 State &amp; Local wireless percentages already convert flat
+    state and local 911/988 fees into an effective percentage (using CTIA’s industry average revenue per
+    line), our 51-jurisdiction table sets <code>state_flat_911_fee_per_line</code> to <code>$0</code> so
+    911 fees are never double-counted. Because flat fees converted to a percentage scale up on pricier
+    lines and local rates vary by service address and carrier voice/data allocation, actual bills on
+    data-heavy plans may still carry slightly lower government taxes than state-level estimates; tax figures
+    are labeled as estimates everywhere they appear.
   </p>
 
   <h2>5. The “Free Phone Trap” audit</h2>

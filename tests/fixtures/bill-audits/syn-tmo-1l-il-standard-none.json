@@ -1,0 +1,20 @@
+{
+  "synthetic": true,
+  "origin": "invented",
+  "description": "Synthetic 1-line IL T-Mobile T-Mix Standard bill with no AutoPay and highest-in-US state & local wireless tax.",
+  "plan_id": "t-mix-standard",
+  "lines": 1,
+  "state": "IL",
+  "autopay": "none",
+  "is_port_in": false,
+  "signed_up_on": "2026-12-12",
+  "bill_month": 2,
+  "line_items": {
+    "plan_charges": 65.0,
+    "autopay_discount": 0,
+    "switch_discount": 0,
+    "carrier_fees": 5.49,
+    "taxes_and_911": 17.64
+  },
+  "total_due": 88.13
+}

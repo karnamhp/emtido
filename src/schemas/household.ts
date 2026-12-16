@@ -3,6 +3,7 @@ import { EvergreenSlug, Money, Slug, UsStateCode } from './common';
 
 export const AutopayChoice = z.enum(['none', 'ach', 'debit', 'credit']);
 export const HostNetworkFilter = z.enum(['any', 'att', 'tmobile', 'verizon']);
+export const TaxMode = z.enum(['state_local', 'combined']);
 
 /** Household inputs shared by every calculator island and serialized to the URL. */
 export const HouseholdInput = z
@@ -33,9 +34,12 @@ export const HouseholdInput = z
     old_phone_resale_value: Money.default(0),
     /** Optional per-service monthly price overrides (caps perk credit at what the household actually pays). */
     user_perk_prices: z.record(Slug, Money).default({}),
+    /** Tax Foundation wireless rate column used for taxes-excluded plans. */
+    tax_mode: TaxMode.default('state_local'),
   })
   .strict();
 
 export type HouseholdInput = z.infer<typeof HouseholdInput>;
 export type AutopayChoice = z.infer<typeof AutopayChoice>;
 export type HostNetworkFilter = z.infer<typeof HostNetworkFilter>;
+export type TaxMode = z.infer<typeof TaxMode>;

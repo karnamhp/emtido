@@ -1,0 +1,20 @@
+{
+  "synthetic": true,
+  "origin": "invented",
+  "description": "Synthetic 4-line NY Verizon Unlimited Plus bill with debit card AutoPay ($0 discount under post-2024 Verizon rules).",
+  "plan_id": "verizon-unlimited-plus",
+  "lines": 4,
+  "state": "NY",
+  "autopay": "debit",
+  "is_port_in": false,
+  "signed_up_on": "2026-12-12",
+  "bill_month": 2,
+  "line_items": {
+    "plan_charges": 200.0,
+    "autopay_discount": 0,
+    "switch_discount": 0,
+    "carrier_fees": 19.8,
+    "taxes_and_911": 45.37
+  },
+  "total_due": 265.17
+}
