@@ -110,23 +110,23 @@ export default function HouseholdForm({ initialHousehold, services, phones, mode
 
   return (
     <form
-      class="space-y-4 rounded-lg border border-slate-200 bg-slate-50/70 p-4 text-sm"
+      class="space-y-4 rounded-2xl border border-slate-200/90 bg-white p-4 text-sm shadow-xs sm:p-5"
       onSubmit={(e) => e.preventDefault()}
     >
       {/* Row 1: Core household inputs */}
       <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         <div class="flex flex-col gap-1">
-          <span class="font-medium text-slate-800">Lines</span>
+          <span class="text-xs font-semibold text-slate-700">Lines</span>
           <div class="grid grid-cols-4 gap-1" role="group" aria-label="Number of lines">
             {LINE_PRESETS.map((n) => (
               <button
                 key={n}
                 type="button"
                 onClick={() => setLines(n)}
-                class={`rounded border px-2 py-1.5 text-center font-medium ${
+                class={`min-h-[40px] rounded-lg border px-2 py-1.5 text-center text-sm font-medium transition-colors sm:min-h-[36px] ${
                   h.lines === n
                     ? 'border-slate-900 bg-slate-900 text-white'
-                    : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100'
+                    : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50'
                 }`}
               >
                 {n}
@@ -136,11 +136,11 @@ export default function HouseholdForm({ initialHousehold, services, phones, mode
         </div>
 
         <label class="flex flex-col gap-1">
-          <span class="font-medium text-slate-800">State</span>
+          <span class="text-xs font-semibold text-slate-700">State</span>
           <select
             value={h.state}
             onChange={(e) => set({ state: (e.currentTarget as HTMLSelectElement).value as HouseholdInput['state'] })}
-            class="rounded border border-slate-300 bg-white px-2.5 py-1.5"
+            class="min-h-[40px] rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-base sm:min-h-[36px] sm:text-sm"
           >
             {US_STATE_CODES.map((s) => (
               <option key={s} value={s}>
@@ -151,11 +151,11 @@ export default function HouseholdForm({ initialHousehold, services, phones, mode
         </label>
 
         <label class="flex flex-col gap-1">
-          <span class="font-medium text-slate-800">AutoPay payment</span>
+          <span class="text-xs font-semibold text-slate-700">AutoPay payment</span>
           <select
             value={h.autopay}
             onChange={(e) => set({ autopay: (e.currentTarget as HTMLSelectElement).value as HouseholdInput['autopay'] })}
-            class="rounded border border-slate-300 bg-white px-2.5 py-1.5"
+            class="min-h-[40px] rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-base sm:min-h-[36px] sm:text-sm"
           >
             <option value="ach">Bank account (ACH)</option>
             <option value="debit">Debit card</option>
@@ -165,15 +165,15 @@ export default function HouseholdForm({ initialHousehold, services, phones, mode
         </label>
 
         <div class="flex flex-col gap-1">
-          <span class="font-medium text-slate-800">Customer status</span>
+          <span class="text-xs font-semibold text-slate-700">Customer status</span>
           <div class="grid grid-cols-2 gap-1" role="group" aria-label="Switching or existing customer">
             <button
               type="button"
               onClick={() => set({ is_port_in: true })}
-              class={`rounded border px-2 py-1.5 text-xs font-medium ${
+              class={`min-h-[40px] rounded-lg border px-2 py-1.5 text-xs font-medium transition-colors sm:min-h-[36px] ${
                 h.is_port_in
                   ? 'border-slate-900 bg-slate-900 text-white'
-                  : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100'
+                  : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50'
               }`}
             >
               Switching
@@ -181,10 +181,10 @@ export default function HouseholdForm({ initialHousehold, services, phones, mode
             <button
               type="button"
               onClick={() => set({ is_port_in: false })}
-              class={`rounded border px-2 py-1.5 text-xs font-medium ${
+              class={`min-h-[40px] rounded-lg border px-2 py-1.5 text-xs font-medium transition-colors sm:min-h-[36px] ${
                 !h.is_port_in
                   ? 'border-slate-900 bg-slate-900 text-white'
-                  : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100'
+                  : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50'
               }`}
             >
               Existing
@@ -193,17 +193,17 @@ export default function HouseholdForm({ initialHousehold, services, phones, mode
         </div>
 
         <div class="flex flex-col gap-1">
-          <span class="font-medium text-slate-800">Horizon (months)</span>
+          <span class="text-xs font-semibold text-slate-700">Horizon (months)</span>
           <div class="flex gap-1">
             {HORIZON_PRESETS.map((mo) => (
               <button
                 key={mo}
                 type="button"
                 onClick={() => set({ horizon_months: mo })}
-                class={`rounded border px-2 py-1.5 text-xs font-medium ${
+                class={`min-h-[40px] flex-1 rounded-lg border px-2 py-1.5 text-xs font-medium transition-colors sm:min-h-[36px] ${
                   h.horizon_months === mo
                     ? 'border-slate-900 bg-slate-900 text-white'
-                    : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100'
+                    : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50'
                 }`}
               >
                 {mo}m
@@ -219,7 +219,7 @@ export default function HouseholdForm({ initialHousehold, services, phones, mode
                 const v = Number((e.currentTarget as HTMLInputElement).value);
                 if (Number.isInteger(v) && v >= 1 && v <= 60) set({ horizon_months: v });
               }}
-              class="w-16 rounded border border-slate-300 bg-white px-2 py-1.5 text-xs"
+              class="min-h-[40px] w-16 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-base sm:min-h-[36px] sm:text-xs"
             />
           </div>
         </div>
@@ -234,10 +234,10 @@ export default function HouseholdForm({ initialHousehold, services, phones, mode
           <button
             type="button"
             onClick={() => set({ tax_mode: 'state_local' })}
-            class={`rounded border px-2 py-0.5 text-xs font-medium ${
+            class={`min-h-[34px] rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
               h.tax_mode === 'state_local'
                 ? 'border-slate-900 bg-slate-900 text-white'
-                : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
+                : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
             }`}
           >
             State &amp; Local (Default)
@@ -245,10 +245,10 @@ export default function HouseholdForm({ initialHousehold, services, phones, mode
           <button
             type="button"
             onClick={() => set({ tax_mode: 'combined' })}
-            class={`rounded border px-2 py-0.5 text-xs font-medium ${
+            class={`min-h-[34px] rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
               h.tax_mode === 'combined'
                 ? 'border-slate-900 bg-slate-900 text-white'
-                : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
+                : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
             }`}
           >
             Combined (+14.39% Fed USF)
@@ -257,13 +257,13 @@ export default function HouseholdForm({ initialHousehold, services, phones, mode
       </div>
 
       {/* Row 2: Existing Postpaid "Stay vs. Leave" Baseline */}
-      <div class="rounded border border-slate-200 bg-white p-3">
+      <div class="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="text-xs font-semibold uppercase tracking-wide text-slate-700">
             Stay vs. Leave Baseline (Optional)
           </span>
           {serviceBaseline !== null && (
-            <span class="rounded bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-800">
+            <span class="rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-800 ring-1 ring-emerald-200/70">
               Current service-only baseline: {usd(serviceBaseline)}/mo ({usd(serviceBaseline * h.horizon_months)} / {h.horizon_months} mo)
             </span>
           )}
@@ -278,7 +278,7 @@ export default function HouseholdForm({ initialHousehold, services, phones, mode
               placeholder="e.g. 165"
               value={h.current_bill ?? ''}
               onInput={(e) => set({ current_bill: parseMoneyInput((e.currentTarget as HTMLInputElement).value) })}
-              class="rounded border border-slate-300 px-2.5 py-1.5"
+              class="min-h-[40px] rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-base sm:min-h-[36px] sm:text-sm"
             />
           </label>
           <label class="flex flex-col gap-1">
@@ -294,7 +294,7 @@ export default function HouseholdForm({ initialHousehold, services, phones, mode
               onInput={(e) =>
                 set({ current_device_installments: parseMoneyInput((e.currentTarget as HTMLInputElement).value) ?? 0 })
               }
-              class="rounded border border-slate-300 px-2.5 py-1.5"
+              class="min-h-[40px] rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-base sm:min-h-[36px] sm:text-sm"
             />
           </label>
         </div>

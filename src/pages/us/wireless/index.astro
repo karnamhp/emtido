@@ -6,10 +6,22 @@ import { islandProps } from '../../../lib/page-props';
 const p = islandProps();
 ---
 <BaseLayout title="US wireless plans ranked by total cost">
-  <h1 class="text-2xl font-semibold">Wireless plans ranked by total cost</h1>
-  <p class="mt-2 text-sm text-slate-600">Figures are computed live in your browser from source-linked data. See <a class="underline" href="/methodology/">methodology</a>.</p>
-  <div class="mt-6"><HouseholdForm client:load initialHousehold={p.initialHousehold} services={p.services} phones={p.phones} /></div>
-  <div class="mt-6">
+  <div class="mb-5">
+    <nav aria-label="Breadcrumb" class="mb-1.5 text-xs text-slate-500">
+      <a href="/" class="hover:text-slate-900 hover:underline">Home</a>
+      <span class="mx-1.5">/</span>
+      <span class="text-slate-700">Mobile Plans · True 24-Month Cost X-Ray</span>
+    </nav>
+    <h1 class="text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">
+      Wireless plans ranked by true total cost
+    </h1>
+    <p class="mt-1.5 max-w-2xl text-sm text-slate-600">
+      Every figure is computed live in your browser from verified FCC Broadband Labels and 51-state tax tables. See{' '}
+      <a class="font-medium text-slate-900 underline" href="/methodology/">methodology</a>.
+    </p>
+  </div>
+  <div class="mt-4"><HouseholdForm client:load initialHousehold={p.initialHousehold} services={p.services} phones={p.phones} /></div>
+  <div class="mt-5">
     <EngineTable client:load plans={p.plans} perkCatalog={p.perkCatalog} taxStates={p.taxStates} phones={p.phones} initialHousehold={p.initialHousehold} ssrNow={p.ssrNow} />
   </div>
 </BaseLayout>
