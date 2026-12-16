@@ -1,6 +1,18 @@
 @import "tailwindcss";
 
 @layer base {
+  :root {
+    --emtido-pine: #0F3D3E;
+    --emtido-pine-mid: #1B5A56;
+    --emtido-cream: #FAF7EE;
+    --emtido-sand: #E5DFCF;
+    --emtido-mint: #D4F3DF;
+    --emtido-mint-soft: #E8F8EE;
+    --emtido-marigold: #F9CC56;
+    --emtido-coral: #E85D4A;
+    --emtido-sage: #4B6B65;
+  }
+
   html {
     scroll-behavior: smooth;
     -webkit-tap-highlight-color: transparent;
@@ -8,7 +20,13 @@
 
   body {
     overflow-x: hidden;
+    background-color: var(--emtido-cream);
+    color: var(--emtido-pine);
   }
+}
+
+.font-display {
+  font-family: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', serif;
 }
 
 /* Clean horizontal pill scrollers on mobile without ugly scrollbars */

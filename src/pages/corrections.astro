@@ -2,18 +2,16 @@
 import LegalLayout from '../layouts/LegalLayout.astro';
 ---
 
-<LegalLayout title="Corrections" updated="2026-12-12">
+<LegalLayout title="Corrections" updated="2026-12-16">
   <p>
     Carriers change prices, fees, and promotions often, and we will sometimes get something wrong. When we
-    do, we fix it in public. Anyone can report an error, carriers included, and every report is judged on
-    its evidence.
+    do, we fix it openly and log the change here. Anyone can report an error, carriers included, and every
+    report is judged on its evidence.
   </p>
 
   <h2>How to report an error</h2>
   <p>
-    Email <a href="mailto:hello@emtido.com">hello@emtido.com</a>, or open an issue at
-    <a href="https://github.com/karnamhp/emtido/issues">github.com/karnamhp/emtido/issues</a>. Please
-    include:
+    Email <a href="mailto:hello@emtido.com">hello@emtido.com</a> and please include:
   </p>
   <ul>
     <li>The carrier and plan name</li>
@@ -31,25 +29,25 @@ import LegalLayout from '../layouts/LegalLayout.astro';
   <ol>
     <li>We re-check the figure against the official carrier page or Broadband Label.</li>
     <li>
-      If we got it wrong, we fix the data in Git. Every change is visible in the repository’s public commit
-      history, with the date and what changed.
+      If we got it wrong, we update our verified dataset, refresh the plan’s verification date, and record
+      material fixes in the Corrections Log below.
     </li>
-    <li>We reply to let you know the outcome, by email or on the issue.</li>
+    <li>We reply by email to let you know the outcome.</li>
   </ol>
   <p>We aim to review every report within 3 to 5 business days.</p>
 
   <h2>Published studies are never silently edited</h2>
   <p>
-    Our Flagship Study snapshots, stored in <code>data/us/snapshots/</code>, are frozen when published and
-    are never changed afterward. When live prices later differ from a study, the study page shows a banner
-    (the <code>StudyDiffBanner</code> component) listing what has changed since publication. That way you
-    can always see both what we published and what is true now.
+    Our published Flagship Study snapshots are frozen on publication and are never silently altered afterward.
+    When live carrier prices later differ from a study, the study page displays a live comparison banner
+    listing what has changed since publication. That way you can always see both what we published and what
+    is true now.
   </p>
 
   <h2>Corrections Log</h2>
   <p>
     Errors we correct in published content are listed here with the date, what was wrong, and what we
-    changed. Routine price updates are tracked in the commit history.
+    changed. Routine carrier price updates refresh each plan’s visible “verified” date across the site.
   </p>
   <p><em>No published corrections yet.</em></p>
 </LegalLayout>
