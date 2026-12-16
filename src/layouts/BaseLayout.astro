@@ -4,8 +4,13 @@ import '../styles/global.css';
 interface Props {
   title: string;
   description?: string;
+  noindex?: boolean;
 }
-const { title, description = 'Deterministic, source-linked US wireless plan cost comparisons.' } = Astro.props;
+const {
+  title,
+  description = 'Deterministic, source-linked US wireless plan cost comparisons.',
+  noindex = false,
+} = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const gscVerification = import.meta.env.PUBLIC_GSC_VERIFICATION;
 ---
@@ -16,6 +21,7 @@ const gscVerification = import.meta.env.PUBLIC_GSC_VERIFICATION;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title} · Emtido</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonical} />
     {gscVerification && <meta name="google-site-verification" content={gscVerification} />}
   </head>

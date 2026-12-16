@@ -12,7 +12,7 @@ export function getStaticPaths() {
 const { snapshot } = Astro.props as { snapshot: StudySnapshot };
 const p = islandProps();
 ---
-<BaseLayout title={snapshot.title}>
+<BaseLayout title={snapshot.title} noindex={Boolean(snapshot.example)}>
   <h1 class="text-2xl font-semibold">{snapshot.title}</h1>
   <div class="mt-4">
     <StudyDiffBanner client:load snapshot={snapshot} plans={p.plans} phones={p.phones} perkCatalog={p.perkCatalog} taxStates={p.taxStates} ssrNow={p.ssrNow} />
