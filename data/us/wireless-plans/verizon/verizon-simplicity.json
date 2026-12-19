@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "plan_type": "postpaid",
-  "verified_at": "2026-12-13",
+  "verified_at": "2026-12-18",
   "lines": {
     "min": 1,
     "max": 4
@@ -45,8 +45,8 @@
     "3": 155,
     "4": 200
   },
-  "high_speed_data_gb": 500,
-  "priority_data_gb": 500,
+  "high_speed_data_gb": "unlimited",
+  "priority_data_gb": "unlimited",
   "hotspot_high_speed_gb": 10,
-  "hotspot_throttled_kbps": null
+  "hotspot_throttled_kbps": 1000
 }

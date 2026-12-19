@@ -8,7 +8,7 @@
   "host_network": "tmobile",
   "source_url": "https://tello.com/buy/custom_plans",
   "fcc_label_url": "https://tello.com/broadband_facts/M00245106460000000000018E7",
-  "verified_at": "2026-12-12",
+  "verified_at": "2026-12-18",
   "lines": {
     "min": 1,
     "max": 4
@@ -48,5 +48,5 @@
   "hotspot_high_speed_gb": 10,
   "hotspot_throttled_kbps": null,
   "perks": [],
-  "offer_ends_at": "2026-12-17T23:59:59-05:00"
+  "offer_ends_at": "2026-12-28T23:59:59-05:00"
 }
