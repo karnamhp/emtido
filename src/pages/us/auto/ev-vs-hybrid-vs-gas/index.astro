@@ -1,0 +1,271 @@
+---
+import GuideLayout from '../../../../layouts/GuideLayout.astro';
+import AutoFiveYearTcoCalculator from '../../../../components/calculators/AutoFiveYearTcoCalculator';
+import StateAutoTaxHubTable from '../../../../components/calculators/StateAutoTaxHubTable';
+import { autoIslandProps } from '../../../../lib/page-props';
+
+const p = autoIslandProps();
+const related = [
+  { href: '/us/auto/trade-in-tax-credit-states/', label: 'Auto sales tax, trade-in credits and doc-fee caps by state' },
+  { href: '/us/auto/0-apr-vs-cash-rebate/', label: '0% APR vs. cash rebate: when the rebate actually wins' },
+  { href: '/us/auto/', label: 'Full 5-year EV vs. Hybrid vs. Gas calculator' },
+];
+---
+<GuideLayout
+  title="EV vs. Hybrid vs. Gas 5-Year True Cost by State | Emtido"
+  description="Compare EV, hybrid and gas five-year ownership costs with charging losses, public fast charging, state EV registration fees, insurance and maintenance."
+  h1="EV vs. Hybrid vs. Gas 5-Year True Cost: Why State Fees & Home Charging Decide the Winner"
+  subtitle="Sticker price and fuel economy rarely tell the whole story. Compare all three powertrains in your own state, with charging losses, public fast charging and annual registration surcharges included."
+  related={related}
+  breadcrumbLabel="Auto & EV"
+  breadcrumbHref="/us/auto/"
+  badgeLabel="51-state EIA, AAA & DMV data"
+>
+
+  <p>
+    Fuel savings are the headline in every EV-versus-gas argument, and they're real. But fuel is only one of nine costs
+    that decide what a car costs you over five years, and two of the others, where you charge and what your state
+    charges you to register an electric or hybrid car, swing the result more than most buyers expect. The same two cars
+    can trade places when you move from one state to the next, or from a house with a garage to an apartment.
+  </p>
+  <p>
+    The calculator below compares vehicles in the same segment using your state's tax, fee and energy data. Change the
+    state, your annual miles or how much of your charging happens at home, and watch the ranking and break-even month
+    move.
+  </p>
+
+  <h2>Compare your shortlist</h2>
+  <div class="my-6">
+    <AutoFiveYearTcoCalculator
+      client:load
+      vehicles={p.vehicles}
+      stateRules={p.stateRules}
+      energyRates={p.energyRates}
+      stateNames={p.stateNames}
+      sourceUrl={p.stateRulesSourceUrl}
+      verifiedAt={p.energyVerifiedAt}
+      initialState={{ ...p.initialState, vehicle_ids: ['honda-cr-v-gas', 'toyota-rav4-hybrid', 'hyundai-ioniq-5'] }}
+    />
+  </div>
+
+  <h2>What "true cost" includes</h2>
+  <p>Emtido adds up every cost that differs between powertrains, then subtracts what the car is worth when you sell:</p>
+  <ul>
+    <li><strong>Depreciation:</strong> what you pay for the car minus its expected market value at the end.</li>
+    <li><strong>Taxes and fees:</strong> sales tax, the dealer's doc fee and first-year title and registration.</li>
+    <li><strong>Financing interest:</strong> on the down payment and term you choose.</li>
+    <li><strong>Energy:</strong> gasoline, electricity or, for plug-in hybrids, a blend of both.</li>
+    <li><strong>State registration surcharges:</strong> the extra yearly fee many states charge EVs and hybrids.</li>
+    <li><strong>Maintenance and repairs,</strong> including tires.</li>
+    <li><strong>Insurance,</strong> from a baseline you can replace with your own quote.</li>
+    <li><strong>A home charger,</strong> for EVs, if you charge at home.</li>
+    <li><strong>Any purchase credit</strong> you've confirmed you qualify for.</li>
+  </ul>
+  <p>
+    A higher purchase price raises more than depreciation. It also raises sales tax, the amount financed and, often,
+    insurance. That's why a comparison built only on fuel costs tends to flatter the more expensive car.
+  </p>
+
+  <h2>Home charging vs. public fast charging</h2>
+  <p>
+    Where you charge is the single biggest lever on an EV's running cost. Charging at home is billed at your
+    residential electricity rate. Public DC fast charging is a retail service that bundles the electricity with the
+    cost of the station, demand charges and the operator's margin, so its price per kilowatt-hour is usually several
+    times what you pay at home.
+  </p>
+  <p>Three consequences follow:</p>
+  <ul>
+    <li>
+      <strong>Your home-charging share matters more than your car's efficiency.</strong> An efficient EV charged
+      mostly at fast chargers can cost more to fuel than a hybrid. The same EV charged overnight in the garage usually
+      costs far less.
+    </li>
+    <li>
+      <strong>Renters and street parkers should be honest about the mix.</strong> If you can't install a charger, set
+      the home share to what you'll really manage, such as workplace charging or occasional access, and the rest goes
+      to public fast-charging rates.
+    </li>
+    <li>
+      <strong>Some stations bill by the minute, not by the kilowatt-hour.</strong> Where that applies, convert your
+      typical session cost to a per-kilowatt-hour price before you enter it, or your estimate will be off.
+    </li>
+  </ul>
+  <p>
+    Emtido also adds a one-time Level 2 charger installation for EVs whenever any home charging is assumed. Set it to
+    zero if you already have a suitable outlet or charger, or replace it with an electrician's quote.
+  </p>
+
+  <h2>The charging-loss question, answered precisely</h2>
+  <p>
+    Charging a battery isn't perfectly efficient. Some energy is lost as heat in the charger, the cables and the
+    battery itself, so the car stores less than the wall delivers. Many calculators therefore add a fixed charging-loss
+    penalty on top of the car's rated consumption.
+  </p>
+  <p>
+    That usually counts the loss twice. The EPA measures an electric car's energy use from the wall outlet, not from
+    the battery, and states that its electric efficiency ratings include charging losses. The kilowatt-hours per 100
+    miles figure on the window sticker is derived from that same measurement. If you multiply the sticker figure by
+    your home electricity rate, you have already paid for typical charging losses.
+  </p>
+  <p>
+    There are situations where real-world losses run higher than the test, such as slow charging from a standard
+    household outlet, heavy cabin or battery preheating while plugged in during winter, or a charger that's older or
+    poorly installed. For those cases Emtido exposes extra charging loss as an adjustable setting, so you can add a
+    margin deliberately rather than having one silently baked in.
+  </p>
+  <p>
+    Public fast chargers meter the energy they deliver, and you pay for what the meter reads, so the per-kilowatt-hour
+    price you enter for fast charging is applied directly.
+  </p>
+
+  <h2>State EV and hybrid fees: the cost that compounds</h2>
+  <p>
+    Gas taxes pay for roads, and electric cars buy little or no gasoline. To make up the difference, many states charge
+    an extra annual registration fee for battery-electric cars, and a growing number also charge plug-in hybrids and
+    even conventional hybrids. The design varies widely:
+  </p>
+  <ul>
+    <li>Some fees are flat; others rise with vehicle weight or are tied to fuel efficiency.</li>
+    <li>Several are indexed to inflation or construction costs and change every year.</li>
+    <li>Some states are replacing flat fees with per-mile road usage charges, or letting owners choose between them.</li>
+    <li>Some states charge nothing extra at all.</li>
+  </ul>
+  <p>
+    Because the fee repeats every year, it compounds across a five-year comparison and can wipe out a meaningful share of
+    an EV's fuel savings in a high-fee, cheap-gas state. The table below lists each state's current surcharges for EVs,
+    plug-in hybrids and hybrids, with the source and verification date.
+  </p>
+  <div class="my-6">
+    <StateAutoTaxHubTable
+      client:load
+      rules={p.stateRules}
+      energy={p.energyRates}
+      stateNames={p.stateNames}
+      sourceUrl={p.stateRulesSourceUrl}
+      verifiedAt={p.stateRulesVerifiedAt}
+    />
+  </div>
+
+  <h2>Insurance and tires: the trade-offs that cut against EVs</h2>
+  <p>
+    <strong>Insurance</strong> on an EV is often higher than on a comparable gas car, because repair costs, parts and
+    battery damage risk are priced in. The gap varies a lot by model, insurer and driver, so treat any average as a
+    placeholder. A real quote for each car on your shortlist is the most valuable number you can enter, and it takes a
+    few minutes online.
+  </p>
+  <p>
+    <strong>Tires</strong> tend to wear faster on EVs, which are heavier than comparable gas cars and deliver strong
+    torque from a standstill. Many EVs also ship on tires designed for low rolling resistance and low noise, which can
+    cost more to replace. Emtido folds tires into each vehicle's maintenance and repair estimate.
+  </p>
+  <p>
+    <strong>Maintenance</strong> runs the other way. EVs skip oil changes, spark plugs and many fluid services, and both
+    EVs and hybrids use regenerative braking, which typically extends brake life. Hybrids still need engine maintenance
+    but often have the lowest combined running costs in stop-and-go driving.
+  </p>
+
+  <h2>Hybrids and plug-in hybrids: the middle path</h2>
+  <p>
+    A conventional hybrid needs no charger and no change in habits, and in many states it pays a small surcharge or
+    none. Its fuel savings are largest in city driving, where regenerative braking recovers the most energy.
+  </p>
+  <p>
+    A plug-in hybrid's cost depends almost entirely on how often you plug it in. Emtido splits its miles between
+    electricity and gasoline using an electric-share setting. If you rarely charge, set that share low: an unplugged
+    plug-in hybrid is a heavier, pricier hybrid.
+  </p>
+
+  <h2>Why the break-even month moves so much by state</h2>
+  <p>
+    Electric cars usually cost more up front and less to run, so their cumulative cost starts higher and the gap closes
+    over time. The break-even month is when the EV's running total drops to the cheapest gas car's and stays there.
+    Several state-level factors move it:
+  </p>
+  <ul>
+    <li>
+      <strong>Electricity and gasoline prices.</strong> Cheap power and expensive gasoline pull break-even earlier; the
+      reverse pushes it later or past the five-year window.
+    </li>
+    <li><strong>The EV and hybrid surcharge,</strong> charged every year of ownership.</li>
+    <li>
+      <strong>Sales tax on a higher price.</strong> The extra purchase price is taxed on day one, which raises the
+      starting gap. States with a dollar cap on vehicle tax shrink that penalty.
+    </li>
+    <li>
+      <strong>Trade-in tax credit.</strong> Where a trade-in reduces taxable price, the tax penalty on a pricier car is
+      smaller.
+    </li>
+    <li>
+      <strong>Your miles.</strong> Energy savings scale with distance, while fees, insurance and depreciation mostly
+      don't. Low-mileage drivers may never reach break-even within five years.
+    </li>
+  </ul>
+  <p>
+    Purchase incentives change often and depend on income, price caps, where the car was built and how you buy it.
+    Emtido assumes no purchase credit by default. Enter one only after you've confirmed you qualify for it on the date
+    you'll take delivery.
+  </p>
+
+  <blockquote>
+    <p class="font-semibold text-slate-900">3 mistakes other calculators make</p>
+    <ol class="mt-2">
+      <li>
+        <strong>Counting charging losses twice.</strong> EPA electric ratings are measured at the wall and already
+        include typical charging losses. Adding a fixed loss on top overstates every EV's energy cost. Emtido leaves
+        extra loss as an explicit, adjustable setting.
+      </li>
+      <li>
+        <strong>Assuming every kilowatt-hour costs the home rate.</strong> Public fast charging costs several times more
+        per kilowatt-hour. Emtido splits charging between home and public rates by the share you enter, and adds the home
+        charger.
+      </li>
+      <li>
+        <strong>Leaving out state EV and hybrid surcharges.</strong> A yearly registration fee compounds over five years
+        and varies widely by state. Emtido applies your state's current EV, plug-in hybrid and hybrid fees, with the
+        source shown.
+      </li>
+    </ol>
+  </blockquote>
+
+  <h2>Frequently Asked Questions</h2>
+  <div class="space-y-4">
+    <div>
+      <h3>Does the EPA efficiency rating include charging losses?</h3>
+      <p>
+        Yes. The EPA measures electric efficiency from the wall outlet and says its ratings include charging losses, so
+        the kilowatt-hours per 100 miles on the sticker already reflects typical losses. Add extra loss only for
+        unusual setups, such as slow charging from a standard outlet.
+      </p>
+    </div>
+    <div>
+      <h3>Is an EV still worth it if I can't charge at home?</h3>
+      <p>
+        It can be, but the math changes. Public fast-charging prices narrow or erase the fuel savings, so the result
+        depends on your state's charging prices, gasoline prices and EV fee. Set your home-charging share to what you can
+        realistically manage and compare.
+      </p>
+    </div>
+    <div>
+      <h3>Why does my state charge more to register an EV?</h3>
+      <p>
+        Most states fund roads partly through gasoline taxes, which EV drivers don't pay. The surcharge is meant to
+        replace that revenue. Amounts and structures vary, and several states adjust them every year.
+      </p>
+    </div>
+    <div>
+      <h3>Are EVs more expensive to insure?</h3>
+      <p>
+        Often, but not always. Repair and battery costs push premiums up for many models, and the gap differs by insurer
+        and driver. Enter a real quote for each vehicle to replace Emtido's baseline.
+      </p>
+    </div>
+    <div>
+      <h3>Does Emtido include the federal EV tax credit?</h3>
+      <p>
+        Not by default. Incentives change and depend on your situation, so Emtido assumes none and lets you enter a
+        credit you've confirmed. That keeps an expired or ineligible incentive from tilting the ranking.
+      </p>
+    </div>
+  </div>
+
+</GuideLayout>

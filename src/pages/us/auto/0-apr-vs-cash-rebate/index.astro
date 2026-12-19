@@ -1,0 +1,286 @@
+---
+import GuideLayout from '../../../../layouts/GuideLayout.astro';
+import AutoAcquisitionCalculator from '../../../../components/calculators/AutoAcquisitionCalculator';
+import AutoOtdCalculator from '../../../../components/calculators/AutoOtdCalculator';
+import { autoIslandProps } from '../../../../lib/page-props';
+
+const p = autoIslandProps();
+const related = [
+  { href: '/us/auto/trade-in-tax-credit-states/', label: 'Auto sales tax, trade-in credits and doc-fee caps by state' },
+  { href: '/us/auto/ev-vs-hybrid-vs-gas/', label: 'EV vs. hybrid vs. gas: five-year true cost by state' },
+  { href: '/us/auto/lease-vs-buy/', label: 'Interactive Cash vs. Finance vs. Lease calculator' },
+];
+---
+<GuideLayout
+  title="0% APR vs. Cash Rebate: When Taking the Rebate Wins | Emtido"
+  description="How to compare a promotional APR against a cash rebate: loan amortization, opportunity cost, taxable rebates and the refinance path, with a live calculator."
+  h1="0% APR vs. Cash Rebate: When Taking the Rebate Actually Wins"
+  subtitle="Two financing offers on the same car are rarely interchangeable. Compare total cost on the same horizon, including what your cash could earn and how your state taxes the rebate."
+  related={related}
+  breadcrumbLabel="Auto & EV"
+  breadcrumbHref="/us/auto/"
+  badgeLabel="51-state DMV & tax rules"
+>
+
+  <p>
+    Manufacturers often advertise two incentives on the same car and make you choose: a zero-interest promotional loan
+    through their own finance arm, or a cash rebate that you only get if you finance elsewhere or pay cash. The
+    advertisement makes both sound like free money. Only one of them is worth more to you, and which one depends on
+    four things the ad never mentions: how much you finance, for how long, what your cash could earn instead, and how
+    your state taxes a rebate.
+  </p>
+  <p>
+    This guide walks through each of those levers. The calculators between sections use your own numbers and recompute
+    in your browser, so the figures never go stale.
+  </p>
+
+  <h2>Run your offer first</h2>
+  <div class="my-6">
+    <AutoAcquisitionCalculator
+      client:load
+      stateRules={p.stateRules}
+      stateNames={p.stateNames}
+      sourceUrl={p.stateRulesSourceUrl}
+      verifiedAt={p.stateRulesVerifiedAt}
+      initialState={p.initialState}
+    />
+  </div>
+
+  <p>
+    The row to watch is the break-even rebate. It is the smallest rebate at which "take the rebate and finance at a
+    normal rate" costs no more than the promo loan, after interest, tax and the opportunity cost of your cash. If the
+    dealer's actual rebate is larger than that figure, the rebate wins for your inputs. If it is smaller, the promo wins.
+  </p>
+
+  <h2>How a car loan really charges interest</h2>
+  <p>
+    Every standard car loan is amortized: your payment stays level, but the split inside it changes month by month.
+    Interest is charged on the balance you still owe, so early payments are mostly interest and later payments are
+    mostly principal. Two consequences matter for this decision.
+  </p>
+  <ul>
+    <li>
+      <strong>Total interest grows faster than the term.</strong> Stretching a loan from four years to six doesn't add
+      a little interest; it keeps a larger balance outstanding for longer, and you pay interest on all of it.
+    </li>
+    <li>
+      <strong>Paying a loan off early cuts interest sharply.</strong> Because interest is front-loaded on the balance,
+      every extra dollar of principal paid early removes all the interest that dollar would have carried for the rest
+      of the term. This is why the refinance and early-payoff plays below can change the answer.
+    </li>
+  </ul>
+  <p>
+    A zero-interest promo has no amortization effect at all: every payment is principal. The real comparison is
+    therefore simple to state: does the rebate shrink your loan by more than the interest you'd pay on the smaller
+    loan at a normal rate?
+  </p>
+  <div class="my-5 rounded-2xl border border-[#E5DFCF] bg-[#FAF7EE] px-4 py-3 text-xs text-[#0F3D3E]">
+    <strong>Try a quick test above:</strong> raise the <em>HYSA / Opportunity Rate</em> slider or shorten the horizon to watch the exact dollar break-even between the cash rebate and promo APR shift live.
+  </div>
+
+  <h2>The term catch on promo financing</h2>
+  <p>
+    Zero-interest offers are frequently limited to shorter terms than a regular loan, and usually to buyers with
+    top-tier credit. A shorter term means a noticeably higher monthly payment, even though no interest is charged. If
+    that payment would strain your budget, the promo's apparent savings can come with a real cost: less cash cushion
+    every month. Emtido flags when the promo term is shorter than the standard term you entered, and compares both paths
+    over the same horizon so a shorter loan isn't mistaken for a cheaper one.
+  </p>
+
+  <h2>The opportunity cost of your cash</h2>
+  <p>
+    Money you don't hand to a lender can keep earning interest in a savings account, a money market fund or an
+    investment. That is the opportunity cost of cash, and it cuts both ways in this decision:
+  </p>
+  <ul>
+    <li>
+      <strong>With the promo,</strong> you keep more cash in your own account for longer, because you're spreading a
+      larger balance over the term at no interest. Your savings keep compounding in the meantime.
+    </li>
+    <li>
+      <strong>With the rebate,</strong> you owe less overall, but the interest you pay on the smaller loan is itself
+      cash that leaves your account each month and stops earning.
+    </li>
+    <li>
+      <strong>Paying cash with the rebate</strong> avoids all interest but moves the largest amount out of savings on
+      day one, so it carries the largest opportunity cost.
+    </li>
+  </ul>
+  <p>
+    Emtido applies the same opportunity rate to every dollar on every path, from signing day to the end of the horizon,
+    and then subtracts the car's value at that point. A calculator that counts the interest you pay but ignores what
+    your kept cash earns will always overstate the rebate.
+  </p>
+  <p>
+    Enter the rate you would realistically earn after tax, not a best-case market return. Interest from a savings
+    account is usually taxable income, and investment returns aren't guaranteed over a few years. A conservative
+    after-tax figure keeps the comparison honest.
+  </p>
+
+  <h2>Sales tax: the rebate may not shrink your tax bill</h2>
+  <p>
+    In many states, sales tax on a car is calculated on the price before a manufacturer's rebate, because the rebate
+    is treated as a payment from the manufacturer rather than a lower price from the seller. Some states let a rebate
+    reduce the taxable price only when it's assigned to the dealer and applied at the time of sale, and dealer discounts
+    generally do reduce the taxable price. The difference matters here: if your state taxes the pre-rebate price, the
+    rebate saves you its face value and nothing more on tax, which narrows its edge over the promo.
+  </p>
+  <p>
+    Emtido's out-the-door calculator defaults to the conservative assumption that the rebate does not reduce taxable
+    price. Switch it on only if your state's rules and your purchase contract confirm it.
+  </p>
+  <div class="my-6">
+    <AutoOtdCalculator
+      client:load
+      stateRules={p.stateRules}
+      stateNames={p.stateNames}
+      sourceUrl={p.stateRulesSourceUrl}
+      verifiedAt={p.stateRulesVerifiedAt}
+      initialState={p.initialState}
+    />
+  </div>
+
+  <h2>The refinance play</h2>
+  <p>
+    Some buyers try to get the best of both offers: take the cash rebate, accept a normal-rate loan to qualify for it,
+    then lower the cost of that loan afterwards. There are two versions.
+  </p>
+  <ol>
+    <li>
+      <strong>Refinance.</strong> Take the rebate with the dealer's financing or your own lender's, then refinance
+      with a credit union or bank at a lower rate once the title and first payments are processed.
+    </li>
+    <li>
+      <strong>Pay it down fast.</strong> Take the rebate and use savings to pay the loan down well ahead of schedule.
+      Because interest is front-loaded, early principal payments remove interest quickly.
+    </li>
+  </ol>
+  <p>Before counting on either, check four things in writing:</p>
+  <ul>
+    <li>
+      <strong>Which rebate you're getting.</strong> Some incentives are paid only when you finance through the
+      manufacturer's lender (often called finance cash or bonus cash). Those are not the rebate you forfeit by taking the
+      promo, and they don't belong in this comparison.
+    </li>
+    <li><strong>Prepayment terms.</strong> Confirm the contract carries no prepayment penalty.</li>
+    <li>
+      <strong>What the refinance really costs.</strong> A new loan can bring title and lender fees and a hard credit
+      inquiry. Refinancing into a longer term than you have left can raise total interest even at a lower rate.
+    </li>
+    <li>
+      <strong>Whether a lower rate is realistic.</strong> If your credit qualifies for the promo, you may already be
+      able to get a competitive pre-approval before you shop. Bringing one to the dealership often makes the
+      refinance step unnecessary.
+    </li>
+  </ul>
+  <p>
+    To model the play, enter the refinanced rate as your standard loan rate, or shorten the loan term to the payoff
+    date you can realistically hit, and re-run the comparison above.
+  </p>
+
+  <h2>Why the dealer may steer you one way</h2>
+  <p>
+    A dealership's finance office is paid in ways that can favour one offer over the other, and it is worth knowing
+    how before you sit down.
+  </p>
+  <ul>
+    <li>
+      <strong>Rate markup on standard financing.</strong> When a dealer arranges your loan through a third-party
+      lender, the lender may allow the dealer to set your rate above the rate the lender approved and keep part of the
+      difference. Federal regulators have described this practice, often called dealer reserve, for years. A rebate deal
+      financed at a normal rate leaves room for it.
+    </li>
+    <li>
+      <strong>Flat compensation on promo financing.</strong> Subsidized promo rates from a manufacturer's lender usually
+      can't be marked up, so the dealer's financing income on that deal is typically fixed. That can make the promo less
+      attractive to the finance office, even when it's the better deal for you.
+    </li>
+    <li>
+      <strong>Gross profit elsewhere.</strong> A buyer focused on a headline promo rate or a low monthly payment tends to
+      negotiate less on price, trade-in value and add-ons. Some dealers will steer toward whichever offer keeps the
+      conversation on the payment rather than the price.
+    </li>
+  </ul>
+  <p>
+    The defence is the same either way: negotiate the vehicle price first, as if you were paying cash, then the trade-in,
+    and only then the financing. Ask to see the lender's approved rate on any normal-rate loan. Emtido earns nothing from
+    either offer, so the ranking above reflects only your numbers.
+  </p>
+
+  <h2>What tends to tip the balance</h2>
+  <p>The calculator gives the answer for your inputs. These are the levers that move it most:</p>
+  <ul>
+    <li>
+      <strong>Toward the rebate:</strong> a large rebate relative to the amount you finance, a short loan, a
+      competitive outside rate, a plan to pay the loan off early, and a state that lets the rebate reduce taxable price.
+    </li>
+    <li>
+      <strong>Toward the promo:</strong> a large amount financed over a long term, high prevailing loan rates, savings
+      that earn a solid after-tax return while you keep them, and a state that taxes the pre-rebate price.
+    </li>
+  </ul>
+
+  <blockquote>
+    <p class="font-semibold text-slate-900">3 mistakes other calculators make</p>
+    <ol class="mt-2">
+      <li>
+        <strong>Comparing monthly payments instead of total cost.</strong> A promo loan on a shorter term can show a
+        higher payment and still cost less, and the reverse. Emtido ranks every path by true net cost over the same
+        horizon.
+      </li>
+      <li>
+        <strong>Ignoring the cash you keep.</strong> Counting interest paid on the rebate loan but giving no credit for
+        what your savings earn under the promo tilts every result toward the rebate. Emtido applies one opportunity rate
+        to every path.
+      </li>
+      <li>
+        <strong>Assuming the rebate cuts your sales tax.</strong> In many states tax is charged on the pre-rebate price.
+        Emtido defaults to taxing the pre-rebate price and lets you switch it off only when your state allows.
+      </li>
+    </ol>
+  </blockquote>
+
+  <h2>Frequently Asked Questions</h2>
+  <div class="space-y-4">
+    <div>
+      <h3>Can I get both the zero-interest promo and the cash rebate?</h3>
+      <p>
+        Usually not. Most offers make you choose, and the rebate you give up by taking the promo is sometimes called
+        the cash-in-lieu or non-financing rebate. Some manufacturers stack smaller incentives on top of the promo, so
+        read the offer's fine print and enter only the rebate you'd actually forfeit.
+      </p>
+    </div>
+    <div>
+      <h3>Is the zero-interest offer really free money?</h3>
+      <p>
+        The interest is genuinely zero, but the cost is the rebate you give up, plus any limits on term and credit tier.
+        If the forfeited rebate is worth more than the interest you'd pay on a normal loan, after tax and opportunity cost,
+        the promo is the more expensive choice.
+      </p>
+    </div>
+    <div>
+      <h3>What opportunity rate should I enter?</h3>
+      <p>
+        Use what your cash would realistically earn after tax over the same period, such as your savings account or
+        money market yield. If the money would sit in checking, enter something close to zero.
+      </p>
+    </div>
+    <div>
+      <h3>Does taking the rebate and refinancing later always work?</h3>
+      <p>
+        No. It depends on the rebate not being tied to the manufacturer's lender, the contract having no prepayment
+        penalty, and you qualifying for a lower rate afterwards. Model the refinanced rate in the calculator before you
+        rely on it.
+      </p>
+    </div>
+    <div>
+      <h3>Why does the answer change when I change my state?</h3>
+      <p>
+        States differ in their tax rate, in whether a rebate reduces the taxable price and in whether tax is capped. Each
+        of these changes how much of the rebate you actually keep. Emtido applies your state's rules automatically, with
+        the source and verification date shown on the calculator.
+      </p>
+    </div>
+  </div>
+
+</GuideLayout>
