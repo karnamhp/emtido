@@ -12,9 +12,21 @@ interface Props {
   h1: string;
   subtitle: string;
   related?: readonly RelatedGuide[];
+  breadcrumbLabel?: string;
+  breadcrumbHref?: string;
+  badgeLabel?: string;
 }
 
-const { title, description, h1, subtitle, related = [] } = Astro.props;
+const {
+  title,
+  description,
+  h1,
+  subtitle,
+  related = [],
+  breadcrumbLabel = 'US Wireless',
+  breadcrumbHref = '/us/wireless/',
+  badgeLabel = 'Verified FCC & 51-state tax data',
+} = Astro.props;
 ---
 <BaseLayout title={title} description={description}>
   <article
@@ -24,7 +36,7 @@ const { title, description, h1, subtitle, related = [] } = Astro.props;
       <nav aria-label="Breadcrumb" class="mb-2 text-xs text-[#4B6B65]">
         <a href="/" class="!text-[#4B6B65] hover:!text-[#0F3D3E]">Home</a>
         <span class="mx-1.5">/</span>
-        <a href="/us/wireless/" class="!text-[#4B6B65] hover:!text-[#0F3D3E]">US Wireless</a>
+        <a href={breadcrumbHref} class="!text-[#4B6B65] hover:!text-[#0F3D3E]">{breadcrumbLabel}</a>
         <span class="mx-1.5">/</span>
         <span class="font-medium text-[#0F3D3E]">Guide</span>
       </nav>
@@ -34,7 +46,7 @@ const { title, description, h1, subtitle, related = [] } = Astro.props;
       <div class="mt-4 flex flex-wrap gap-2 text-xs">
         <span class="rounded-full bg-[#D4F3DF] px-3 py-1 font-semibold text-[#0F3D3E]">Commission-blind math</span>
         <span class="rounded-full bg-[#FEF3C7] px-3 py-1 font-semibold text-[#78350F]">Live browser-computed figures</span>
-        <span class="rounded-full bg-[#FAF7EE] px-3 py-1 font-medium text-[#4B6B65] ring-1 ring-[#E5DFCF]">Verified FCC &amp; 51-state tax data</span>
+        <span class="rounded-full bg-[#FAF7EE] px-3 py-1 font-medium text-[#4B6B65] ring-1 ring-[#E5DFCF]">{badgeLabel}</span>
       </div>
     </header>
 

@@ -31,6 +31,14 @@ const WIRELESS_TOOLS: readonly VerticalTool[] = [
   { label: 'Compare Guides', href: '/us/wireless/compare/t-mobile-t-mix-vs-mvnos/', matchPrefix: '/us/wireless/compare/' },
 ];
 
+const AUTO_TOOLS: readonly VerticalTool[] = [
+  { label: '5-Yr EV vs. Gas', href: '/us/auto/', matchPrefix: '/us/auto/', exact: true },
+  { label: 'OTD & Tax X-Ray', href: '/us/auto/out-the-door/', matchPrefix: '/us/auto/out-the-door/' },
+  { label: '0% APR vs. Rebate', href: '/us/auto/lease-vs-buy/', matchPrefix: '/us/auto/lease-vs-buy/' },
+  { label: '50-State Auto Taxes', href: '/us/auto/state-taxes/', matchPrefix: '/us/auto/state-taxes/' },
+  { label: 'Auto Guides', href: '/us/auto/0-apr-vs-cash-rebate/', matchPrefix: '/us/auto/0-apr-vs-cash-rebate/' },
+];
+
 export const LIVE_VERTICALS: readonly LiveVertical[] = [
   {
     id: 'wireless',
@@ -48,9 +56,20 @@ export const LIVE_VERTICALS: readonly LiveVertical[] = [
     matchPrefix: '/us/wireless/free-phone-calculator/',
     tools: WIRELESS_TOOLS,
   },
+  {
+    id: 'auto',
+    label: 'Auto & EV',
+    shortLabel: 'Auto',
+    href: '/us/auto/',
+    matchPrefix: '/us/auto/',
+    tools: AUTO_TOOLS,
+  },
 ];
 
 export function activeVerticalFor(pathname: string): LiveVertical | null {
+  if (pathname.startsWith('/us/auto')) {
+    return LIVE_VERTICALS.find((v) => v.id === 'auto') ?? null;
+  }
   if (pathname.startsWith('/us/wireless/free-phone-calculator')) {
     return LIVE_VERTICALS.find((v) => v.id === 'phones') ?? null;
   }

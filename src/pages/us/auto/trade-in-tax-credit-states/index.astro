@@ -1,0 +1,279 @@
+---
+import GuideLayout from '../../../../layouts/GuideLayout.astro';
+import StateAutoTaxHubTable from '../../../../components/calculators/StateAutoTaxHubTable';
+import AutoOtdCalculator from '../../../../components/calculators/AutoOtdCalculator';
+import { autoIslandProps } from '../../../../lib/page-props';
+
+const p = autoIslandProps();
+const related = [
+  { href: '/us/auto/0-apr-vs-cash-rebate/', label: '0% APR vs. cash rebate: when the rebate actually wins' },
+  { href: '/us/auto/ev-vs-hybrid-vs-gas/', label: 'EV vs. hybrid vs. gas: five-year true cost by state' },
+  { href: '/us/auto/out-the-door/', label: 'Interactive Out-the-Door price calculator' },
+];
+---
+<GuideLayout
+  title="50-State Auto Sales Tax, Trade-In Credit & Doc-Fee Caps | Emtido"
+  description="How every US state and DC handles vehicle sales tax, trade-in tax credits, statutory dealer doc-fee caps, taxable rebates and special tax caps."
+  h1="50-State Auto Sales Tax, Trade-In Tax Credit & Doc-Fee Caps Explained"
+  subtitle="The same car at the same negotiated price can cost far more at signing in one state than another. See your state's tax rule, trade-in credit and doc-fee cap side by side."
+  related={related}
+  breadcrumbLabel="Auto & EV"
+  breadcrumbHref="/us/auto/"
+  badgeLabel="51-state statutory tax & doc-fee data"
+>
+
+  <p>
+    Two buyers can pay the same negotiated price for the same car and walk out with very different out-the-door totals,
+    purely because of where they register it. The state decides the tax rate, whether local tax is added, whether your
+    trade-in reduces the taxable price, whether a manufacturer's rebate is taxed, and whether the dealer's documentation
+    fee has a legal ceiling. None of that shows up on the window sticker.
+  </p>
+  <p>
+    The table below summarizes each state's rules, with the source and verification date for every row. The rest of this
+    guide explains what each column means for your deal.
+  </p>
+
+  <h2>Find your state</h2>
+  <div class="my-6">
+    <StateAutoTaxHubTable
+      client:load
+      rules={p.stateRules}
+      energy={p.energyRates}
+      stateNames={p.stateNames}
+      sourceUrl={p.stateRulesSourceUrl}
+      verifiedAt={p.stateRulesVerifiedAt}
+    />
+  </div>
+
+  <h2>How a state taxes a car</h2>
+  <p>
+    Most states charge a percentage tax on the vehicle's taxable price when you buy it or first title it. Several don't
+    call it a sales tax: you'll see titling taxes, excise taxes, highway use taxes, privilege taxes, document fees and,
+    in Georgia, a one-time title ad valorem tax. For the buyer the effect is the same: a one-time charge at purchase,
+    calculated on a price the state defines.
+  </p>
+  <p>Three structural differences change the bill:</p>
+  <ul>
+    <li>
+      <strong>Local add-ons.</strong> Many states let counties and cities add their own rate, usually based on where
+      you register the car rather than where the dealer is. A statewide average is only a starting point, so Emtido lets
+      you enter your exact local rate.
+    </li>
+    <li>
+      <strong>Partial local tax.</strong> A few states apply local tax only to the first slice of a single purchase.
+      Florida, for example, applies its county surtax only to an initial portion of the price.
+    </li>
+    <li>
+      <strong>Caps.</strong> At least one state limits its vehicle tax to a fixed dollar amount, which makes the tax
+      on an expensive car far smaller than a percentage would suggest.
+    </li>
+  </ul>
+
+  <h2>Trade-in tax credit: full, capped or none</h2>
+  <p>
+    When you trade a car in at a dealership, most states tax only the difference between the new car's price and the
+    trade-in allowance. That tax saving is real money, and it belongs in any comparison of trade-in offers. States fall into
+    three groups:
+  </p>
+  <ul>
+    <li>
+      <strong>Full credit:</strong> tax is charged on the price minus the full trade-in allowance. Most states work this
+      way.
+    </li>
+    <li>
+      <strong>Capped credit:</strong> the trade-in reduces the taxable price only up to a dollar limit. Michigan is the
+      current example, with a limit that steps up each year and is scheduled to disappear entirely.
+    </li>
+    <li>
+      <strong>No credit:</strong> tax is charged on the full price regardless of your trade-in. California and Virginia
+      are prominent examples, along with states that levy their charge on the gross price, such as Oregon's privilege tax.
+    </li>
+  </ul>
+  <p>The fine print matters even in full-credit states:</p>
+  <ul>
+    <li>
+      <strong>Same transaction, dealer sale.</strong> The credit usually applies only when the dealer takes the trade
+      as part of the same purchase. Selling your old car privately and then buying generally doesn't qualify, though a
+      few states make limited exceptions.
+    </li>
+    <li>
+      <strong>Your name on the title.</strong> Several states require the trade-in to be titled in the buyer's name, and
+      some exclude leased vehicles or limit the credit to certain kinds of purchases.
+    </li>
+    <li>
+      <strong>Allowance, not equity.</strong> The credit is based on the trade-in allowance, not on what you own
+      outright. If you still owe money on the trade, the payoff doesn't shrink the credit, but rolling negative equity
+      into the new loan adds to what you finance.
+    </li>
+  </ul>
+  <p>
+    The credit also changes the trade-in versus private sale decision. In a full-credit state, the tax you save narrows
+    the gap between a dealer's offer and what a private buyer would pay. In a no-credit state there's no such cushion,
+    so a private sale is more likely to come out ahead.
+  </p>
+  <div class="my-6">
+    <AutoOtdCalculator
+      client:load
+      stateRules={p.stateRules}
+      stateNames={p.stateNames}
+      sourceUrl={p.stateRulesSourceUrl}
+      verifiedAt={p.stateRulesVerifiedAt}
+      initialState={p.initialState}
+    />
+  </div>
+
+  <h2>Are rebates taxed?</h2>
+  <p>
+    Often, yes. In many states sales tax is calculated on the price before a manufacturer's rebate, because the
+    rebate is a payment from the manufacturer rather than a price reduction by the seller. Some states let the rebate
+    reduce the taxable price only when you assign it to the dealer and it's applied at signing. Dealer discounts, by
+    contrast, generally lower the taxable price everywhere because they lower what you actually pay the seller.
+  </p>
+  <p>
+    The difference is easy to miss on a buyer's order where the rebate appears as a line below the price. Emtido taxes
+    the pre-rebate price by default and lets you switch that off once you've confirmed your state's treatment.
+  </p>
+
+  <h2>Doc fees: capped states vs. uncapped states</h2>
+  <p>
+    The documentation fee is the dealer's own charge for processing the sale. It is not a government fee, although it
+    often sits next to them on the paperwork. States handle it in several ways:
+  </p>
+  <ul>
+    <li>
+      <strong>A fixed statutory cap.</strong> The dealer can't charge more than a set amount, sometimes with a higher
+      ceiling for dealers that file titles electronically.
+    </li>
+    <li>
+      <strong>An indexed cap.</strong> The ceiling rises with inflation each year, so last year's figure goes stale
+      quickly.
+    </li>
+    <li>
+      <strong>A lesser-of formula.</strong> The cap is the smaller of a fixed amount or a share of the price, which
+      matters on cheaper cars.
+    </li>
+    <li>
+      <strong>A review threshold.</strong> Fees up to a set level are accepted, and anything higher must be justified to
+      a state regulator.
+    </li>
+    <li>
+      <strong>No cap.</strong> The dealer sets the fee, though some states require it to be disclosed in ads and on the
+      contract, and dealers often charge every buyer the same amount.
+    </li>
+  </ul>
+  <p>
+    In many states the doc fee is also part of the taxable price, so a high fee costs you a little more than its face
+    value. Emtido flags a fee above your state's cap and one above your state's typical level, and treats dealer add-ons
+    such as paint protection or window etching as taxable extras that you can decline.
+  </p>
+
+  <h2>Special rules worth knowing</h2>
+
+  <h3>South Carolina</h3>
+  <p>
+    South Carolina charges a one-time infrastructure maintenance fee when a vehicle is first titled, instead of an
+    uncapped percentage sales tax, and that fee has a fixed dollar ceiling. On a typical new car the ceiling applies,
+    which makes the state's vehicle tax unusually low on expensive vehicles. Doc fees, called closing fees there, aren't
+    capped by statute, but dealers must file their fee with the state's consumer affairs department, and fees above a
+    set level go through a formal review before they can be charged.
+  </p>
+
+  <h3>Texas</h3>
+  <p>
+    Texas charges a flat statewide motor vehicle sales tax on the price minus the trade-in allowance, with no local
+    add-on. The doc fee has a threshold rather than a hard cap: a dealer can charge more only after filing a cost
+    analysis with the state's consumer credit regulator, and carries the burden of showing the higher fee is
+    reasonable.
+  </p>
+
+  <h3>Oregon</h3>
+  <p>
+    Oregon has no general sales tax. Dealers pay a small vehicle privilege tax on new and low-mileage vehicles they sell
+    and may pass it on to the buyer. It's calculated on the retail price, and neither a trade-in nor a cash down payment
+    reduces it, though separately stated discounts and rebates do. Oregon also caps doc fees, with a higher ceiling for
+    dealers that process titles electronically.
+  </p>
+
+  <h3>Delaware</h3>
+  <p>
+    Delaware has no sales tax, but it charges a motor vehicle document fee when the car is titled. It works much like a
+    sales tax: it's calculated on the purchase price less any trade-in allowance, so the trade-in credit applies.
+  </p>
+
+  <h3>Florida</h3>
+  <p>
+    Florida taxes the price net of a dealer trade-in, and its county discretionary surtax applies only to an initial
+    portion of the price, so the local share stays small on most cars. Dealer fees aren't capped, but they must be
+    accompanied by a statutory disclosure explaining what the fee covers. Amounts vary widely between dealers.
+  </p>
+
+  <h2>Leases follow different tax rules</h2>
+  <p>
+    Leases are taxed differently from purchases. Most states tax each monthly payment as you pay it, some collect tax
+    on the total of all payments up front, and a few tax the vehicle's full price at signing. A trade-in or rebate
+    applied to a lease may be treated differently again. Emtido applies each state's lease method in its
+    cash-versus-finance-versus-lease comparison.
+  </p>
+
+  <blockquote>
+    <p class="font-semibold text-slate-900">3 mistakes other calculators make</p>
+    <ol class="mt-2">
+      <li>
+        <strong>Giving every state a full trade-in credit.</strong> Several states tax the full price regardless of your
+        trade-in, and at least one caps the credit. Emtido applies your state's full, capped or no-credit rule and shows
+        the dollar difference.
+      </li>
+      <li>
+        <strong>Taxing the price after the rebate.</strong> Many states tax the pre-rebate price. Emtido defaults to the
+        conservative treatment and lets you change it when your state allows.
+      </li>
+      <li>
+        <strong>Treating the doc fee as fixed and untaxed.</strong> Doc fees range from tightly capped to unregulated,
+        and they're often taxable. Emtido uses your state's cap or typical fee and flags anything above it.
+      </li>
+    </ol>
+  </blockquote>
+
+  <h2>Frequently Asked Questions</h2>
+  <div class="space-y-4">
+    <div>
+      <h3>Do I pay sales tax on the full price if I trade in a car?</h3>
+      <p>
+        It depends on your state. Most tax only the difference between the price and your trade-in allowance, a few
+        cap that credit, and some give no credit at all. Pick your state in the table above to see which rule applies.
+      </p>
+    </div>
+    <div>
+      <h3>Is the dealer doc fee negotiable?</h3>
+      <p>
+        The fee itself is usually set dealership-wide, and some states require dealers to charge every buyer the same
+        amount. You can still negotiate the vehicle price down to offset it. In capped states, check that the fee doesn't
+        exceed the legal limit.
+      </p>
+    </div>
+    <div>
+      <h3>Is a manufacturer rebate taxed?</h3>
+      <p>
+        In many states, yes: tax is charged on the price before the rebate. Some states let a rebate assigned to the
+        dealer reduce the taxable price. Check your state's rule before assuming the rebate lowers your tax.
+      </p>
+    </div>
+    <div>
+      <h3>Does my local tax depend on where I buy or where I live?</h3>
+      <p>
+        In most states, local vehicle tax follows the address where you register the car, not the dealer's location,
+        though a few states use the dealer's location. Emtido uses your state's average local rate and lets you enter
+        your exact rate.
+      </p>
+    </div>
+    <div>
+      <h3>How current are these state rules?</h3>
+      <p>
+        Every row carries its source and verification date, and rule changes are logged publicly. Several states index
+        their fees or phase in changes on fixed dates, so check the date next to your state. See{' '}
+        <a href="/methodology/">methodology</a> and <a href="/corrections/">corrections</a> for how updates are made.
+      </p>
+    </div>
+  </div>
+
+</GuideLayout>
