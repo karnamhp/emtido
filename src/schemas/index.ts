@@ -6,3 +6,4 @@ export * from './state-taxes';
 export * from './household';
 export * from './study-snapshot';
 export * from './auto';
+export * from './internet';

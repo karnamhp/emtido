@@ -75,6 +75,15 @@ for (const { path, data } of ds.autoVehicles) {
   vehicleIds.add(data.id);
 }
 
+// Internet vertical
+const internetPlanIds = new Set<string>();
+for (const { path, data } of ds.internetPlans) {
+  if (stem(path) !== data.id) errors.push(`${path}: file name must equal id "${data.id}"`);
+  if (parent(path) !== data.provider) errors.push(`${path}: folder must equal provider "${data.provider}"`);
+  if (internetPlanIds.has(data.id)) errors.push(`${path}: duplicate internet plan id "${data.id}"`);
+  internetPlanIds.add(data.id);
+}
+
 // Commission isolation, layer 1: affiliates/ must exist at repo root and never under public/.
 if (!existsSync(join(ROOT, 'affiliates'))) errors.push('affiliates/: missing');
 if (existsSync(join(ROOT, 'public'))) {
@@ -91,5 +100,5 @@ if (errors.length) {
 console.log(
   `✔ data valid: ${ds.plans.length} plan(s) / ${carriers.size} carrier(s), ${ds.phones.length} phone(s), ` +
     `${ds.perks.length} streaming perk(s), ${ds.snapshots.length} snapshot(s), ` +
-    `${ds.autoVehicles.length} vehicle(s)`,
+    `${ds.autoVehicles.length} vehicle(s), ${ds.internetPlans.length} internet plan(s)`,
 );
