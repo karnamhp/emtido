@@ -6,6 +6,7 @@
 import { useState } from 'preact/hooks';
 import { compareFreePhoneTrap } from '../../engines/wireless-tco';
 import { trackEvent } from '../../lib/analytics';
+import { carrierBrand } from '../../lib/carriers';
 import { isoDate, usd } from '../../lib/format';
 import { formatFreePhoneMarkdownReceipt } from '../../lib/markdown-receipt';
 import { taxRowFor } from '../../lib/taxes';
@@ -83,7 +84,7 @@ export default function FreePhoneTrapCalculator({
     phones[0] ??
     null;
 
-  if (!phone) return <p class="text-sm text-slate-600">No phones in the dataset yet.</p>;
+  if (!phone) return <p class="text-sm text-[#4B6B65]">No phones in the dataset yet.</p>;
 
   const { row, missing } = taxRowFor(taxStates, h.state);
   const byId = Object.fromEntries(plans.map((p) => [p.id, p]));
@@ -109,13 +110,13 @@ export default function FreePhoneTrapCalculator({
   return (
     <div class="space-y-4" data-as-of={isoDate(now)}>
       {isolated && (
-        <div class="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-700 shadow-xs">
-          <label class="inline-flex items-center gap-1">
+        <div class="flex flex-wrap items-center gap-2 rounded-2xl border border-[#C7E9D3] bg-[#E8F8EE]/80 px-3.5 py-2.5 text-xs text-[#0F3D3E]">
+          <label class="inline-flex items-center gap-1 font-medium">
             Phone
             <select
               value={phone.slug}
               onChange={(e) => patchLocal({ phone: (e.currentTarget as HTMLSelectElement).value })}
-              class="rounded-md border border-slate-300 bg-white px-2 py-1 text-base sm:text-xs"
+              class="rounded-lg border border-[#C7E9D3] bg-white px-2 py-1 text-base sm:text-xs"
             >
               {phones.map((p) => (
                 <option key={p.slug} value={p.slug}>
@@ -124,7 +125,7 @@ export default function FreePhoneTrapCalculator({
               ))}
             </select>
           </label>
-          <label class="inline-flex items-center gap-1">
+          <label class="inline-flex items-center gap-1 font-medium">
             Lines
             <select
               value={String(h.lines)}
@@ -132,7 +133,7 @@ export default function FreePhoneTrapCalculator({
                 const lines = Number((e.currentTarget as HTMLSelectElement).value);
                 patchLocal({ lines, financed_phones_count: Math.min(h.financed_phones_count, lines) });
               }}
-              class="rounded-md border border-slate-300 bg-white px-2 py-1 text-base sm:text-xs"
+              class="rounded-lg border border-[#C7E9D3] bg-white px-2 py-1 text-base sm:text-xs"
             >
               {[1, 2, 3, 4].map((n) => (
                 <option key={n} value={String(n)}>
@@ -141,12 +142,12 @@ export default function FreePhoneTrapCalculator({
               ))}
             </select>
           </label>
-          <label class="inline-flex items-center gap-1">
+          <label class="inline-flex items-center gap-1 font-medium">
             Phones
             <select
               value={String(financedCount)}
               onChange={(e) => patchLocal({ financed_phones_count: Number((e.currentTarget as HTMLSelectElement).value) })}
-              class="rounded-md border border-slate-300 bg-white px-2 py-1 text-base sm:text-xs"
+              class="rounded-lg border border-[#C7E9D3] bg-white px-2 py-1 text-base sm:text-xs"
             >
               {Array.from({ length: Math.min(h.lines, 4) }, (_, idx) => idx + 1).map((n) => (
                 <option key={n} value={String(n)}>
@@ -155,12 +156,12 @@ export default function FreePhoneTrapCalculator({
               ))}
             </select>
           </label>
-          <label class="inline-flex items-center gap-1">
+          <label class="inline-flex items-center gap-1 font-medium">
             State
             <select
               value={h.state}
               onChange={(e) => patchLocal({ state: (e.currentTarget as HTMLSelectElement).value as HouseholdInput['state'] })}
-              class="rounded-md border border-slate-300 bg-white px-2 py-1 text-base sm:text-xs"
+              class="rounded-lg border border-[#C7E9D3] bg-white px-2 py-1 text-base sm:text-xs"
             >
               {US_STATE_CODES.map((s) => (
                 <option key={s} value={s}>
@@ -169,19 +170,19 @@ export default function FreePhoneTrapCalculator({
               ))}
             </select>
           </label>
-          <label class="inline-flex items-center gap-1">
+          <label class="inline-flex items-center gap-1 font-medium">
             Horizon
             <select
               value={String(h.horizon_months)}
               onChange={(e) => patchLocal({ horizon_months: Number((e.currentTarget as HTMLSelectElement).value) })}
-              class="rounded-md border border-slate-300 bg-white px-2 py-1 text-base sm:text-xs"
+              class="rounded-lg border border-[#C7E9D3] bg-white px-2 py-1 text-base sm:text-xs"
             >
               <option value="12">12 mo</option>
               <option value="24">24 mo</option>
               <option value="36">36 mo</option>
             </select>
           </label>
-          <label class="inline-flex items-center gap-1">
+          <label class="inline-flex items-center gap-1 font-medium">
             Resale $
             <input
               type="number"
@@ -192,48 +193,51 @@ export default function FreePhoneTrapCalculator({
                 const v = Number((e.currentTarget as HTMLInputElement).value);
                 if (Number.isFinite(v) && v >= 0) patchLocal({ old_phone_resale_value: v });
               }}
-              class="w-20 rounded-md border border-slate-300 bg-white px-2 py-1 text-base sm:text-xs"
+              class="w-20 rounded-lg border border-[#C7E9D3] bg-white px-2 py-1 text-base sm:text-xs"
             />
           </label>
           <a
             href={buildSyncedPathUrl('/us/wireless/free-phone-calculator/', h)}
-            class="ml-auto font-medium text-slate-900 underline hover:text-slate-600"
+            class="ml-auto font-bold text-[#0F3D3E] underline hover:text-[#E85D4A]"
           >
             Open full calculator →
           </a>
         </div>
       )}
 
-      {/* Active audit summary header + Interactive Exit Scrubber */}
-      <div class="space-y-3 rounded-xl border border-slate-200/90 bg-white px-4 py-3 text-xs text-slate-700 shadow-xs">
+      {/* Active audit summary header + Mint Interactive Exit Scrubber */}
+      <div class="space-y-3 rounded-2xl border border-[#E5DFCF] bg-white px-4 py-3.5 text-xs text-[#4B6B65]">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            {caption && <div class="mb-0.5 text-sm font-semibold text-slate-900">{caption}</div>}
+            {caption && <div class="mb-0.5 text-sm font-bold text-[#0F3D3E]">{caption}</div>}
             <span>
-              Auditing <strong>{phone.maker_name} {phone.model_name}</strong> ({usd(phone.unlocked_msrp)} unlocked MSRP) ·{' '}
-              <strong>{financedCount}</strong> {financedCount === 1 ? 'phone' : 'phones'} across{' '}
-              <strong>{h.lines}</strong> {h.lines === 1 ? 'line' : 'lines'} · {h.state} ({row.sales_tax_pct.toFixed(2)}% sales tax on full MSRP) ·{' '}
-              Old-phone resale credit: <strong>{usd(h.old_phone_resale_value)}/phone</strong> ·{' '}
+              Auditing <strong class="text-[#0F3D3E]">{phone.maker_name} {phone.model_name}</strong> ({usd(phone.unlocked_msrp)} unlocked MSRP) ·{' '}
+              <strong class="text-[#0F3D3E]">{financedCount}</strong> {financedCount === 1 ? 'phone' : 'phones'} across{' '}
+              <strong class="text-[#0F3D3E]">{h.lines}</strong> {h.lines === 1 ? 'line' : 'lines'} · {h.state} ({row.sales_tax_pct.toFixed(2)}% sales tax on full MSRP) ·{' '}
+              Old-phone resale credit: <strong class="text-[#0F3D3E]">{usd(h.old_phone_resale_value)}/phone</strong> ·{' '}
               {h.is_port_in ? 'Switching / Port-in' : 'Existing customer'}
             </span>
             {missing && (
-              <span class="ml-2 font-medium text-amber-800">No verified {h.state} tax data.</span>
+              <span class="ml-2 font-semibold text-[#B45309]">No verified {h.state} tax data.</span>
             )}
           </div>
           <button
             type="button"
             onClick={copyMarkdown}
-            class="min-h-[36px] shrink-0 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 transition-colors hover:bg-slate-50"
+            class="min-h-[36px] shrink-0 rounded-full border border-[#0F3D3E]/25 bg-[#FAF7EE] px-3.5 py-1.5 text-xs font-semibold text-[#0F3D3E] transition-colors hover:bg-[#F9CC56]"
           >
             {copiedMd ? 'Copied Markdown!' : 'Copy Markdown breakdown'}
           </button>
         </div>
 
         {/* Interactive Leave-Early Exit Scrubber (Month 6–36) */}
-        <div class="flex flex-col gap-2 border-t border-slate-100 pt-2.5 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex flex-col gap-2 rounded-xl border border-[#C7E9D3] bg-[#E8F8EE]/80 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between">
           <label class="flex flex-1 flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
-            <span class="shrink-0 font-semibold text-slate-800">
-              Exit horizon scrubber: <span class="rounded bg-slate-900 px-1.5 py-0.5 font-mono text-white">Month {h.horizon_months}</span>
+            <span class="shrink-0 font-bold text-[#0F3D3E]">
+              Exit horizon scrubber:{' '}
+              <span class="rounded-full bg-[#0F3D3E] px-2.5 py-0.5 font-mono text-[#F9CC56]">
+                Month {h.horizon_months}
+              </span>
             </span>
             <input
               type="range"
@@ -243,19 +247,19 @@ export default function FreePhoneTrapCalculator({
               value={Math.min(36, Math.max(6, h.horizon_months))}
               onInput={(e) => setHorizon(Number((e.currentTarget as HTMLInputElement).value))}
               aria-label="Leave-early exit month slider"
-              class="h-2 w-full cursor-pointer accent-slate-900 sm:max-w-xs"
+              class="h-2 w-full cursor-pointer accent-[#0F3D3E] sm:max-w-xs"
             />
           </label>
-          <div class="flex gap-1">
+          <div class="flex gap-1.5">
             {[12, 18, 24, 36].map((mo) => (
               <button
                 key={mo}
                 type="button"
                 onClick={() => setHorizon(mo)}
-                class={`rounded-md border px-2 py-1 text-[11px] font-medium transition-colors ${
+                class={`rounded-full border px-2.5 py-1 text-[11px] font-bold transition-colors ${
                   h.horizon_months === mo
-                    ? 'border-slate-900 bg-slate-900 text-white'
-                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                    ? 'border-[#0F3D3E]/30 bg-[#F9CC56] text-[#0F3D3E]'
+                    : 'border-[#C7E9D3] bg-white text-[#0F3D3E] hover:bg-[#FAF7EE]'
                 }`}
               >
                 {mo}m
@@ -266,7 +270,7 @@ export default function FreePhoneTrapCalculator({
       </div>
 
       {comparisons.length === 0 && (
-        <p class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+        <p class="rounded-2xl border border-[#F59E0B]/40 bg-[#FEF3C7]/70 p-4 text-sm text-[#78350F]">
           No eligible carrier promos on file for {phone.model_name} matching your current filters ({h.lines} line(s),{' '}
           {h.is_port_in ? 'switching' : 'existing customer'}, {h.host_network_filter} network).
         </p>
@@ -274,6 +278,7 @@ export default function FreePhoneTrapCalculator({
 
       {comparisons.map((c) => {
         const plan = byId[c.locked_in_plan_id]!;
+        const brand = carrierBrand(plan.carrier, plan.carrier_name);
         const promo = phone.device_promos.find((p) => p.id === c.promo_id) ?? null;
         const unlockedPlan = c.best_unlocked_at_horizon ? byId[c.best_unlocked_at_horizon.plan_id] : null;
         const unlockedFullTermPlan = c.best_unlocked_full_term ? byId[c.best_unlocked_full_term.plan_id] : null;
@@ -294,40 +299,49 @@ export default function FreePhoneTrapCalculator({
         const unlockedWinsAtHorizon = diffBestUnlocked !== null && diffBestUnlocked >= 0;
 
         return (
-          <section key={`${c.carrier}-${c.promo_id}`} class="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs sm:p-5">
-            <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3">
+          <section key={`${c.carrier}-${c.promo_id}`} class="rounded-[22px] border border-[#E5DFCF] bg-white p-4 sm:p-5">
+            <div class="flex flex-wrap items-start justify-between gap-3 border-b border-dashed border-[#E5DFCF] pb-3.5">
               <div>
-                <h3 class="text-base font-semibold text-slate-950">
-                  {plan.carrier_name} {plan.plan_name}{' '}
-                  <span class="text-xs font-normal text-slate-500">(cheapest eligible plan for this promo)</span>
-                </h3>
+                <div class="flex items-center gap-2.5">
+                  <span
+                    style={{ backgroundColor: brand.bg, color: brand.text }}
+                    class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[11px] font-extrabold shadow-xs"
+                    aria-hidden="true"
+                  >
+                    {brand.badge}
+                  </span>
+                  <h3 class="font-display text-lg font-bold text-[#0F3D3E]">
+                    {plan.carrier_name} {plan.plan_name}{' '}
+                    <span class="font-sans text-xs font-normal text-[#4B6B65]">(cheapest eligible plan for this promo)</span>
+                  </h3>
+                </div>
                 {promo && (() => {
                   const effectiveRetail = promo.retail_price ?? phone.unlocked_msrp;
                   const extraCredit = promo.total_credit - effectiveRetail;
                   return (
-                    <div class="mt-1.5 flex flex-wrap gap-1.5 text-xs text-slate-600">
-                      <span class="rounded-md bg-slate-100 px-2 py-0.5 font-medium text-slate-700">
+                    <div class="mt-2 flex flex-wrap gap-1.5 text-xs text-[#4B6B65]">
+                      <span class="rounded-full bg-[#FAF7EE] px-2.5 py-0.5 font-semibold text-[#0F3D3E] ring-1 ring-[#E5DFCF]">
                         Up to {usd(promo.total_credit)} credit / phone ({promo.credit_months} mo{' '}
                         {promo.trade_in_delivery === 'instant' ? 'instant' : 'bill credits'})
                       </span>
                       {promo.retail_price !== undefined && promo.retail_price !== phone.unlocked_msrp && (
-                        <span class="rounded-md bg-amber-50 px-2 py-0.5 text-amber-900">
+                        <span class="rounded-full bg-[#FEF3C7] px-2.5 py-0.5 font-semibold text-[#92400E]">
                           Carrier retail: {usd(promo.retail_price)} (vs. {usd(phone.unlocked_msrp)} unlocked)
                         </span>
                       )}
                       {extraCredit > 2 && (
-                        <span class="rounded-md bg-emerald-50 px-2 py-0.5 text-emerald-900">
+                        <span class="rounded-full bg-[#D4F3DF] px-2.5 py-0.5 font-semibold text-[#0F3D3E]">
                           Includes {usd(extraCredit)} in extra bill credits above phone price
                         </span>
                       )}
                       {promo.requires_trade_in && (
-                        <span class="rounded-md bg-amber-50 px-2 py-0.5 text-amber-900">Trade-in required</span>
+                        <span class="rounded-full bg-[#FDE8E4] px-2.5 py-0.5 font-semibold text-[#B93827]">Trade-in required</span>
                       )}
                       {promo.requires_port_in && (
-                        <span class="rounded-md bg-sky-50 px-2 py-0.5 text-sky-900">Port-in required</span>
+                        <span class="rounded-full bg-[#DBEAFE] px-2.5 py-0.5 font-semibold text-[#1E40AF]">Port-in required</span>
                       )}
                       {promo.pick_cost !== undefined && (
-                        <span class="rounded-md bg-indigo-50 px-2 py-0.5 text-indigo-900">
+                        <span class="rounded-full bg-[#EDE9FE] px-2.5 py-0.5 font-semibold text-[#5B21B6]">
                           Costs {promo.pick_cost} T-Mix Pick{promo.pick_cost === 1 ? '' : 's'} / phone
                         </span>
                       )}
@@ -335,7 +349,7 @@ export default function FreePhoneTrapCalculator({
                   );
                 })()}
                 {c.promo_at_horizon.device?.promo_skipped_for_picks && (
-                  <p class="mt-1.5 text-xs font-medium text-sky-800">
+                  <p class="mt-1.5 text-xs font-semibold text-[#0F6A73]">
                     Exact Picks Solver Note: Keeping Picks for your household streaming beat taking this Pick-consuming device promo.
                   </p>
                 )}
@@ -358,85 +372,85 @@ export default function FreePhoneTrapCalculator({
               />
             </div>
 
-            {/* Family A Visual Route A vs. Route B Split Cards (Mobile 1-col · iPad/Desktop 2-col) */}
+            {/* Colorful Route A vs. Route B Split Cards (Mobile 1-col · iPad/Desktop 2-col) */}
             {c.best_unlocked_at_horizon && unlockedPlan && diffBestUnlocked !== null && (
               <div class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
                 {/* Route A: Unlocked + Best MVNO */}
                 <div
-                  class={`rounded-xl border p-3.5 ${
+                  class={`rounded-2xl border p-4 ${
                     unlockedWinsAtHorizon
-                      ? 'border-emerald-300 bg-emerald-50/50'
-                      : 'border-slate-200 bg-slate-50/60'
+                      ? 'border-[#86EFAC] bg-[#E8F8EE]'
+                      : 'border-[#E5DFCF] bg-[#FAF7EE]'
                   }`}
                 >
                   <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-semibold uppercase tracking-wide text-emerald-800">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-[#0F3D3E]">
                       Route A · Buy Unlocked + Best Plan
                     </span>
                     {unlockedWinsAtHorizon && (
-                      <span class="rounded-full bg-emerald-700 px-2 py-0.5 text-[11px] font-semibold text-white">
-                        Saves {usd(diffBestUnlocked)}
+                      <span class="rounded-full bg-[#F9CC56] px-2.5 py-0.5 text-[11px] font-extrabold text-[#0F3D3E]">
+                        ★ Saves {usd(diffBestUnlocked)}
                       </span>
                     )}
                   </div>
-                  <div class="mt-1.5 text-sm font-semibold text-slate-950">
+                  <div class="mt-1.5 text-sm font-bold text-[#0F3D3E]">
                     Unlocked {phone.model_name} + {unlockedPlan.carrier_name} {unlockedPlan.plan_name}
                   </div>
                   <div class="mt-2 flex items-baseline gap-2">
-                    <span class="font-mono text-2xl font-bold text-slate-950">
+                    <span class="font-mono text-2xl font-extrabold text-[#0F3D3E]">
                       {usd(c.best_unlocked_at_horizon.total_net_of_perks)}
                     </span>
-                    <span class="text-xs text-slate-600">
+                    <span class="text-xs text-[#4B6B65]">
                       over {h.horizon_months} mo ({usd(c.best_unlocked_at_horizon.normalized_monthly_avg)}/mo avg)
                     </span>
                   </div>
-                  <div class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-600">
-                    <span>Upfront: <strong class="font-mono text-slate-800">{usd(c.best_unlocked_at_horizon.upfront_cash_due)}</strong></span>
-                    <span>$0 lock-in · Unlocked Day 1</span>
+                  <div class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-[#4B6B65]">
+                    <span>Upfront: <strong class="font-mono text-[#0F3D3E]">{usd(c.best_unlocked_at_horizon.upfront_cash_due)}</strong></span>
+                    <span class="font-semibold text-[#15803D]">$0 lock-in · Unlocked Day 1</span>
                   </div>
                 </div>
 
                 {/* Route B: Carrier Deal */}
                 <div
-                  class={`rounded-xl border p-3.5 ${
+                  class={`rounded-2xl border p-4 ${
                     !unlockedWinsAtHorizon
-                      ? 'border-emerald-300 bg-emerald-50/50'
-                      : 'border-amber-200 bg-amber-50/40'
+                      ? 'border-[#86EFAC] bg-[#E8F8EE]'
+                      : 'border-[#F7C5BA] bg-[#FFF5F2]'
                   }`}
                 >
                   <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-semibold uppercase tracking-wide text-slate-700">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-[#0F3D3E]">
                       Route B · Carrier Promo ({h.horizon_months}-Mo Exit)
                     </span>
                     {!unlockedWinsAtHorizon ? (
-                      <span class="rounded-full bg-emerald-700 px-2 py-0.5 text-[11px] font-semibold text-white">
-                        Saves {usd(-diffBestUnlocked)}
+                      <span class="rounded-full bg-[#F9CC56] px-2.5 py-0.5 text-[11px] font-extrabold text-[#0F3D3E]">
+                        ★ Saves {usd(-diffBestUnlocked)}
                       </span>
                     ) : (
-                      <span class="rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-semibold text-rose-800">
+                      <span class="rounded-full bg-[#FDE8E4] px-2.5 py-0.5 text-[11px] font-bold text-[#B93827]">
                         +{usd(diffBestUnlocked)} more
                       </span>
                     )}
                   </div>
-                  <div class="mt-1.5 text-sm font-semibold text-slate-950">
+                  <div class="mt-1.5 text-sm font-bold text-[#0F3D3E]">
                     {plan.carrier_name} {plan.plan_name} + Carrier Credits
                   </div>
                   <div class="mt-2 flex items-baseline gap-2">
-                    <span class="font-mono text-2xl font-bold text-slate-950">
+                    <span class="font-mono text-2xl font-extrabold text-[#0F3D3E]">
                       {usd(c.promo_at_horizon.total_net_of_perks)}
                     </span>
-                    <span class="text-xs text-slate-600">
+                    <span class="text-xs text-[#4B6B65]">
                       over {h.horizon_months} mo ({usd(c.promo_at_horizon.normalized_monthly_avg)}/mo avg)
                     </span>
                   </div>
-                  <div class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-600">
-                    <span>Upfront: <strong class="font-mono text-slate-800">{usd(c.promo_at_horizon.upfront_cash_due)}</strong></span>
+                  <div class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-[#4B6B65]">
+                    <span>Upfront: <strong class="font-mono text-[#0F3D3E]">{usd(c.promo_at_horizon.upfront_cash_due)}</strong></span>
                     {buyout > 0 ? (
-                      <span class="font-medium text-amber-900">
+                      <span class="font-semibold text-[#B93827]">
                         Includes {usd(buyout)} early-exit buyout @ Mo {h.horizon_months}
                       </span>
                     ) : (
-                      <span class="text-emerald-800">$0 buyout (paid off)</span>
+                      <span class="font-semibold text-[#15803D]">$0 buyout (paid off)</span>
                     )}
                   </div>
                 </div>
@@ -444,9 +458,9 @@ export default function FreePhoneTrapCalculator({
             )}
 
             {/* Full Dual-Row / Side-by-Side Comparison Table */}
-            <div class="mt-4 overflow-x-auto rounded-xl border border-slate-200/80">
+            <div class="mt-4 overflow-x-auto rounded-2xl border border-[#E5DFCF]">
               <table class="w-full min-w-[600px] border-collapse text-left text-xs sm:text-sm">
-                <thead class="border-b border-slate-200 bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
+                <thead class="border-b border-[#E5DFCF] bg-[#FAF7EE] text-[11px] font-bold uppercase tracking-wider text-[#4B6B65]">
                   <tr>
                     <th class="px-3 py-2">Path</th>
                     <th class="px-3 py-2 text-right">Upfront / Mo 1</th>

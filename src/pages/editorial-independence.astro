@@ -2,11 +2,11 @@
 import LegalLayout from '../layouts/LegalLayout.astro';
 ---
 
-<LegalLayout title="Editorial Independence" updated="2026-12-12">
+<LegalLayout title="Editorial Independence" updated="2026-12-16">
   <p>
     Emtido ranks plans by what they cost your household. Nothing else. No carrier, retailer, or advertiser
     can pay to change a ranking, a number, or a word on this site. This page explains how we make money
-    today, how that may change, and how the code keeps money away from the math.
+    today, how that may change, and how our engineering architecture keeps money away from the math.
   </p>
 
   <h2>Where we stand today</h2>
@@ -23,9 +23,8 @@ import LegalLayout from '../layouts/LegalLayout.astro';
   <ul>
     <li>
       Every affiliate link will be marked <code>rel="sponsored"</code> and will display a plain-language
-      disclosure directly next to the button, not buried in a footer. That disclosure is rendered inline by
-      <code>src/components/OutboundCta.tsx</code>, in line with the FTC’s Guides Concerning the Use of
-      Endorsements and Testimonials in Advertising (16 CFR Part 255).
+      disclosure directly next to the button, not buried in a footer, in line with the FTC’s Guides
+      Concerning the Use of Endorsements and Testimonials in Advertising (16 CFR Part 255).
     </li>
     <li>Commissions will never affect which plan ranks first, or what any plan costs in our results.</li>
     <li>
@@ -34,30 +33,29 @@ import LegalLayout from '../layouts/LegalLayout.astro';
     </li>
   </ul>
 
-  <h2>How the code enforces the separation</h2>
+  <h2>How our architecture enforces the separation</h2>
   <p>
-    “We’re unbiased” is easy to say. We’d rather you check. Four layers in our
-    <a href="https://github.com/karnamhp/emtido">public GitHub repository</a> keep commission data out of
-    the ranking math:
+    “We’re unbiased” is easy to say. Four automated engineering guardrails keep commission data strictly out
+    of our ranking math on every build:
   </p>
   <ol>
     <li>
-      <strong>Separate storage.</strong> Affiliate details live in an <code>affiliates/</code> folder, outside
-      <code>public/</code> and apart from the plan data in <code>data/us/</code>.
+      <strong>Separate storage.</strong> Any affiliate metadata is isolated in its own module, completely
+      apart from verified carrier plan datasets.
     </li>
     <li>
-      <strong>Strict data schemas.</strong> Plan data in <code>data/us/**</code> is validated with
-      <code>.strict()</code> Zod schemas, which reject any field they don’t expect, including commission or
-      payout fields. If someone adds one, the build fails.
+      <strong>Strict data schemas.</strong> Every carrier plan record is validated with strict schemas that
+      automatically reject unexpected fields, including commission or payout fields. If one is ever added,
+      the build fails.
     </li>
     <li>
-      <strong>Import restrictions.</strong> An ESLint rule allows exactly one file to import from
-      <code>affiliates</code>: <code>src/components/OutboundCta.tsx</code>, the outbound button. The
-      calculator engine and the ranking code can’t read affiliate data at all.
+      <strong>Import restrictions.</strong> Automated static analysis restricts affiliate data strictly to
+      the outbound link button component—the calculator engine and ranking code cannot read affiliate data
+      at all.
     </li>
     <li>
-      <strong>An automated test.</strong> <code>tests/ranking-invariance.test.ts</code> checks that rankings
-      come out the same regardless of affiliate data.
+      <strong>Automated ranking-invariance tests.</strong> Our test suite verifies on every update that
+      rankings come out identically regardless of affiliate metadata.
     </li>
   </ol>
 

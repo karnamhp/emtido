@@ -198,34 +198,34 @@ export default function StateTaxHubTable({
       {/* Dynamic spread summary cards */}
       {summary && (
         <div class="grid gap-3 sm:grid-cols-3">
-          <div class="rounded-lg border border-slate-200 bg-slate-50 p-3">
-            <div class="text-xs text-slate-500">Highest wireless tax ({activeModeLabel})</div>
-            <div class="mt-0.5 text-lg font-semibold text-slate-900">
+          <div class="rounded-2xl border border-[#F7C5BA] bg-[#FFF5F2] p-4">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[#B93827]">Highest wireless tax ({activeModeLabel})</div>
+            <div class="mt-1 font-display text-xl font-bold text-[#0F3D3E]">
               {summary.highest.name} ({summary.highest.activeWirelessPct.toFixed(2)}%)
             </div>
-            <div class="text-xs text-slate-600">{usd(summary.highest.twoYearTaxUsd)} over 24 mo on {usd(monthlyBase)}/mo</div>
+            <div class="mt-0.5 text-xs text-[#4B6B65]">{usd(summary.highest.twoYearTaxUsd)} over 24 mo on {usd(monthlyBase)}/mo</div>
           </div>
-          <div class="rounded-lg border border-slate-200 bg-slate-50 p-3">
-            <div class="text-xs text-slate-500">Lowest wireless tax ({activeModeLabel})</div>
-            <div class="mt-0.5 text-lg font-semibold text-slate-900">
+          <div class="rounded-2xl border border-[#B7E4C7] bg-[#E8F8EE] p-4">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[#15803D]">Lowest wireless tax ({activeModeLabel})</div>
+            <div class="mt-1 font-display text-xl font-bold text-[#0F3D3E]">
               {summary.lowest.name} ({summary.lowest.activeWirelessPct.toFixed(2)}%)
             </div>
-            <div class="text-xs text-slate-600">{usd(summary.lowest.twoYearTaxUsd)} over 24 mo on {usd(monthlyBase)}/mo</div>
+            <div class="mt-0.5 text-xs text-[#4B6B65]">{usd(summary.lowest.twoYearTaxUsd)} over 24 mo on {usd(monthlyBase)}/mo</div>
           </div>
-          <div class="rounded-lg border border-slate-200 bg-slate-50 p-3">
-            <div class="text-xs text-slate-500">24-month interstate tax gap</div>
-            <div class="mt-0.5 text-lg font-semibold text-slate-900">{usd(summary.spread24Mo)}</div>
-            <div class="text-xs text-slate-600">Same plan &amp; base — purely state tax difference</div>
+          <div class="rounded-2xl border border-[#F5D276] bg-[#FFFBEB] p-4">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[#92400E]">24-month interstate tax gap</div>
+            <div class="mt-1 font-display text-xl font-bold text-[#0F3D3E]">{usd(summary.spread24Mo)}</div>
+            <div class="mt-0.5 text-xs text-[#4B6B65]">Same plan &amp; base — purely state tax difference</div>
           </div>
         </div>
       )}
 
       {/* Interactive controls */}
-      <div class="space-y-3 rounded-lg border border-slate-200 bg-slate-50/70 p-3 text-xs">
-        {caption && <p class="font-medium text-slate-800">{caption}</p>}
+      <div class="space-y-3 rounded-2xl border border-[#E5DFCF] bg-[#FAF7EE] p-4 text-xs">
+        {caption && <p class="font-bold text-[#0F3D3E]">{caption}</p>}
         <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <label class="flex flex-col gap-1">
-            <span class="font-medium text-slate-700">Taxable plan + fee base ($/mo)</span>
+            <span class="font-bold text-[#0F3D3E]">Taxable plan + fee base ($/mo)</span>
             <input
               type="number"
               min={10}
@@ -236,15 +236,15 @@ export default function StateTaxHubTable({
                 const v = Number((e.currentTarget as HTMLInputElement).value);
                 if (Number.isFinite(v) && v >= 0) setMonthlyBase(v);
               }}
-              class="rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm"
+              class="rounded-xl border border-[#E5DFCF] bg-white px-2.5 py-1.5 text-base sm:text-sm"
             />
           </label>
           <label class="flex flex-col gap-1">
-            <span class="font-medium text-slate-700">Lines (carried to calculator)</span>
+            <span class="font-bold text-[#0F3D3E]">Lines (carried to calculator)</span>
             <select
               value={String(lines)}
               onChange={(e) => setLines(Number((e.currentTarget as HTMLSelectElement).value))}
-              class="rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm"
+              class="rounded-xl border border-[#E5DFCF] bg-white px-2.5 py-1.5 text-base sm:text-sm"
             >
               {[1, 2, 3, 4].map((n) => (
                 <option key={n} value={String(n)}>
@@ -254,7 +254,7 @@ export default function StateTaxHubTable({
             </select>
           </label>
           <label class="flex flex-col gap-1">
-            <span class="font-medium text-slate-700">Phone MSRP for sales tax ($)</span>
+            <span class="font-bold text-[#0F3D3E]">Phone MSRP for sales tax ($)</span>
             <input
               type="number"
               min={0}
@@ -265,17 +265,17 @@ export default function StateTaxHubTable({
                 const v = Number((e.currentTarget as HTMLInputElement).value);
                 if (Number.isFinite(v) && v >= 0) setPhoneMsrp(v);
               }}
-              class="rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm"
+              class="rounded-xl border border-[#E5DFCF] bg-white px-2.5 py-1.5 text-base sm:text-sm"
             />
           </label>
           <label class="flex flex-col gap-1">
-            <span class="font-medium text-slate-700">Search state</span>
+            <span class="font-bold text-[#0F3D3E]">Search state</span>
             <input
               type="search"
               placeholder="e.g. TX or Illinois"
               value={search}
               onInput={(e) => setSearch((e.currentTarget as HTMLInputElement).value)}
-              class="rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm"
+              class="rounded-xl border border-[#E5DFCF] bg-white px-2.5 py-1.5 text-base sm:text-sm"
             />
           </label>
         </div>
@@ -288,10 +288,10 @@ export default function StateTaxHubTable({
                   key={r}
                   type="button"
                   onClick={() => setRegion(r)}
-                  class={`rounded border px-2.5 py-1 font-medium ${
+                  class={`rounded-full border px-3 py-1 font-bold transition-colors ${
                     region === r
-                      ? 'border-slate-900 bg-slate-900 text-white'
-                      : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
+                      ? 'border-[#0F3D3E]/30 bg-[#F9CC56] text-[#0F3D3E]'
+                      : 'border-[#E5DFCF] bg-white text-[#0F3D3E] hover:bg-[#E8F8EE]'
                   }`}
                 >
                   {r}
@@ -302,10 +302,10 @@ export default function StateTaxHubTable({
               <button
                 type="button"
                 onClick={() => setTaxMode('state_local')}
-                class={`rounded border px-2.5 py-1 font-medium ${
+                class={`rounded-full border px-3 py-1 font-bold transition-colors ${
                   taxMode === 'state_local'
-                    ? 'border-slate-900 bg-slate-900 text-white'
-                    : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
+                    ? 'border-[#0F3D3E] bg-[#0F3D3E] text-[#FAF7EE]'
+                    : 'border-[#E5DFCF] bg-white text-[#0F3D3E] hover:bg-[#E8F8EE]'
                 }`}
               >
                 State &amp; Local (Default)
@@ -313,10 +313,10 @@ export default function StateTaxHubTable({
               <button
                 type="button"
                 onClick={() => setTaxMode('combined')}
-                class={`rounded border px-2.5 py-1 font-medium ${
+                class={`rounded-full border px-3 py-1 font-bold transition-colors ${
                   taxMode === 'combined'
-                    ? 'border-slate-900 bg-slate-900 text-white'
-                    : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
+                    ? 'border-[#0F3D3E] bg-[#0F3D3E] text-[#FAF7EE]'
+                    : 'border-[#E5DFCF] bg-white text-[#0F3D3E] hover:bg-[#E8F8EE]'
                 }`}
               >
                 Combined (+Fed USF)

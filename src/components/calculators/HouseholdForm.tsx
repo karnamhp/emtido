@@ -110,23 +110,23 @@ export default function HouseholdForm({ initialHousehold, services, phones, mode
 
   return (
     <form
-      class="space-y-4 rounded-2xl border border-slate-200/90 bg-white p-4 text-sm shadow-xs sm:p-5"
+      class="space-y-4 rounded-[22px] border border-[#E5DFCF] bg-white p-4 text-sm sm:p-5"
       onSubmit={(e) => e.preventDefault()}
     >
       {/* Row 1: Core household inputs */}
       <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         <div class="flex flex-col gap-1">
-          <span class="text-xs font-semibold text-slate-700">Lines</span>
+          <span class="text-xs font-bold text-[#0F3D3E]">Lines</span>
           <div class="grid grid-cols-4 gap-1" role="group" aria-label="Number of lines">
             {LINE_PRESETS.map((n) => (
               <button
                 key={n}
                 type="button"
                 onClick={() => setLines(n)}
-                class={`min-h-[40px] rounded-lg border px-2 py-1.5 text-center text-sm font-medium transition-colors sm:min-h-[36px] ${
+                class={`min-h-[40px] rounded-xl border px-2 py-1.5 text-center text-sm font-bold transition-colors sm:min-h-[36px] ${
                   h.lines === n
-                    ? 'border-slate-900 bg-slate-900 text-white'
-                    : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50'
+                    ? 'border-[#0F3D3E]/30 bg-[#F9CC56] text-[#0F3D3E] shadow-xs'
+                    : 'border-[#E5DFCF] bg-[#FAF7EE] text-[#0F3D3E] hover:bg-[#E8F8EE]'
                 }`}
               >
                 {n}
@@ -136,11 +136,11 @@ export default function HouseholdForm({ initialHousehold, services, phones, mode
         </div>
 
         <label class="flex flex-col gap-1">
-          <span class="text-xs font-semibold text-slate-700">State</span>
+          <span class="text-xs font-bold text-[#0F3D3E]">State</span>
           <select
             value={h.state}
             onChange={(e) => set({ state: (e.currentTarget as HTMLSelectElement).value as HouseholdInput['state'] })}
-            class="min-h-[40px] rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-base sm:min-h-[36px] sm:text-sm"
+            class="min-h-[40px] rounded-xl border border-[#E5DFCF] bg-[#FAF7EE] px-2.5 py-1.5 text-base font-medium text-[#0F3D3E] sm:min-h-[36px] sm:text-sm"
           >
             {US_STATE_CODES.map((s) => (
               <option key={s} value={s}>
@@ -151,11 +151,11 @@ export default function HouseholdForm({ initialHousehold, services, phones, mode
         </label>
 
         <label class="flex flex-col gap-1">
-          <span class="text-xs font-semibold text-slate-700">AutoPay payment</span>
+          <span class="text-xs font-bold text-[#0F3D3E]">AutoPay payment</span>
           <select
             value={h.autopay}
             onChange={(e) => set({ autopay: (e.currentTarget as HTMLSelectElement).value as HouseholdInput['autopay'] })}
-            class="min-h-[40px] rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-base sm:min-h-[36px] sm:text-sm"
+            class="min-h-[40px] rounded-xl border border-[#E5DFCF] bg-[#FAF7EE] px-2.5 py-1.5 text-base font-medium text-[#0F3D3E] sm:min-h-[36px] sm:text-sm"
           >
             <option value="ach">Bank account (ACH)</option>
             <option value="debit">Debit card</option>
@@ -165,15 +165,15 @@ export default function HouseholdForm({ initialHousehold, services, phones, mode
         </label>
 
         <div class="flex flex-col gap-1">
-          <span class="text-xs font-semibold text-slate-700">Customer status</span>
+          <span class="text-xs font-bold text-[#0F3D3E]">Customer status</span>
           <div class="grid grid-cols-2 gap-1" role="group" aria-label="Switching or existing customer">
             <button
               type="button"
               onClick={() => set({ is_port_in: true })}
-              class={`min-h-[40px] rounded-lg border px-2 py-1.5 text-xs font-medium transition-colors sm:min-h-[36px] ${
+              class={`min-h-[40px] rounded-xl border px-2 py-1.5 text-xs font-bold transition-colors sm:min-h-[36px] ${
                 h.is_port_in
-                  ? 'border-slate-900 bg-slate-900 text-white'
-                  : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50'
+                  ? 'border-[#0F3D3E]/30 bg-[#F9CC56] text-[#0F3D3E] shadow-xs'
+                  : 'border-[#E5DFCF] bg-[#FAF7EE] text-[#0F3D3E] hover:bg-[#E8F8EE]'
               }`}
             >
               Switching
@@ -181,10 +181,10 @@ export default function HouseholdForm({ initialHousehold, services, phones, mode
             <button
               type="button"
               onClick={() => set({ is_port_in: false })}
-              class={`min-h-[40px] rounded-lg border px-2 py-1.5 text-xs font-medium transition-colors sm:min-h-[36px] ${
+              class={`min-h-[40px] rounded-xl border px-2 py-1.5 text-xs font-bold transition-colors sm:min-h-[36px] ${
                 !h.is_port_in
-                  ? 'border-slate-900 bg-slate-900 text-white'
-                  : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50'
+                  ? 'border-[#0F3D3E]/30 bg-[#F9CC56] text-[#0F3D3E] shadow-xs'
+                  : 'border-[#E5DFCF] bg-[#FAF7EE] text-[#0F3D3E] hover:bg-[#E8F8EE]'
               }`}
             >
               Existing
@@ -193,17 +193,17 @@ export default function HouseholdForm({ initialHousehold, services, phones, mode
         </div>
 
         <div class="flex flex-col gap-1">
-          <span class="text-xs font-semibold text-slate-700">Horizon (months)</span>
+          <span class="text-xs font-bold text-[#0F3D3E]">Horizon (months)</span>
           <div class="flex gap-1">
             {HORIZON_PRESETS.map((mo) => (
               <button
                 key={mo}
                 type="button"
                 onClick={() => set({ horizon_months: mo })}
-                class={`min-h-[40px] flex-1 rounded-lg border px-2 py-1.5 text-xs font-medium transition-colors sm:min-h-[36px] ${
+                class={`min-h-[40px] flex-1 rounded-xl border px-2 py-1.5 text-xs font-bold transition-colors sm:min-h-[36px] ${
                   h.horizon_months === mo
-                    ? 'border-slate-900 bg-slate-900 text-white'
-                    : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50'
+                    ? 'border-[#0F3D3E]/30 bg-[#F9CC56] text-[#0F3D3E] shadow-xs'
+                    : 'border-[#E5DFCF] bg-[#FAF7EE] text-[#0F3D3E] hover:bg-[#E8F8EE]'
                 }`}
               >
                 {mo}m
@@ -219,25 +219,25 @@ export default function HouseholdForm({ initialHousehold, services, phones, mode
                 const v = Number((e.currentTarget as HTMLInputElement).value);
                 if (Number.isInteger(v) && v >= 1 && v <= 60) set({ horizon_months: v });
               }}
-              class="min-h-[40px] w-16 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-base sm:min-h-[36px] sm:text-xs"
+              class="min-h-[40px] w-16 rounded-xl border border-[#E5DFCF] bg-[#FAF7EE] px-2 py-1.5 text-base font-medium text-[#0F3D3E] sm:min-h-[36px] sm:text-xs"
             />
           </div>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[#4B6B65]">
         <p>
           Models 1–4 lines on the same plan tier; for mixed-tier accounts, enter your current service-only bill below to compare honestly.
         </p>
         <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Wireless tax benchmark">
-          <span class="font-medium text-slate-700">Tax estimate:</span>
+          <span class="font-bold text-[#0F3D3E]">Tax estimate:</span>
           <button
             type="button"
             onClick={() => set({ tax_mode: 'state_local' })}
-            class={`min-h-[34px] rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
+            class={`min-h-[34px] rounded-full border px-3 py-1 text-xs font-bold transition-colors ${
               h.tax_mode === 'state_local'
-                ? 'border-slate-900 bg-slate-900 text-white'
-                : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                ? 'border-[#0F3D3E]/30 bg-[#F9CC56] text-[#0F3D3E]'
+                : 'border-[#E5DFCF] bg-[#FAF7EE] text-[#0F3D3E] hover:bg-[#E8F8EE]'
             }`}
           >
             State &amp; Local (Default)
@@ -245,10 +245,10 @@ export default function HouseholdForm({ initialHousehold, services, phones, mode
           <button
             type="button"
             onClick={() => set({ tax_mode: 'combined' })}
-            class={`min-h-[34px] rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
+            class={`min-h-[34px] rounded-full border px-3 py-1 text-xs font-bold transition-colors ${
               h.tax_mode === 'combined'
-                ? 'border-slate-900 bg-slate-900 text-white'
-                : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                ? 'border-[#0F3D3E]/30 bg-[#F9CC56] text-[#0F3D3E]'
+                : 'border-[#E5DFCF] bg-[#FAF7EE] text-[#0F3D3E] hover:bg-[#E8F8EE]'
             }`}
           >
             Combined (+14.39% Fed USF)
@@ -257,20 +257,20 @@ export default function HouseholdForm({ initialHousehold, services, phones, mode
       </div>
 
       {/* Row 2: Existing Postpaid "Stay vs. Leave" Baseline */}
-      <div class="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5">
+      <div class="rounded-2xl border border-[#C7E9D3] bg-[#E8F8EE]/70 p-3.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="text-xs font-semibold uppercase tracking-wide text-slate-700">
+          <span class="text-[11px] font-bold uppercase tracking-[0.1em] text-[#E85D4A]">
             Stay vs. Leave Baseline (Optional)
           </span>
           {serviceBaseline !== null && (
-            <span class="rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-800 ring-1 ring-emerald-200/70">
+            <span class="rounded-full bg-[#0F3D3E] px-2.5 py-0.5 text-xs font-semibold text-[#F9CC56]">
               Current service-only baseline: {usd(serviceBaseline)}/mo ({usd(serviceBaseline * h.horizon_months)} / {h.horizon_months} mo)
             </span>
           )}
         </div>
         <div class="mt-2 grid gap-3 sm:grid-cols-2">
           <label class="flex flex-col gap-1">
-            <span class="text-xs text-slate-700">Current monthly wireless bill ($/mo total)</span>
+            <span class="text-xs font-medium text-[#0F3D3E]">Current monthly wireless bill ($/mo total)</span>
             <input
               type="number"
               min={0}
@@ -278,11 +278,11 @@ export default function HouseholdForm({ initialHousehold, services, phones, mode
               placeholder="e.g. 165"
               value={h.current_bill ?? ''}
               onInput={(e) => set({ current_bill: parseMoneyInput((e.currentTarget as HTMLInputElement).value) })}
-              class="min-h-[40px] rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-base sm:min-h-[36px] sm:text-sm"
+              class="min-h-[40px] rounded-xl border border-[#C7E9D3] bg-white px-2.5 py-1.5 text-base text-[#0F3D3E] sm:min-h-[36px] sm:text-sm"
             />
           </label>
           <label class="flex flex-col gap-1">
-            <span class="text-xs text-slate-700">
+            <span class="text-xs font-medium text-[#0F3D3E]">
               Device installments inside that bill ($/mo — subtracted so savings aren't inflated)
             </span>
             <input
@@ -294,7 +294,7 @@ export default function HouseholdForm({ initialHousehold, services, phones, mode
               onInput={(e) =>
                 set({ current_device_installments: parseMoneyInput((e.currentTarget as HTMLInputElement).value) ?? 0 })
               }
-              class="min-h-[40px] rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-base sm:min-h-[36px] sm:text-sm"
+              class="min-h-[40px] rounded-xl border border-[#C7E9D3] bg-white px-2.5 py-1.5 text-base text-[#0F3D3E] sm:min-h-[36px] sm:text-sm"
             />
           </label>
         </div>
@@ -303,7 +303,7 @@ export default function HouseholdForm({ initialHousehold, services, phones, mode
       {/* Row 3: Network & Data-Quality Floor */}
       <div class="grid gap-3 sm:grid-cols-3">
         <label class="flex flex-col gap-1">
-          <span class="font-medium text-slate-800">Keep My Network</span>
+          <span class="text-xs font-bold uppercase tracking-wide text-[#4B6B65]">Keep My Network</span>
           <select
             value={h.host_network_filter}
             onChange={(e) =>
@@ -312,7 +312,7 @@ export default function HouseholdForm({ initialHousehold, services, phones, mode
                   .value as HouseholdInput['host_network_filter'],
               })
             }
-            class="rounded border border-slate-300 bg-white px-2.5 py-1.5"
+            class="min-h-[40px] rounded-xl border border-[#DDD6C5] bg-[#FAF7EE] px-2.5 py-1.5 text-base font-medium text-[#0F3D3E] sm:min-h-[36px] sm:text-sm"
           >
             <option value="any">Any US network</option>
             <option value="verizon">Verizon towers (+ multi-network)</option>
@@ -322,11 +322,11 @@ export default function HouseholdForm({ initialHousehold, services, phones, mode
         </label>
 
         <label class="flex flex-col gap-1">
-          <span class="font-medium text-slate-800">Min high-speed data / line</span>
+          <span class="text-xs font-bold uppercase tracking-wide text-[#4B6B65]">Min high-speed data / line</span>
           <select
             value={String(h.min_high_speed_gb)}
             onChange={(e) => set({ min_high_speed_gb: Number((e.currentTarget as HTMLSelectElement).value) })}
-            class="rounded border border-slate-300 bg-white px-2.5 py-1.5"
+            class="min-h-[40px] rounded-xl border border-[#DDD6C5] bg-[#FAF7EE] px-2.5 py-1.5 text-base font-medium text-[#0F3D3E] sm:min-h-[36px] sm:text-sm"
           >
             {HIGH_SPEED_PRESETS.map((gb) => (
               <option key={gb} value={String(gb)}>
@@ -337,11 +337,11 @@ export default function HouseholdForm({ initialHousehold, services, phones, mode
         </label>
 
         <label class="flex flex-col gap-1">
-          <span class="font-medium text-slate-800">Min high-speed hotspot / line</span>
+          <span class="text-xs font-bold uppercase tracking-wide text-[#4B6B65]">Min high-speed hotspot / line</span>
           <select
             value={String(h.min_hotspot_gb)}
             onChange={(e) => set({ min_hotspot_gb: Number((e.currentTarget as HTMLSelectElement).value) })}
-            class="rounded border border-slate-300 bg-white px-2.5 py-1.5"
+            class="min-h-[40px] rounded-xl border border-[#DDD6C5] bg-[#FAF7EE] px-2.5 py-1.5 text-base font-medium text-[#0F3D3E] sm:min-h-[36px] sm:text-sm"
           >
             {HOTSPOT_PRESETS.map((gb) => (
               <option key={gb} value={String(gb)}>
@@ -353,16 +353,16 @@ export default function HouseholdForm({ initialHousehold, services, phones, mode
       </div>
 
       {/* Row 4: Phone & Symmetric Old-Phone Resale */}
-      <div class="rounded border border-slate-200 bg-white p-3">
+      <div class="rounded-2xl border border-[#E5DFCF] bg-[#FAF7EE]/70 p-3.5">
         <div class="grid gap-3 sm:grid-cols-3">
           <label class="flex flex-col gap-1 sm:col-span-2">
-            <span class="font-medium text-slate-800">
+            <span class="text-xs font-bold uppercase tracking-wide text-[#4B6B65]">
               {mode === 'free-phone' ? 'Flagship phone to audit' : 'Phone (optional — includes device & promo math)'}
             </span>
             <select
               value={activePhoneSlug}
               onChange={(e) => set({ phone: (e.currentTarget as HTMLSelectElement).value || null })}
-              class="rounded border border-slate-300 bg-white px-2.5 py-1.5"
+              class="min-h-[40px] rounded-xl border border-[#DDD6C5] bg-white px-2.5 py-1.5 text-base font-medium text-[#0F3D3E] sm:min-h-[36px] sm:text-sm"
             >
               {mode !== 'free-phone' && <option value="">Bring my own phone (BYOD)</option>}
               {phones.map((p) => (
@@ -375,11 +375,11 @@ export default function HouseholdForm({ initialHousehold, services, phones, mode
 
           {showDeviceControls && (
             <label class="flex flex-col gap-1">
-              <span class="font-medium text-slate-800">Phones financed / bought</span>
+              <span class="text-xs font-bold uppercase tracking-wide text-[#4B6B65]">Phones financed / bought</span>
               <select
                 value={String(Math.min(h.financed_phones_count, h.lines))}
                 onChange={(e) => set({ financed_phones_count: Number((e.currentTarget as HTMLSelectElement).value) })}
-                class="rounded border border-slate-300 bg-white px-2.5 py-1.5"
+                class="min-h-[40px] rounded-xl border border-[#DDD6C5] bg-white px-2.5 py-1.5 text-base font-medium text-[#0F3D3E] sm:min-h-[36px] sm:text-sm"
               >
                 {Array.from({ length: Math.min(h.lines, 4) }, (_, idx) => idx + 1).map((n) => (
                   <option key={n} value={String(n)}>
@@ -392,10 +392,10 @@ export default function HouseholdForm({ initialHousehold, services, phones, mode
         </div>
 
         {showDeviceControls && (
-          <div class="mt-3 border-t border-slate-100 pt-3">
+          <div class="mt-3 border-t border-[#E5DFCF] pt-3">
             <div class="flex flex-wrap items-end gap-3">
               <label class="flex flex-col gap-1">
-                <span class="text-xs font-medium text-slate-700">
+                <span class="text-xs font-semibold text-[#0F3D3E]">
                   Old phone resale value ($/phone — credited on Unlocked path)
                 </span>
                 <input
@@ -406,19 +406,19 @@ export default function HouseholdForm({ initialHousehold, services, phones, mode
                   onInput={(e) =>
                     set({ old_phone_resale_value: parseMoneyInput((e.currentTarget as HTMLInputElement).value) ?? 0 })
                   }
-                  class="w-36 rounded border border-slate-300 px-2.5 py-1.5 text-sm"
+                  class="min-h-[40px] w-36 rounded-xl border border-[#DDD6C5] bg-white px-2.5 py-1.5 text-base font-medium text-[#0F3D3E] sm:min-h-[36px] sm:text-sm"
                 />
               </label>
-              <div class="flex flex-wrap gap-1" role="group" aria-label="Old phone resale presets">
+              <div class="flex flex-wrap gap-1.5" role="group" aria-label="Old phone resale presets">
                 {RESALE_PRESETS.map((v) => (
                   <button
                     key={v}
                     type="button"
                     onClick={() => set({ old_phone_resale_value: v })}
-                    class={`rounded border px-2 py-1 text-xs ${
+                    class={`min-h-[34px] rounded-full border px-3 py-1 text-xs font-bold transition-colors ${
                       h.old_phone_resale_value === v
-                        ? 'border-slate-900 bg-slate-900 text-white'
-                        : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
+                        ? 'border-[#0F3D3E] bg-[#F9CC56] text-[#0F3D3E]'
+                        : 'border-[#DDD6C5] bg-white text-[#4B6B65] hover:border-[#0F3D3E] hover:text-[#0F3D3E]'
                     }`}
                   >
                     ${v}
@@ -426,7 +426,7 @@ export default function HouseholdForm({ initialHousehold, services, phones, mode
                 ))}
               </div>
             </div>
-            <p class="mt-1.5 text-xs text-slate-500">
+            <p class="mt-1.5 text-xs text-[#4B6B65]">
               Prevents valuing your trade-in at $0 on the Unlocked + MVNO path. Enter your phone's real Swappa or Apple/Samsung cash resale value when a carrier advertises an inflated bill-credit promo.
             </p>
           </div>
@@ -434,16 +434,21 @@ export default function HouseholdForm({ initialHousehold, services, phones, mode
       </div>
 
       {/* Row 5: Bundled Streaming Perks */}
-      <fieldset class="rounded border border-slate-200 bg-white p-3">
-        <legend class="px-1 text-xs font-semibold uppercase tracking-wide text-slate-700">
+      <fieldset class="rounded-2xl border border-[#E5DFCF] bg-[#FAF7EE]/70 p-3.5">
+        <legend class="px-1.5 text-xs font-bold uppercase tracking-wide text-[#0F3D3E]">
           Streaming services your household already pays for (modeled once per household)
         </legend>
-        <div class="mt-1 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="mt-1.5 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {services.map((s) => {
             const checked = h.wanted_services.includes(s.id);
             const customPrice = h.user_perk_prices[s.id];
             return (
-              <div key={s.id} class="flex flex-col gap-1 rounded border border-slate-100 p-2">
+              <div
+                key={s.id}
+                class={`flex flex-col gap-1 rounded-xl border p-2.5 transition-colors ${
+                  checked ? 'border-[#0F3D3E] bg-[#E8F8EE]' : 'border-[#E5DFCF] bg-white'
+                }`}
+              >
                 <label class="flex cursor-pointer items-start gap-2">
                   <input
                     type="checkbox"
@@ -459,14 +464,14 @@ export default function HouseholdForm({ initialHousehold, services, phones, mode
                         user_perk_prices: nextPrices,
                       });
                     }}
-                    class="mt-0.5"
+                    class="mt-0.5 accent-[#0F3D3E]"
                   />
-                  <span class="text-xs text-slate-800">
-                    <strong>{s.name}</strong> <span class="text-slate-500">({s.tier} · {usd(s.standalone_monthly_price)}/mo)</span>
+                  <span class="text-xs text-[#0F3D3E]">
+                    <strong>{s.name}</strong> <span class="text-[#4B6B65]">({s.tier} · {usd(s.standalone_monthly_price)}/mo)</span>
                   </span>
                 </label>
                 {checked && (
-                  <label class="ml-5 flex items-center gap-1.5 text-[11px] text-slate-600">
+                  <label class="ml-5 flex items-center gap-1.5 text-[11px] font-medium text-[#0F3D3E]">
                     You pay $/mo:
                     <input
                       type="number"
@@ -481,7 +486,7 @@ export default function HouseholdForm({ initialHousehold, services, phones, mode
                         else nextPrices[s.id] = parsed;
                         set({ user_perk_prices: nextPrices });
                       }}
-                      class="w-20 rounded border border-slate-300 px-1.5 py-0.5 text-[11px] text-slate-900"
+                      class="w-20 rounded-lg border border-[#C7E9D3] bg-white px-2 py-0.5 text-[11px] text-[#0F3D3E]"
                     />
                   </label>
                 )}
@@ -492,41 +497,41 @@ export default function HouseholdForm({ initialHousehold, services, phones, mode
       </fieldset>
 
       {/* Row 6: Actions & Synced Cross-View Switcher */}
-      <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-3">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-t border-[#E5DFCF] pt-3.5">
         <div class="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={copyShareLink}
-            class="rounded bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-700"
+            class="min-h-[38px] rounded-full bg-[#0F3D3E] px-4 py-1.5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#175556]"
           >
             {copied ? 'Copied shareable link!' : 'Copy shareable link'}
           </button>
           <button
             type="button"
             onClick={resetAll}
-            class="rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-700 hover:bg-slate-100"
+            class="min-h-[38px] rounded-full border border-[#DDD6C5] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#4B6B65] transition-colors hover:border-[#0F3D3E] hover:text-[#0F3D3E]"
           >
             Reset
           </button>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+        <div class="flex flex-wrap items-center gap-2 text-xs text-[#4B6B65]">
           <span>Keep inputs &amp; switch view:</span>
           <a
             href={buildSyncedPathUrl('/us/wireless/', h)}
-            class={`underline hover:text-slate-900 ${mode === 'wireless' ? 'font-semibold text-slate-900' : ''}`}
+            class={`underline decoration-[#0F3D3E]/40 underline-offset-2 hover:text-[#0F3D3E] ${mode === 'wireless' ? 'font-bold text-[#0F3D3E]' : ''}`}
           >
             Wireless Plans
           </a>
           <span>·</span>
           <a
             href={buildSyncedPathUrl('/us/wireless/free-phone-calculator/', h)}
-            class={`underline hover:text-slate-900 ${mode === 'free-phone' ? 'font-semibold text-slate-900' : ''}`}
+            class={`underline decoration-[#0F3D3E]/40 underline-offset-2 hover:text-[#0F3D3E] ${mode === 'free-phone' ? 'font-bold text-[#0F3D3E]' : ''}`}
           >
             Free Phone Trap
           </a>
           <span>·</span>
-          <a href={buildSyncedPathUrl('/us/wireless/streaming-perks/', h)} class="underline hover:text-slate-900">
+          <a href={buildSyncedPathUrl('/us/wireless/streaming-perks/', h)} class="underline decoration-[#0F3D3E]/40 underline-offset-2 hover:text-[#0F3D3E]">
             Streaming Perks
           </a>
         </div>

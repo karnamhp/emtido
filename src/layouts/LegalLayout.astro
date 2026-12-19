@@ -10,26 +10,22 @@ const { title, updated } = Astro.props;
 ---
 
 <BaseLayout title={title}>
-  <div class="max-w-3xl rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs sm:p-8">
-    <header class="mb-8 border-b border-slate-100 pb-5">
-      <h1 class="text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">{title}</h1>
-      <p class="mt-2 text-xs text-slate-500">
+  <div class="max-w-3xl rounded-[24px] border border-[#E5DFCF] bg-white p-5 sm:p-8">
+    <header class="mb-7 border-b border-[#E5DFCF] pb-5">
+      <div class="text-[11px] font-bold uppercase tracking-[0.12em] text-[#E85D4A]">Trust &amp; Transparency</div>
+      <h1 class="mt-1 font-display text-2xl font-bold tracking-tight text-[#0F3D3E] sm:text-3xl">{title}</h1>
+      <p class="mt-2 text-xs text-[#4B6B65]">
         Last updated <time datetime={updated}>{updated}</time>.
       </p>
     </header>
 
-    <article class="space-y-4 text-sm leading-6 text-slate-800 [&_h2]:mt-6 [&_h2]:text-base [&_h2]:font-semibold [&_h2]:text-slate-900 [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:space-y-1.5 [&_ol]:pl-5 [&_a]:underline [&_code]:rounded [&_code]:bg-slate-100 [&_code]:px-1 [&_code]:py-0.5 [&_code]:text-xs">
+    <article class="space-y-4 text-sm leading-6 text-[#183836] [&_h2]:mt-6 [&_h2]:font-display [&_h2]:text-lg [&_h2]:font-bold [&_h2]:text-[#0F3D3E] [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:space-y-1.5 [&_ol]:pl-5 [&_a]:text-[#0F6A73] [&_a]:underline [&_code]:rounded [&_code]:bg-[#FAF7EE] [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:text-xs">
       <slot />
     </article>
 
-    <footer class="mt-12 space-y-1 border-t border-slate-200 pt-6 text-xs leading-5 text-slate-600">
-      <p><strong>Parmeon LLC (d/b/a Emtido)</strong>, a Texas limited liability company</p>
-      <address class="not-italic">5900 Balcones Drive Ste 100, Austin, TX 78731</address>
-      <p>Email: <a class="underline" href="mailto:hello@emtido.com">hello@emtido.com</a></p>
-      <p>
-        Source code and data:
-        <a class="underline" href="https://github.com/karnamhp/emtido">github.com/karnamhp/emtido</a>
-      </p>
+    <footer class="mt-10 space-y-1 border-t border-[#E5DFCF] pt-5 text-xs leading-5 text-[#4B6B65]">
+      <p><strong class="text-[#0F3D3E]">Emtido</strong>, operated by Parmeon LLC</p>
+      <p>Questions or corrections: <a class="text-[#0F6A73] underline" href="mailto:hello@emtido.com">hello@emtido.com</a></p>
     </footer>
   </div>
 </BaseLayout>

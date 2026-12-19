@@ -18,22 +18,23 @@ const { title, description, h1, subtitle, related = [] } = Astro.props;
 ---
 <BaseLayout title={title} description={description}>
   <article
-    class="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs space-y-6 text-slate-800 sm:p-8 [&_a]:underline [&_a]:underline-offset-2 [&_blockquote]:rounded-xl [&_blockquote]:border-l-4 [&_blockquote]:border-slate-900 [&_blockquote]:bg-slate-50 [&_blockquote]:p-4 [&_blockquote]:text-sm [&_code]:rounded [&_code]:bg-slate-100 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:text-[0.875em] [&_h2]:mt-8 [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-slate-900 [&_h3]:mt-5 [&_h3]:text-base [&_h3]:font-semibold [&_h3]:text-slate-900 [&_ol]:list-decimal [&_ol]:space-y-1.5 [&_ol]:pl-5 [&_p]:leading-relaxed [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5"
+    class="rounded-[24px] border border-[#E5DFCF] bg-white p-5 space-y-6 text-[#183836] sm:p-8 [&_a]:text-[#0F6A73] [&_a]:underline [&_a]:underline-offset-2 [&_blockquote]:rounded-2xl [&_blockquote]:border-l-4 [&_blockquote]:border-[#0F3D3E] [&_blockquote]:bg-[#E8F8EE]/80 [&_blockquote]:p-4 [&_blockquote]:text-sm [&_code]:rounded [&_code]:bg-[#FAF7EE] [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:text-[0.875em] [&_h2]:mt-8 [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-[#0F3D3E] [&_h3]:mt-5 [&_h3]:text-base [&_h3]:font-semibold [&_h3]:text-[#0F3D3E] [&_ol]:list-decimal [&_ol]:space-y-1.5 [&_ol]:pl-5 [&_p]:leading-relaxed [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5"
   >
-    <header class="border-b border-slate-200 pb-5">
-      <nav aria-label="Breadcrumb" class="mb-2 text-xs text-slate-500">
-        <a href="/" class="hover:text-slate-900">Home</a>
+    <header class="border-b border-[#E5DFCF] pb-5">
+      <nav aria-label="Breadcrumb" class="mb-2 text-xs text-[#4B6B65]">
+        <a href="/" class="!text-[#4B6B65] hover:!text-[#0F3D3E]">Home</a>
         <span class="mx-1.5">/</span>
-        <a href="/us/wireless/" class="hover:text-slate-900">US Wireless</a>
+        <a href="/us/wireless/" class="!text-[#4B6B65] hover:!text-[#0F3D3E]">US Wireless</a>
         <span class="mx-1.5">/</span>
-        <span class="text-slate-700">Guide</span>
+        <span class="font-medium text-[#0F3D3E]">Guide</span>
       </nav>
-      <h1 class="text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">{h1}</h1>
-      <p class="mt-2 max-w-3xl text-sm text-slate-600 sm:text-base">{subtitle}</p>
-      <div class="mt-3 flex flex-wrap gap-2 text-xs text-slate-600">
-        <span class="rounded-full bg-emerald-50 px-2.5 py-0.5 font-medium text-emerald-800">Commission-blind math</span>
-        <span class="rounded-full bg-slate-100 px-2.5 py-0.5">Live browser-computed figures</span>
-        <span class="rounded-full bg-slate-100 px-2.5 py-0.5">Open-source (MIT / CC BY 4.0)</span>
+      <div class="text-[11px] font-bold uppercase tracking-[0.12em] text-[#E85D4A]">Unbiased Comparison Guide</div>
+      <h1 class="mt-1.5 font-display text-2xl font-bold tracking-tight text-[#0F3D3E] sm:text-4xl">{h1}</h1>
+      <p class="mt-2.5 max-w-3xl text-sm text-[#4B6B65] sm:text-base">{subtitle}</p>
+      <div class="mt-4 flex flex-wrap gap-2 text-xs">
+        <span class="rounded-full bg-[#D4F3DF] px-3 py-1 font-semibold text-[#0F3D3E]">Commission-blind math</span>
+        <span class="rounded-full bg-[#FEF3C7] px-3 py-1 font-semibold text-[#78350F]">Live browser-computed figures</span>
+        <span class="rounded-full bg-[#FAF7EE] px-3 py-1 font-medium text-[#4B6B65] ring-1 ring-[#E5DFCF]">Verified FCC &amp; 51-state tax data</span>
       </div>
     </header>
 
@@ -42,12 +43,13 @@ const { title, description, h1, subtitle, related = [] } = Astro.props;
     </div>
 
     {related.length > 0 && (
-      <aside class="mt-10 border-t border-slate-200 pt-6">
-        <h2 class="!mt-0 text-lg font-semibold text-slate-900">Related Guides</h2>
+      <aside class="mt-10 rounded-2xl border border-[#C7E9D3] bg-[#E8F8EE]/70 p-5">
+        <div class="text-[11px] font-bold uppercase tracking-[0.12em] text-[#E85D4A]">Keep Exploring</div>
+        <h2 class="!mt-1 font-display text-xl font-bold text-[#0F3D3E]">Related Guides</h2>
         <ul class="mt-3 !list-none !pl-0 grid gap-3 sm:grid-cols-3">
           {related.map((r) => (
-            <li class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 text-sm transition-colors hover:bg-slate-50">
-              <a href={r.href} class="font-medium text-slate-900 hover:text-slate-600">
+            <li class="rounded-xl border border-[#E5DFCF] bg-white p-3.5 text-sm transition-colors hover:border-[#0F3D3E]/40">
+              <a href={r.href} class="!text-[#0F3D3E] font-semibold !no-underline hover:!underline">
                 {r.label} →
               </a>
             </li>
