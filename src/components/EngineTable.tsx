@@ -6,6 +6,7 @@
 import { useState } from 'preact/hooks';
 import { pickTopWinner, rankPlans, type MonthBreakdown } from '../engines/wireless-tco';
 import { trackEvent } from '../lib/analytics';
+import { carrierBrand } from '../lib/carriers';
 import { isoDate, usd } from '../lib/format';
 import { isOfferExpired } from '../lib/freshness';
 import {
@@ -118,13 +119,13 @@ export default function EngineTable({
   return (
     <div class="space-y-3" data-engine-table data-as-of={isoDate(now)}>
       {isolated && (
-        <div class="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-700 shadow-xs">
-          <label class="inline-flex items-center gap-1">
+        <div class="flex flex-wrap items-center gap-2 rounded-2xl border border-[#C7E9D3] bg-[#E8F8EE]/80 px-3.5 py-2.5 text-xs text-[#0F3D3E]">
+          <label class="inline-flex items-center gap-1 font-medium">
             Lines
             <select
               value={String(household.lines)}
               onChange={(e) => patchLocal({ lines: Number((e.currentTarget as HTMLSelectElement).value) })}
-              class="rounded-md border border-slate-300 bg-white px-2 py-1 text-base sm:text-xs"
+              class="rounded-lg border border-[#C7E9D3] bg-white px-2 py-1 text-base sm:text-xs"
             >
               {[1, 2, 3, 4].map((n) => (
                 <option key={n} value={String(n)}>
@@ -133,14 +134,14 @@ export default function EngineTable({
               ))}
             </select>
           </label>
-          <label class="inline-flex items-center gap-1">
+          <label class="inline-flex items-center gap-1 font-medium">
             State
             <select
               value={household.state}
               onChange={(e) =>
                 patchLocal({ state: (e.currentTarget as HTMLSelectElement).value as HouseholdInput['state'] })
               }
-              class="rounded-md border border-slate-300 bg-white px-2 py-1 text-base sm:text-xs"
+              class="rounded-lg border border-[#C7E9D3] bg-white px-2 py-1 text-base sm:text-xs"
             >
               {US_STATE_CODES.map((s) => (
                 <option key={s} value={s}>
@@ -149,14 +150,14 @@ export default function EngineTable({
               ))}
             </select>
           </label>
-          <label class="inline-flex items-center gap-1">
+          <label class="inline-flex items-center gap-1 font-medium">
             AutoPay
             <select
               value={household.autopay}
               onChange={(e) =>
                 patchLocal({ autopay: (e.currentTarget as HTMLSelectElement).value as HouseholdInput['autopay'] })
               }
-              class="rounded-md border border-slate-300 bg-white px-2 py-1 text-base sm:text-xs"
+              class="rounded-lg border border-[#C7E9D3] bg-white px-2 py-1 text-base sm:text-xs"
             >
               <option value="ach">ACH</option>
               <option value="debit">Debit</option>
@@ -164,37 +165,37 @@ export default function EngineTable({
               <option value="none">None</option>
             </select>
           </label>
-          <label class="inline-flex items-center gap-1">
+          <label class="inline-flex items-center gap-1 font-medium">
             Horizon
             <select
               value={String(household.horizon_months)}
               onChange={(e) => patchLocal({ horizon_months: Number((e.currentTarget as HTMLSelectElement).value) })}
-              class="rounded-md border border-slate-300 bg-white px-2 py-1 text-base sm:text-xs"
+              class="rounded-lg border border-[#C7E9D3] bg-white px-2 py-1 text-base sm:text-xs"
             >
               <option value="12">12 mo</option>
               <option value="24">24 mo</option>
               <option value="36">36 mo</option>
             </select>
           </label>
-          <label class="inline-flex items-center gap-1">
+          <label class="inline-flex items-center gap-1 font-medium">
             Status
             <select
               value={household.is_port_in ? 'port' : 'existing'}
               onChange={(e) => patchLocal({ is_port_in: (e.currentTarget as HTMLSelectElement).value === 'port' })}
-              class="rounded-md border border-slate-300 bg-white px-2 py-1 text-base sm:text-xs"
+              class="rounded-lg border border-[#C7E9D3] bg-white px-2 py-1 text-base sm:text-xs"
             >
               <option value="port">Switching</option>
               <option value="existing">Existing</option>
             </select>
           </label>
-          <label class="inline-flex items-center gap-1">
+          <label class="inline-flex items-center gap-1 font-medium">
             Taxes
             <select
               value={household.tax_mode}
               onChange={(e) =>
                 patchLocal({ tax_mode: (e.currentTarget as HTMLSelectElement).value as HouseholdInput['tax_mode'] })
               }
-              class="rounded-md border border-slate-300 bg-white px-2 py-1 text-base sm:text-xs"
+              class="rounded-lg border border-[#C7E9D3] bg-white px-2 py-1 text-base sm:text-xs"
             >
               <option value="state_local">State &amp; Local</option>
               <option value="combined">Combined (+USF)</option>
@@ -202,7 +203,7 @@ export default function EngineTable({
           </label>
           <a
             href={buildSyncedPathUrl('/us/wireless/', household)}
-            class="ml-auto font-medium text-slate-900 underline hover:text-slate-600"
+            class="ml-auto font-bold text-[#0F3D3E] underline hover:text-[#E85D4A]"
           >
             Open full calculator →
           </a>
@@ -210,17 +211,17 @@ export default function EngineTable({
       )}
 
       {/* Summary & Cost X-Ray Legend Header */}
-      <div class="space-y-2 rounded-xl border border-slate-200/90 bg-white px-3.5 py-3 text-xs text-slate-700 shadow-xs">
+      <div class="space-y-2 rounded-2xl border border-[#E5DFCF] bg-white px-4 py-3 text-xs text-[#4B6B65]">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            {caption && <div class="mb-0.5 text-sm font-semibold text-slate-900">{caption}</div>}
+            {caption && <div class="mb-0.5 text-sm font-bold text-[#0F3D3E]">{caption}</div>}
             <span>
-              Showing <strong>{ranked.length}</strong> of {scopedPlans.length} plans · {household.lines}{' '}
+              Showing <strong class="text-[#0F3D3E]">{ranked.length}</strong> of {scopedPlans.length} plans · {household.lines}{' '}
               {household.lines === 1 ? 'line' : 'lines'} · {household.state} ({activeTaxPct.toFixed(2)}% {activeTaxLabel} tax est.) · {household.horizon_months} mo ·{' '}
               {household.is_port_in ? 'Switching' : 'Existing customer'} · computed {isoDate(now)}
             </span>
             {missing && (
-              <span class="ml-2 font-medium text-amber-800">
+              <span class="ml-2 font-semibold text-[#B45309]">
                 Taxes not included: no verified {household.state} tax data.
               </span>
             )}
@@ -228,32 +229,32 @@ export default function EngineTable({
           <button
             type="button"
             onClick={copyMarkdown}
-            class="min-h-[36px] shrink-0 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 transition-colors hover:bg-slate-50"
+            class="min-h-[36px] shrink-0 rounded-full border border-[#0F3D3E]/25 bg-[#FAF7EE] px-3.5 py-1.5 text-xs font-semibold text-[#0F3D3E] transition-colors hover:bg-[#F9CC56]"
           >
             {copiedMd ? 'Copied Markdown!' : 'Copy Markdown breakdown'}
           </button>
         </div>
 
         {ranked.length > 0 && (
-          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-slate-100 pt-2 text-[11px] text-slate-600">
-            <span class="font-semibold uppercase tracking-wide text-slate-500">Cost X-Ray:</span>
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-dashed border-[#E5DFCF] pt-2 text-[11px] font-medium text-[#0F3D3E]">
+            <span class="font-bold uppercase tracking-wider text-[#E85D4A]">Cost X-Ray:</span>
             <span class="inline-flex items-center gap-1.5">
-              <span class="h-2 w-2 rounded-full bg-blue-600"></span>Net Service
+              <span class="h-2.5 w-2.5 rounded-full bg-[#0F766E]"></span>Net Service
             </span>
             <span class="inline-flex items-center gap-1.5">
-              <span class="h-2 w-2 rounded-full bg-amber-500"></span>Carrier &amp; Activation Fees
+              <span class="h-2.5 w-2.5 rounded-full bg-[#F59E0B]"></span>Carrier &amp; Activation Fees
             </span>
             <span class="inline-flex items-center gap-1.5">
-              <span class="h-2 w-2 rounded-full bg-rose-500"></span>Est. Taxes
+              <span class="h-2.5 w-2.5 rounded-full bg-[#E85D4A]"></span>Est. Taxes
             </span>
             {phone && (
               <span class="inline-flex items-center gap-1.5">
-                <span class="h-2 w-2 rounded-full bg-violet-600"></span>Device Net
+                <span class="h-2.5 w-2.5 rounded-full bg-[#7C3AED]"></span>Device Net
               </span>
             )}
             {baselineMarkerPct !== null && (
-              <span class="inline-flex items-center gap-1.5 font-medium text-emerald-800">
-                <span class="inline-block h-3 w-0 border-l-2 border-dashed border-emerald-600"></span>
+              <span class="inline-flex items-center gap-1.5 font-semibold text-[#15803D]">
+                <span class="inline-block h-3 w-0 border-l-2 border-dashed border-[#15803D]"></span>
                 Current service baseline ({usd(baselineTotal!)})
               </span>
             )}
@@ -262,22 +263,22 @@ export default function EngineTable({
       </div>
 
       {ranked.length === 0 ? (
-        <p class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+        <p class="rounded-2xl border border-[#F59E0B]/40 bg-[#FEF3C7]/70 p-4 text-sm text-[#78350F]">
           No eligible plans matched your current filters (lines, network, port-in status, or data/hotspot floors). Try loosening one filter above.
         </p>
       ) : (
         <>
           {winner === null && (
-            <p class="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
-              No Top Winner badge shown: no eligible plan has data verified within 45 days.
+            <p class="rounded-2xl border border-[#F59E0B]/40 bg-[#FEF3C7]/70 px-3.5 py-2 text-xs text-[#78350F]">
+              No Best Match badge shown: no eligible plan has data verified within 45 days.
             </p>
           )}
 
           {/* Single-DOM Responsive Ranking Container (Mobile Cards · iPad/Desktop Aligned Grid) */}
-          <div class="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs">
+          <div class="overflow-hidden rounded-[22px] border border-[#E5DFCF] bg-white">
             {/* Desktop / iPad Column Header */}
             <div
-              class={`hidden border-b border-slate-200 bg-slate-50/90 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500 md:grid md:items-center md:gap-3 ${
+              class={`hidden border-b border-[#E5DFCF] bg-[#FAF7EE] px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-[#4B6B65] md:grid md:items-center md:gap-3 ${
                 hasSavings
                   ? 'md:grid-cols-[2rem_minmax(0,1fr)_5.75rem_6.25rem_7rem_6.5rem_7.5rem]'
                   : 'md:grid-cols-[2rem_minmax(0,1fr)_6.25rem_6.75rem_7.5rem_8rem]'
@@ -292,9 +293,12 @@ export default function EngineTable({
               <div>Action</div>
             </div>
 
-            <div class="divide-y divide-slate-200">
+            <div class="divide-y divide-[#E5DFCF]">
               {ranked.map((r, i) => {
                 const plan = byId[r.plan_id]!;
+                const brand = carrierBrand(plan.carrier, plan.carrier_name);
+                const isWinner = winner?.plan_id === r.plan_id;
+                const isRunnerUp = !isWinner && i === 1 && winner !== null;
                 const isOpen = Boolean(expanded[r.plan_id]);
                 const hasPrepaySpike = r.upfront_cash_due > r.normalized_monthly_avg * 1.5;
                 const activePromo =
@@ -322,7 +326,21 @@ export default function EngineTable({
                 const pct = (v: number) => `${Math.max(0, Math.min(100, (v / maxBarScale) * 100)).toFixed(2)}%`;
 
                 return (
-                  <div key={r.plan_id} class="transition-colors hover:bg-slate-50/50" data-plan-id={r.plan_id}>
+                  <div
+                    key={r.plan_id}
+                    class={`transition-colors ${
+                      isWinner ? 'bg-[#FFFDF4]' : 'hover:bg-[#FAF7EE]/60'
+                    }`}
+                    data-plan-id={r.plan_id}
+                  >
+                    {/* Flush Marigold Top Ribbon for #1 Best Match */}
+                    {isWinner && (
+                      <div class="flex items-center justify-between bg-[#F9CC56] px-4 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#0F3D3E]">
+                        <span>★ Best Total-Cost Match</span>
+                        <span class="hidden sm:inline">Lowest {household.horizon_months}-month net cost</span>
+                      </div>
+                    )}
+
                     <div
                       class={`flex flex-col gap-3 p-4 md:grid md:items-start md:gap-3 ${
                         hasSavings
@@ -330,46 +348,60 @@ export default function EngineTable({
                           : 'md:grid-cols-[2rem_minmax(0,1fr)_6.25rem_6.75rem_7.5rem_8rem]'
                       }`}
                     >
-                      {/* Rank + Title Row on Mobile; Rank column on Desktop */}
-                      <div class="hidden pt-0.5 text-sm font-semibold text-slate-400 md:block">{i + 1}</div>
+                      {/* Rank column on Desktop */}
+                      <div class="hidden pt-1 text-sm font-bold text-[#4B6B65] md:block">{i + 1}</div>
 
-                      {/* Plan Info + Badges + Cost X-Ray Bar */}
+                      {/* Plan Info + Carrier Icon + Badges + Cost X-Ray Bar */}
                       <div class="min-w-0">
-                        <div class="flex flex-wrap items-center gap-1.5">
-                          <span class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-slate-100 text-[11px] font-semibold text-slate-600 md:hidden">
-                            {i + 1}
+                        <div class="flex items-center gap-2.5">
+                          <span
+                            style={{ backgroundColor: brand.bg, color: brand.text }}
+                            class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[11px] font-extrabold tracking-tight shadow-xs"
+                            aria-hidden="true"
+                          >
+                            {brand.badge}
                           </span>
-                          <span class="text-sm font-semibold text-slate-950 sm:text-[15px]">
-                            {plan.carrier_name} {plan.plan_name}
-                          </span>
-                          {winner?.plan_id === r.plan_id && (
-                            <span class="rounded-full bg-emerald-600 px-2 py-0.5 text-[11px] font-medium text-white">
-                              Top Winner
+                          <div class="flex min-w-0 flex-wrap items-center gap-1.5">
+                            <span class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#FAF7EE] text-[11px] font-bold text-[#4B6B65] ring-1 ring-[#E5DFCF] md:hidden">
+                              {i + 1}
                             </span>
-                          )}
+                            <span class="text-sm font-bold text-[#0F3D3E] sm:text-[15px]">
+                              {plan.carrier_name} {plan.plan_name}
+                            </span>
+                            {isWinner && (
+                              <span class="rounded-full bg-[#0F3D3E] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#F9CC56]">
+                                Top Winner
+                              </span>
+                            )}
+                            {isRunnerUp && (
+                              <span class="rounded-full bg-[#D4F3DF] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#0F3D3E]">
+                                Next Best
+                              </span>
+                            )}
+                          </div>
                         </div>
 
                         {/* Network, Priority, Hotspot & Tax/Fee Badges */}
-                        <div class="mt-1.5 flex flex-wrap gap-1 text-[11px]">
-                          <span class="rounded-md bg-slate-100 px-1.5 py-0.5 font-medium text-slate-700">
+                        <div class="mt-2 flex flex-wrap gap-1.5 text-[11px]">
+                          <span class="rounded-full bg-[#FAF7EE] px-2 py-0.5 font-semibold text-[#0F3D3E] ring-1 ring-[#E5DFCF]">
                             {hostNetworkLabel(plan.host_network)}
                           </span>
-                          <span class="rounded-md bg-slate-100 px-1.5 py-0.5 text-slate-700">
+                          <span class="rounded-full bg-[#FAF7EE] px-2 py-0.5 text-[#4B6B65] ring-1 ring-[#E5DFCF]">
                             {plan.priority_data_gb === 0
                               ? `Deprioritized (${formatAllowance(plan.high_speed_data_gb)} high-speed)`
                               : `${formatAllowance(plan.priority_data_gb)} priority`}
                           </span>
-                          <span class="rounded-md bg-slate-100 px-1.5 py-0.5 text-slate-700">
+                          <span class="rounded-full bg-[#FAF7EE] px-2 py-0.5 text-[#4B6B65] ring-1 ring-[#E5DFCF]">
                             Hotspot: {formatAllowance(plan.hotspot_high_speed_gb)}
                             {plan.hotspot_throttled_kbps !== null && plan.hotspot_high_speed_gb !== 'unlimited'
                               ? ` (${plan.hotspot_throttled_kbps} kbps after)`
                               : ''}
                           </span>
                           <span
-                            class={`rounded-md px-1.5 py-0.5 font-medium ${
+                            class={`rounded-full px-2 py-0.5 font-semibold ${
                               plan.taxes_included && plan.fees_included
-                                ? 'bg-emerald-50 text-emerald-800'
-                                : 'bg-amber-50 text-amber-900'
+                                ? 'bg-[#D4F3DF] text-[#0F3D3E]'
+                                : 'bg-[#FEF3C7] text-[#92400E]'
                             }`}
                           >
                             {plan.taxes_included && plan.fees_included
@@ -382,33 +414,33 @@ export default function EngineTable({
 
                         {/* Horizontal Cost X-Ray Stacked Bar */}
                         <div class="mt-2.5" aria-label={`Cost breakdown bar for ${plan.carrier_name} ${plan.plan_name}`}>
-                          <div class="relative h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+                          <div class="relative h-2.5 w-full overflow-hidden rounded-full bg-[#EFEAD8]">
                             <div class="flex h-full w-full">
                               {netServiceVal > 0 && (
                                 <div
                                   style={{ width: pct(netServiceVal) }}
-                                  class="h-full bg-blue-600"
+                                  class="h-full bg-[#0F766E]"
                                   title={`Net service: ${usd(netServiceVal)}`}
                                 />
                               )}
                               {feesVal > 0 && (
                                 <div
                                   style={{ width: pct(feesVal) }}
-                                  class="h-full bg-amber-500"
+                                  class="h-full bg-[#F59E0B]"
                                   title={`Carrier & activation fees: ${usd(feesVal)}`}
                                 />
                               )}
                               {taxVal > 0 && (
                                 <div
                                   style={{ width: pct(taxVal) }}
-                                  class="h-full bg-rose-500"
+                                  class="h-full bg-[#E85D4A]"
                                   title={`Est. taxes: ${usd(taxVal)}`}
                                 />
                               )}
                               {deviceVal > 0 && (
                                 <div
                                   style={{ width: pct(deviceVal) }}
-                                  class="h-full bg-violet-600"
+                                  class="h-full bg-[#7C3AED]"
                                   title={`Device net: ${usd(deviceVal)}`}
                                 />
                               )}
@@ -416,7 +448,7 @@ export default function EngineTable({
                             {baselineMarkerPct !== null && (
                               <div
                                 style={{ left: `${baselineMarkerPct.toFixed(2)}%` }}
-                                class="pointer-events-none absolute top-0 bottom-0 border-l-2 border-dashed border-emerald-700"
+                                class="pointer-events-none absolute top-0 bottom-0 border-l-2 border-dashed border-[#15803D]"
                                 title={`Current service baseline: ${usd(baselineTotal!)}`}
                               />
                             )}
@@ -425,17 +457,17 @@ export default function EngineTable({
 
                         {/* Runtime expiry, intro cliff & Picks notices */}
                         {isOfferExpired(plan.offer_ends_at, now) && (
-                          <div class="mt-1.5 text-xs font-medium text-red-700">
+                          <div class="mt-1.5 text-xs font-semibold text-[#B93827]">
                             Sign-up offer ended — standard pricing applied
                           </div>
                         )}
                         {r.warnings.includes('intro_price_ends_within_horizon') && plan.intro_months && (
-                          <div class="mt-1.5 text-xs text-amber-800">
+                          <div class="mt-1.5 text-xs font-medium text-[#B45309]">
                             Intro price ends after {plan.intro_months} mo (standard rate modeled afterward)
                           </div>
                         )}
                         {r.device?.promo_skipped_for_picks && (
-                          <div class="mt-1.5 text-xs text-sky-800">
+                          <div class="mt-1.5 text-xs font-medium text-[#0F6A73]">
                             Tip: Skipping the Pick-consuming phone promo saved more by keeping Picks for streaming
                           </div>
                         )}
@@ -451,59 +483,59 @@ export default function EngineTable({
                       </div>
 
                       {/* Responsive Metric Cells (3-up grid on Mobile, aligned right columns on iPad/Desktop) */}
-                      <div class="grid grid-cols-3 gap-2 rounded-xl bg-slate-50/90 p-2.5 text-left md:contents">
+                      <div class="grid grid-cols-3 gap-2 rounded-xl border border-[#E5DFCF] bg-[#FAF7EE] p-2.5 text-left md:contents">
                         <div class="md:text-right md:whitespace-nowrap">
-                          <div class="text-[10px] font-medium uppercase tracking-wide text-slate-500 md:hidden">
+                          <div class="text-[10px] font-bold uppercase tracking-wide text-[#4B6B65] md:hidden">
                             Upfront / Mo 1
                           </div>
-                          <div class="text-sm font-medium text-slate-900">{usd(r.upfront_cash_due)}</div>
+                          <div class="font-mono text-sm font-semibold text-[#0F3D3E]">{usd(r.upfront_cash_due)}</div>
                           {hasPrepaySpike && (
-                            <div class="text-[11px] text-amber-800">Upfront prepay</div>
+                            <div class="text-[11px] font-medium text-[#B45309]">Upfront prepay</div>
                           )}
                         </div>
 
                         <div class="md:text-right md:whitespace-nowrap">
-                          <div class="text-[10px] font-medium uppercase tracking-wide text-slate-500 md:hidden">
+                          <div class="text-[10px] font-bold uppercase tracking-wide text-[#4B6B65] md:hidden">
                             Monthly Avg
                           </div>
-                          <div class="text-sm font-semibold text-slate-950">{usd(r.normalized_monthly_avg)}/mo</div>
+                          <div class="font-mono text-base font-bold text-[#0F3D3E]">{usd(r.normalized_monthly_avg)}<span class="text-xs font-normal text-[#4B6B65]">/mo</span></div>
                           {r.months.at(-1) && (
-                            <div class="text-[11px] text-slate-500">
+                            <div class="text-[11px] text-[#4B6B65]">
                               Post-intro: {usd(r.months.at(-1)!.cash_total)}/mo
                             </div>
                           )}
                         </div>
 
                         <div class="md:text-right md:whitespace-nowrap">
-                          <div class="text-[10px] font-medium uppercase tracking-wide text-slate-500 md:hidden">
+                          <div class="text-[10px] font-bold uppercase tracking-wide text-[#4B6B65] md:hidden">
                             {household.horizon_months}-Mo Net
                           </div>
-                          <div class="text-sm font-semibold text-slate-950">{usd(r.total_net_of_perks)}</div>
-                          <div class="text-[11px] text-slate-500">Cash: {usd(r.total_cash)}</div>
+                          <div class="font-mono text-sm font-bold text-[#0F3D3E]">{usd(r.total_net_of_perks)}</div>
+                          <div class="text-[11px] text-[#4B6B65]">Cash: {usd(r.total_cash)}</div>
                           {r.total_perk_value > 0 && (
-                            <div class="text-[11px] text-emerald-700">−{usd(r.total_perk_value)} perks</div>
+                            <div class="text-[11px] font-semibold text-[#15803D]">−{usd(r.total_perk_value)} perks</div>
                           )}
                         </div>
 
                         {hasSavings && (
-                          <div class="col-span-3 border-t border-slate-200/80 pt-2 md:col-span-1 md:border-t-0 md:pt-0 md:text-right md:whitespace-nowrap">
+                          <div class="col-span-3 border-t border-dashed border-[#E5DFCF] pt-2 md:col-span-1 md:border-t-0 md:pt-0 md:text-right md:whitespace-nowrap">
                             {r.savings_vs_current_service === null ? (
-                              <span class="text-slate-400">—</span>
+                              <span class="text-[#4B6B65]/50">—</span>
                             ) : r.savings_vs_current_service >= 0 ? (
                               <div class="flex items-baseline justify-between md:block">
-                                <div class="text-xs font-semibold text-emerald-700 md:text-sm">
+                                <div class="font-mono text-xs font-bold text-[#15803D] md:text-sm">
                                   Save {usd(r.savings_vs_current_service)}
                                 </div>
-                                <div class="text-[11px] text-emerald-700">
+                                <div class="text-[11px] font-medium text-[#15803D]">
                                   {usd(r.savings_vs_current_service / household.horizon_months)}/mo vs. current
                                 </div>
                               </div>
                             ) : (
                               <div class="flex items-baseline justify-between md:block">
-                                <div class="text-xs font-medium text-rose-700 md:text-sm">
+                                <div class="font-mono text-xs font-semibold text-[#B93827] md:text-sm">
                                   +{usd(-r.savings_vs_current_service)} more
                                 </div>
-                                <div class="text-[11px] text-rose-700">
+                                <div class="text-[11px] text-[#B93827]">
                                   +{usd(-r.savings_vs_current_service / household.horizon_months)}/mo vs. current
                                 </div>
                               </div>
@@ -525,7 +557,7 @@ export default function EngineTable({
                           type="button"
                           onClick={() => toggleRow(r.plan_id)}
                           aria-expanded={isOpen}
-                          class="min-h-[34px] text-xs font-medium text-slate-700 underline hover:text-slate-950"
+                          class="min-h-[34px] text-xs font-bold text-[#0F6A73] underline hover:text-[#E85D4A]"
                         >
                           {isOpen ? 'Hide math ▴' : 'Show math ▾'}
                         </button>
@@ -533,7 +565,7 @@ export default function EngineTable({
                     </div>
 
                     {isOpen && (
-                      <div class="border-t border-slate-100 bg-slate-50/90 px-4 py-4 text-xs text-slate-700">
+                      <div class="border-t border-dashed border-[#E5DFCF] bg-[#FAF7EE] px-4 py-4 text-xs text-[#183836]">
                         <p class="font-medium text-slate-900">
                           {deterministicPlanSummary(plan, r, household)}
                         </p>

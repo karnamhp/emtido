@@ -11,10 +11,9 @@ import LegalLayout from '../layouts/LegalLayout.astro';
     winners or writes verdicts.
   </p>
   <p>
-    All of the math lives in one file, <code>src/engines/wireless-tco.ts</code>, in our
-    <a href="https://github.com/karnamhp/emtido">public GitHub repository</a>. This page explains it in
-    plain English. If the page and the code ever disagree, the code is what runs, and we would like to hear
-    about the mismatch on our <a href="/corrections/">Corrections</a> page.
+    All of the math runs inside one deterministic calculation engine directly in your browser. This page
+    explains every step in plain English. If you ever spot a discrepancy between this explanation and a
+    result on the site, let us know on our <a href="/corrections/">Corrections</a> page.
   </p>
 
   <h2>1. Households and line counts</h2>
@@ -184,9 +183,8 @@ import LegalLayout from '../layouts/LegalLayout.astro';
 
   <h2>8. Flagship Studies</h2>
   <p>
-    Our published studies are frozen snapshots stored in <code>data/us/snapshots/</code>. Each snapshot is
-    locked by a hash, so anyone can confirm it hasn’t been changed since publication. When live prices
-    later differ from a study, the study page shows a banner (the <code>StudyDiffBanner</code> component)
+    Our published studies are frozen snapshots locked on publication, so every figure stays permanently
+    verifiable. When live prices later differ from a study, the study page displays a live comparison banner
     listing what has changed since it was published. We never quietly edit a study.
   </p>
 
@@ -194,6 +192,6 @@ import LegalLayout from '../layouts/LegalLayout.astro';
   <ul>
     <li>No AI-generated verdicts, rankings, or recommendations.</li>
     <li>No commission data anywhere in the ranking math. See <a href="/editorial-independence/">Editorial Independence</a>.</li>
-    <li>No hidden adjustments: if it affects a number, it’s in the public code.</li>
+    <li>No hidden adjustments: every fee, tax rate, and promo cliff is itemized directly in your breakdown.</li>
   </ul>
 </LegalLayout>

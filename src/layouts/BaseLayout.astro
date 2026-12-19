@@ -28,34 +28,34 @@ const gscVerification = import.meta.env.PUBLIC_GSC_VERIFICATION;
     <link rel="canonical" href={canonical} />
     {gscVerification && <meta name="google-site-verification" content={gscVerification} />}
   </head>
-  <body class="min-h-screen bg-slate-50/70 text-slate-900 antialiased selection:bg-emerald-100 selection:text-emerald-950">
-    <!-- Tier 1: Global Multi-Vertical Header -->
-    <header class="sticky top-0 z-30 border-b border-slate-200/90 bg-white/95 backdrop-blur">
+  <body class="min-h-screen bg-[#FAF7EE] text-[#0F3D3E] antialiased selection:bg-[#F9CC56]/40 selection:text-[#0F3D3E]">
+    <!-- Tier 1: Global Header -->
+    <header class="sticky top-0 z-30 border-b border-[#E5DFCF] bg-white/95 backdrop-blur">
       <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
         <div class="flex min-w-0 items-center gap-2 sm:gap-3">
-          <a href="/" class="flex shrink-0 items-center gap-2 text-slate-950 hover:opacity-85">
+          <a href="/" class="flex shrink-0 items-center gap-2 text-[#0F3D3E] hover:opacity-85">
             <span
-              class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-slate-900 text-xs font-bold tracking-tight text-white shadow-xs"
+              class="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[#0F3D3E] text-sm font-bold tracking-tight text-[#F9CC56] shadow-xs"
               aria-hidden="true"
             >
               E
             </span>
-            <span class="text-base font-semibold tracking-tight">Emtido</span>
+            <span class="font-display text-lg font-bold tracking-tight text-[#0F3D3E]">Emtido</span>
           </a>
 
           <nav
-            aria-label="Comparison verticals"
-            class="no-scrollbar flex items-center gap-1 overflow-x-auto pl-1 text-sm"
+            aria-label="Comparison categories"
+            class="no-scrollbar flex items-center gap-1.5 overflow-x-auto pl-1 text-sm"
           >
             {LIVE_VERTICALS.map((v) => {
               const isActive = activeVertical?.id === v.id;
               return (
                 <a
                   href={v.href}
-                  class={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition-colors sm:text-sm ${
+                  class={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors sm:text-sm ${
                     isActive
-                      ? 'bg-slate-900 text-white shadow-xs'
-                      : 'text-slate-700 hover:bg-slate-100 hover:text-slate-950'
+                      ? 'border border-[#0F3D3E]/20 bg-[#F9CC56] text-[#0F3D3E] shadow-xs'
+                      : 'text-[#0F3D3E]/80 hover:bg-[#E8F8EE] hover:text-[#0F3D3E]'
                   }`}
                 >
                   <span class="sm:hidden">{v.shortLabel}</span>
@@ -63,42 +63,35 @@ const gscVerification = import.meta.env.PUBLIC_GSC_VERIFICATION;
                 </a>
               );
             })}
-            <a
-              href="/#roadmap"
-              title="Planned comparison verticals: Home Internet, Cars, Power Stations"
-              class="shrink-0 rounded-full border border-dashed border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-500 transition-colors hover:border-slate-400 hover:bg-slate-50 hover:text-slate-800"
-            >
-              + More
-            </a>
           </nav>
         </div>
 
         <div class="flex shrink-0 items-center gap-2 sm:gap-3">
-          <span class="hidden items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-800 lg:inline-flex">
-            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
+          <span class="hidden items-center gap-1.5 rounded-full border border-[#B7E4C7] bg-[#E8F8EE] px-3 py-1 text-xs font-semibold text-[#0F3D3E] lg:inline-flex">
+            <span class="h-1.5 w-1.5 rounded-full bg-[#16A34A]" aria-hidden="true"></span>
             No Sponsored Rankings
           </span>
           <a
             href="/methodology/"
-            class="hidden text-xs font-medium text-slate-600 hover:text-slate-950 md:inline-block sm:text-sm"
+            class="hidden text-xs font-semibold text-[#4B6B65] hover:text-[#0F3D3E] md:inline-block sm:text-sm"
           >
             Methodology
           </a>
           <a
             href="/us/wireless/"
-            class="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white shadow-xs transition-colors hover:bg-slate-700 sm:px-3.5 sm:text-sm"
+            class="rounded-full bg-[#0F3D3E] px-3.5 py-1.5 text-xs font-semibold text-[#FAF7EE] shadow-xs transition-colors hover:bg-[#1B5A56] sm:px-4 sm:text-sm"
           >
-            Analyze Bill
+            Compare Plans
           </a>
         </div>
       </div>
 
       <!-- Tier 2: Per-Vertical Workspace Sub-Navigation -->
       {activeVertical && activeVertical.tools.length > 0 && (
-        <div class="border-t border-slate-100 bg-slate-50/90">
+        <div class="border-t border-[#D4EEDB] bg-[#E8F8EE]/90">
           <nav
             aria-label={`${activeVertical.label} tools`}
-            class="no-scrollbar mx-auto flex max-w-6xl items-center gap-1 overflow-x-auto px-4 py-1.5 text-xs sm:px-6"
+            class="no-scrollbar mx-auto flex max-w-6xl items-center gap-1.5 overflow-x-auto px-4 py-1.5 text-xs sm:px-6"
           >
             {activeVertical.tools.map((tool) => {
               const active = isToolActive(pathname, tool);
@@ -106,10 +99,10 @@ const gscVerification = import.meta.env.PUBLIC_GSC_VERIFICATION;
                 <a
                   href={tool.href}
                   aria-current={active ? 'page' : undefined}
-                  class={`shrink-0 rounded-md px-2.5 py-1.5 font-medium transition-colors ${
+                  class={`shrink-0 rounded-full px-3 py-1.5 font-semibold transition-colors ${
                     active
-                      ? 'bg-white text-slate-950 shadow-xs ring-1 ring-slate-200'
-                      : 'text-slate-600 hover:bg-white/70 hover:text-slate-950'
+                      ? 'bg-[#0F3D3E] text-[#FAF7EE] shadow-xs'
+                      : 'text-[#0F3D3E]/80 hover:bg-white/80 hover:text-[#0F3D3E]'
                   }`}
                 >
                   {tool.label}
@@ -125,40 +118,51 @@ const gscVerification = import.meta.env.PUBLIC_GSC_VERIFICATION;
       <slot />
     </main>
 
-    <footer class="mt-12 border-t border-slate-200 bg-white">
-      <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-        <div class="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
-          <div class="max-w-md space-y-2">
-            <div class="flex items-center gap-2">
-              <span class="inline-flex h-6 w-6 items-center justify-center rounded-md bg-slate-900 text-[11px] font-bold text-white">
+    <!-- Rounded-Top Deep Pine Editorial Footer -->
+    <footer class="mt-14 rounded-t-[28px] bg-[#0F3D3E] text-[#FAF7EE]">
+      <div class="mx-auto max-w-6xl px-5 py-10 sm:px-8">
+        <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          <div class="space-y-3 sm:col-span-2">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#F9CC56] text-xs font-bold text-[#0F3D3E]">
                 E
               </span>
-              <span class="text-sm font-semibold text-slate-950">Emtido</span>
-              <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-800">
-                0% Sponsored · Open-Source Math
+              <span class="font-display text-lg font-bold text-[#FAF7EE]">Emtido</span>
+              <span class="rounded-full bg-[#1B5A56] px-2.5 py-0.5 text-[11px] font-semibold text-[#D4F3DF]">
+                0% Sponsored · Deterministic Math
               </span>
             </div>
-            <p class="text-xs leading-relaxed text-slate-600">
-              Deterministic, source-linked total-cost-of-ownership comparisons. Operated by Parmeon LLC (d/b/a Emtido).
-              Estimates only, not binding offers.
+            <p class="max-w-md text-xs leading-relaxed text-[#D4F3DF]/85">
+              Source-linked total-cost-of-ownership comparisons for US wireless plans and carrier phone deals. Operated
+              by Parmeon LLC.
             </p>
           </div>
 
-          <div class="flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-600">
-            <a class="hover:text-slate-950 hover:underline" href="/methodology/">Methodology</a>
-            <a class="hover:text-slate-950 hover:underline" href="/editorial-independence/">Editorial independence</a>
-            <a class="hover:text-slate-950 hover:underline" href="/corrections/">Corrections</a>
-            <a class="hover:text-slate-950 hover:underline" href="/privacy/">Privacy</a>
-            <a class="hover:text-slate-950 hover:underline" href="/terms/">Terms</a>
-            <a
-              class="hover:text-slate-950 hover:underline"
-              href="https://github.com/karnamhp/emtido"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              GitHub (MIT / CC BY 4.0) ↗
-            </a>
+          <div class="space-y-2 text-xs">
+            <div class="font-semibold uppercase tracking-wider text-[#F9CC56]">Tools</div>
+            <ul class="space-y-1.5 text-[#FAF7EE]/85">
+              <li><a class="hover:text-[#F9CC56] hover:underline" href="/us/wireless/">Mobile Plans X-Ray</a></li>
+              <li><a class="hover:text-[#F9CC56] hover:underline" href="/us/wireless/free-phone-calculator/">Free Phone Trap</a></li>
+              <li><a class="hover:text-[#F9CC56] hover:underline" href="/us/wireless/state-taxes/">50-State Tax Hub</a></li>
+              <li><a class="hover:text-[#F9CC56] hover:underline" href="/us/wireless/streaming-perks/">Streaming Perks</a></li>
+            </ul>
           </div>
+
+          <div class="space-y-2 text-xs">
+            <div class="font-semibold uppercase tracking-wider text-[#F9CC56]">Trust &amp; Policies</div>
+            <ul class="space-y-1.5 text-[#FAF7EE]/85">
+              <li><a class="hover:text-[#F9CC56] hover:underline" href="/methodology/">Methodology</a></li>
+              <li><a class="hover:text-[#F9CC56] hover:underline" href="/editorial-independence/">Editorial Independence</a></li>
+              <li><a class="hover:text-[#F9CC56] hover:underline" href="/corrections/">Corrections</a></li>
+              <li><a class="hover:text-[#F9CC56] hover:underline" href="/privacy/">Privacy Policy</a></li>
+              <li><a class="hover:text-[#F9CC56] hover:underline" href="/terms/">Terms of Use</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="mt-8 flex flex-col gap-2 border-t border-white/15 pt-5 text-[11px] text-[#D4F3DF]/75 sm:flex-row sm:items-center sm:justify-between">
+          <span>© 2026 Parmeon LLC. All rights reserved.</span>
+          <span>Estimates only, not binding carrier offers. Always verify final checkout terms with the carrier.</span>
         </div>
       </div>
     </footer>
