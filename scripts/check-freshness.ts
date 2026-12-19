@@ -65,6 +65,10 @@ for (const { path, data } of ds.autoVehicles) {
   if (data.example) { skipped++; continue; }
   verified(path, 'vehicle', data.verified_at);
 }
+for (const { path, data } of ds.internetPlans) {
+  if (data.example) { skipped++; continue; }
+  verified(path, 'internet plan', data.verified_at);
+}
 
 if (problems.length) {
   console.error(`✖ freshness check failed (${problems.length}):`);

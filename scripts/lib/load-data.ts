@@ -4,6 +4,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import {
   AutoVehicle,
+  InternetPlan,
   Phone,
   StateAutoRules,
   StateEnergyRates,
@@ -43,13 +44,14 @@ export interface DataSet {
   autoRules: Loaded<StateAutoRules> | null;
   autoEnergy: Loaded<StateEnergyRates> | null;
   autoVehicles: Loaded<AutoVehicle>[];
+  internetPlans: Loaded<InternetPlan>[];
   errors: string[];
   /** Files under data/us that matched no known location. */
   unknown: string[];
 }
 
 type SingleKey = 'taxes' | 'autoRules' | 'autoEnergy';
-type ListKey = 'plans' | 'phones' | 'perks' | 'snapshots' | 'autoVehicles';
+type ListKey = 'plans' | 'phones' | 'perks' | 'snapshots' | 'autoVehicles' | 'internetPlans';
 
 const PATTERNS: [RegExp, SingleKey | ListKey][] = [
   [/^data\/us\/wireless-plans\/[^/]+\/[^/]+\.json$/, 'plans'],
@@ -60,6 +62,7 @@ const PATTERNS: [RegExp, SingleKey | ListKey][] = [
   [/^data\/us\/auto\/state-auto-rules\.json$/, 'autoRules'],
   [/^data\/us\/auto\/state-energy-rates\.json$/, 'autoEnergy'],
   [/^data\/us\/auto\/vehicles\/[^/]+\.json$/, 'autoVehicles'],
+  [/^data\/us\/internet-plans\/[^/]+\/[^/]+\.json$/, 'internetPlans'],
 ];
 const ALLOWED_NON_JSON = [/^data\/us\/snapshots\/SHA256SUMS$/, /(^|\/)README\.md$/, /(^|\/)\.gitkeep$/];
 
@@ -72,6 +75,7 @@ const SCHEMAS = {
   autoRules: StateAutoRules,
   autoEnergy: StateEnergyRates,
   autoVehicles: AutoVehicle,
+  internetPlans: InternetPlan,
 } as const;
 
 export function loadDataSet(): DataSet {
@@ -84,6 +88,7 @@ export function loadDataSet(): DataSet {
     autoRules: null,
     autoEnergy: null,
     autoVehicles: [],
+    internetPlans: [],
     errors: [],
     unknown: [],
   };
