@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "ford-f150-gas",
+  "make": "Ford",
+  "model": "F-150",
+  "trim": "XLT SuperCrew 5.5' 4x4 2.7L EcoBoost",
+  "model_year": 2026,
+  "segment": "pickup",
+  "powertrain": "gas",
+  "fuel_type": "regular",
+  "msrp_usd": 51915,
+  "destination_fee_usd": 2795,
+  "epa_combined_mpg": 20,
+  "epa_kwh_per_100mi": null,
+  "phev_electric_share_pct": null,
+  "battery_kwh": null,
+  "annual_maintenance_repair_usd": [
+    900,
+    1230,
+    1800,
+    1970,
+    2300
+  ],
+  "residual_value_pct_by_year": {
+    "1": 83,
+    "2": 73,
+    "3": 65,
+    "4": 58,
+    "5": 52
+  },
+  "annual_insurance_baseline_usd": 3100,
+  "source_url": "https://www.ford.com/trucks/f150/2026/models/xlt/",
+  "epa_source_url": "https://www.buildpriceoption.com/2026-ford-f-150-mpg/",
+  "verified_at": "2026-12-19"
+}

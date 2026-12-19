@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "ford-f150-lightning",
+  "make": "Ford",
+  "model": "F-150 Lightning",
+  "trim": "Flash (2026 final model year)",
+  "model_year": 2026,
+  "segment": "pickup",
+  "powertrain": "ev",
+  "fuel_type": "electric",
+  "msrp_usd": 65995,
+  "destination_fee_usd": 2595,
+  "epa_combined_mpg": null,
+  "epa_kwh_per_100mi": 47,
+  "phev_electric_share_pct": null,
+  "battery_kwh": 123,
+  "annual_maintenance_repair_usd": [
+    640,
+    830,
+    1730,
+    1540,
+    1660
+  ],
+  "residual_value_pct_by_year": {
+    "1": 69,
+    "2": 55,
+    "3": 45,
+    "4": 37,
+    "5": 32
+  },
+  "annual_insurance_baseline_usd": 3230,
+  "source_url": "https://www.fromtheroad.ford.com/us/en/articles/2025/2026-f-150-lightning-stx-gives-customers-rugged-range",
+  "epa_source_url": "https://www.energystar.gov/products/ev_chargers/electric-vehicles-and-hybrids/details/49077",
+  "verified_at": "2026-12-19"
+}

@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "tesla-model-y",
+  "make": "Tesla",
+  "model": "Model Y",
+  "trim": "Premium Rear-Wheel Drive",
+  "model_year": 2026,
+  "segment": "compact_suv",
+  "powertrain": "ev",
+  "fuel_type": "electric",
+  "msrp_usd": 45990,
+  "destination_fee_usd": 1640,
+  "epa_combined_mpg": null,
+  "epa_kwh_per_100mi": 25,
+  "phev_electric_share_pct": null,
+  "battery_kwh": 79,
+  "annual_maintenance_repair_usd": [
+    520,
+    680,
+    1400,
+    1250,
+    1350
+  ],
+  "residual_value_pct_by_year": {
+    "1": 73,
+    "2": 60,
+    "3": 51,
+    "4": 45,
+    "5": 40
+  },
+  "annual_insurance_baseline_usd": 4250,
+  "source_url": "https://www.tesla.com/modely",
+  "epa_source_url": "https://www.energystar.gov/products/ev_chargers/electric-vehicles-and-hybrids/details/49743",
+  "verified_at": "2026-12-19"
+}

@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "toyota-rav4-hybrid",
+  "make": "Toyota",
+  "model": "RAV4",
+  "trim": "LE Hybrid FWD",
+  "model_year": 2027,
+  "segment": "compact_suv",
+  "powertrain": "hybrid",
+  "fuel_type": "regular",
+  "msrp_usd": 32300,
+  "destination_fee_usd": 1595,
+  "epa_combined_mpg": 43,
+  "epa_kwh_per_100mi": null,
+  "phev_electric_share_pct": null,
+  "battery_kwh": null,
+  "annual_maintenance_repair_usd": [
+    720,
+    980,
+    1430,
+    1560,
+    1820
+  ],
+  "residual_value_pct_by_year": {
+    "1": 85,
+    "2": 77,
+    "3": 70,
+    "4": 64,
+    "5": 59
+  },
+  "annual_insurance_baseline_usd": 2570,
+  "source_url": "https://pressroom.toyota.com/?generate_pdf=122719",
+  "epa_source_url": "https://pressroom.toyota.com/?generate_pdf=122719",
+  "verified_at": "2026-12-19"
+}

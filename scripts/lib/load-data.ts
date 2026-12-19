@@ -2,7 +2,16 @@
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
-import { Phone, StateWirelessTaxes, StreamingPerk, StudySnapshot, WirelessPlan } from '../../src/schemas';
+import {
+  AutoVehicle,
+  Phone,
+  StateAutoRules,
+  StateEnergyRates,
+  StateWirelessTaxes,
+  StreamingPerk,
+  StudySnapshot,
+  WirelessPlan,
+} from '../../src/schemas';
 
 export const ROOT = join(import.meta.dirname, '..', '..');
 export const DATA_US = join(ROOT, 'data', 'us');
@@ -31,17 +40,26 @@ export interface DataSet {
   perks: Loaded<StreamingPerk>[];
   taxes: Loaded<StateWirelessTaxes> | null;
   snapshots: Loaded<StudySnapshot>[];
+  autoRules: Loaded<StateAutoRules> | null;
+  autoEnergy: Loaded<StateEnergyRates> | null;
+  autoVehicles: Loaded<AutoVehicle>[];
   errors: string[];
   /** Files under data/us that matched no known location. */
   unknown: string[];
 }
 
-const PATTERNS: [RegExp, keyof Omit<DataSet, 'errors' | 'unknown' | 'taxes'> | 'taxes'][] = [
+type SingleKey = 'taxes' | 'autoRules' | 'autoEnergy';
+type ListKey = 'plans' | 'phones' | 'perks' | 'snapshots' | 'autoVehicles';
+
+const PATTERNS: [RegExp, SingleKey | ListKey][] = [
   [/^data\/us\/wireless-plans\/[^/]+\/[^/]+\.json$/, 'plans'],
   [/^data\/us\/phones\/[^/]+\/[^/]+\.json$/, 'phones'],
   [/^data\/us\/streaming-perks\/[^/]+\.json$/, 'perks'],
   [/^data\/us\/taxes\/state-wireless-taxes\.json$/, 'taxes'],
   [/^data\/us\/snapshots\/[^/]+\.json$/, 'snapshots'],
+  [/^data\/us\/auto\/state-auto-rules\.json$/, 'autoRules'],
+  [/^data\/us\/auto\/state-energy-rates\.json$/, 'autoEnergy'],
+  [/^data\/us\/auto\/vehicles\/[^/]+\.json$/, 'autoVehicles'],
 ];
 const ALLOWED_NON_JSON = [/^data\/us\/snapshots\/SHA256SUMS$/, /(^|\/)README\.md$/, /(^|\/)\.gitkeep$/];
 
@@ -51,10 +69,24 @@ const SCHEMAS = {
   perks: StreamingPerk,
   taxes: StateWirelessTaxes,
   snapshots: StudySnapshot,
+  autoRules: StateAutoRules,
+  autoEnergy: StateEnergyRates,
+  autoVehicles: AutoVehicle,
 } as const;
 
 export function loadDataSet(): DataSet {
-  const ds: DataSet = { plans: [], phones: [], perks: [], taxes: null, snapshots: [], errors: [], unknown: [] };
+  const ds: DataSet = {
+    plans: [],
+    phones: [],
+    perks: [],
+    taxes: null,
+    snapshots: [],
+    autoRules: null,
+    autoEnergy: null,
+    autoVehicles: [],
+    errors: [],
+    unknown: [],
+  };
   for (const abs of walk(DATA_US)) {
     const path = rel(abs);
     const match = PATTERNS.find(([re]) => re.test(path));
@@ -76,6 +108,8 @@ export function loadDataSet(): DataSet {
       continue;
     }
     if (kind === 'taxes') ds.taxes = { path, data: res.data as StateWirelessTaxes };
+    else if (kind === 'autoRules') ds.autoRules = { path, data: res.data as StateAutoRules };
+    else if (kind === 'autoEnergy') ds.autoEnergy = { path, data: res.data as StateEnergyRates };
     else (ds[kind] as Loaded<unknown>[]).push({ path, data: res.data });
   }
   return ds;

@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "hyundai-ioniq-5",
+  "make": "Hyundai",
+  "model": "IONIQ 5",
+  "trim": "SE RWD (Long Range)",
+  "model_year": 2027,
+  "segment": "compact_suv",
+  "powertrain": "ev",
+  "fuel_type": "electric",
+  "msrp_usd": 37850,
+  "destination_fee_usd": 1600,
+  "epa_combined_mpg": null,
+  "epa_kwh_per_100mi": 30,
+  "phev_electric_share_pct": null,
+  "battery_kwh": 84,
+  "annual_maintenance_repair_usd": [
+    510,
+    660,
+    1380,
+    1220,
+    1330
+  ],
+  "residual_value_pct_by_year": {
+    "1": 72,
+    "2": 59,
+    "3": 50,
+    "4": 43,
+    "5": 38
+  },
+  "annual_insurance_baseline_usd": 3370,
+  "source_url": "https://www.hyundaiusa.com/us/en/vehicles/ioniq-5",
+  "epa_source_url": "https://www.energystar.gov/products/ev_chargers/electric-vehicles-and-hybrids/details/50645",
+  "verified_at": "2026-12-19"
+}
