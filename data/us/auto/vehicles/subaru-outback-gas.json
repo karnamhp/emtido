@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "subaru-outback-gas",
+  "make": "Subaru",
+  "model": "Outback",
+  "trim": "Premium 2.5 AWD",
+  "model_year": 2027,
+  "segment": "midsize_suv",
+  "powertrain": "gas",
+  "fuel_type": "regular",
+  "msrp_usd": 34995,
+  "destination_fee_usd": 1545,
+  "epa_combined_mpg": 27,
+  "epa_kwh_per_100mi": null,
+  "phev_electric_share_pct": null,
+  "battery_kwh": null,
+  "annual_maintenance_repair_usd": [
+    770,
+    1050,
+    1540,
+    1680,
+    1960
+  ],
+  "residual_value_pct_by_year": {
+    "1": 83,
+    "2": 73,
+    "3": 65,
+    "4": 58,
+    "5": 52
+  },
+  "annual_insurance_baseline_usd": 2450,
+  "source_url": "https://media.subaru.com/newsrelease.do?id=2507",
+  "epa_source_url": "https://www.cars.com/articles/how-much-is-the-2027-subaru-outback-530477/",
+  "verified_at": "2026-12-19"
+}

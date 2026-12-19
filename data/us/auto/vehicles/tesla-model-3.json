@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "tesla-model-3",
+  "make": "Tesla",
+  "model": "Model 3",
+  "trim": "Premium Rear-Wheel Drive",
+  "model_year": 2026,
+  "segment": "midsize_car",
+  "powertrain": "ev",
+  "fuel_type": "electric",
+  "msrp_usd": 42490,
+  "destination_fee_usd": 1640,
+  "epa_combined_mpg": null,
+  "epa_kwh_per_100mi": 25,
+  "phev_electric_share_pct": null,
+  "battery_kwh": 82,
+  "annual_maintenance_repair_usd": [
+    490,
+    640,
+    1320,
+    1180,
+    1270
+  ],
+  "residual_value_pct_by_year": {
+    "1": 74,
+    "2": 62,
+    "3": 53,
+    "4": 47,
+    "5": 42
+  },
+  "annual_insurance_baseline_usd": 4300,
+  "source_url": "https://www.tesla.com/model3",
+  "epa_source_url": "https://www.energystar.gov/products/ev_chargers/electric-vehicles-and-hybrids/details/50038",
+  "verified_at": "2026-12-19"
+}

@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "honda-cr-v-hybrid",
+  "make": "Honda",
+  "model": "CR-V",
+  "trim": "Sport Hybrid 2WD",
+  "model_year": 2027,
+  "segment": "compact_suv",
+  "powertrain": "hybrid",
+  "fuel_type": "regular",
+  "msrp_usd": 36030,
+  "destination_fee_usd": 1550,
+  "epa_combined_mpg": 40,
+  "epa_kwh_per_100mi": null,
+  "phev_electric_share_pct": null,
+  "battery_kwh": null,
+  "annual_maintenance_repair_usd": [
+    740,
+    1000,
+    1470,
+    1610,
+    1880
+  ],
+  "residual_value_pct_by_year": {
+    "1": 83,
+    "2": 74,
+    "3": 66,
+    "4": 60,
+    "5": 54
+  },
+  "annual_insurance_baseline_usd": 2650,
+  "source_url": "https://hondanews.com/en-US/honda-automobiles/releases/release-5acd4d89f745189a21ef2396a500175b-2027-honda-cr-v-pricing-and-epa-ratings",
+  "epa_source_url": "https://www.hondainfocenter.com/2027/cr-v/feature-guide/epa-fuel-economy-ratings/",
+  "verified_at": "2026-12-19"
+}

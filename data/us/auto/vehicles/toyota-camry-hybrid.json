@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "toyota-camry-hybrid",
+  "make": "Toyota",
+  "model": "Camry",
+  "trim": "LE Hybrid FWD",
+  "model_year": 2027,
+  "segment": "midsize_car",
+  "powertrain": "hybrid",
+  "fuel_type": "regular",
+  "msrp_usd": 29700,
+  "destination_fee_usd": 1295,
+  "epa_combined_mpg": 51,
+  "epa_kwh_per_100mi": null,
+  "phev_electric_share_pct": null,
+  "battery_kwh": null,
+  "annual_maintenance_repair_usd": [
+    690,
+    940,
+    1390,
+    1510,
+    1760
+  ],
+  "residual_value_pct_by_year": {
+    "1": 84,
+    "2": 75,
+    "3": 67,
+    "4": 61,
+    "5": 55
+  },
+  "annual_insurance_baseline_usd": 3110,
+  "source_url": "https://pressroom.toyota.com/2027-toyota-camry-brings-hybrid-power-and-standout-style-to-every-drive/",
+  "epa_source_url": "https://pressroom.toyota.com/2027-toyota-camry-brings-hybrid-power-and-standout-style-to-every-drive/",
+  "verified_at": "2026-12-19"
+}

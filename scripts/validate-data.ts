@@ -59,6 +59,22 @@ for (const { path, data } of ds.snapshots) {
   if (stem(path) !== data.id) errors.push(`${path}: file name must equal id "${data.id}"`);
 }
 
+// Auto vertical
+if (ds.autoRules) {
+  const n = Object.keys(ds.autoRules.data.states).length;
+  if (n !== 51) errors.push(`${ds.autoRules.path}: expected 51 jurisdictions, got ${n}`);
+}
+if (ds.autoEnergy) {
+  const n = Object.keys(ds.autoEnergy.data.states).length;
+  if (n !== 51) errors.push(`${ds.autoEnergy.path}: expected 51 jurisdictions, got ${n}`);
+}
+const vehicleIds = new Set<string>();
+for (const { path, data } of ds.autoVehicles) {
+  if (stem(path) !== data.id) errors.push(`${path}: file name must equal id "${data.id}"`);
+  if (vehicleIds.has(data.id)) errors.push(`${path}: duplicate vehicle id "${data.id}"`);
+  vehicleIds.add(data.id);
+}
+
 // Commission isolation, layer 1: affiliates/ must exist at repo root and never under public/.
 if (!existsSync(join(ROOT, 'affiliates'))) errors.push('affiliates/: missing');
 if (existsSync(join(ROOT, 'public'))) {
@@ -74,5 +90,6 @@ if (errors.length) {
 }
 console.log(
   `✔ data valid: ${ds.plans.length} plan(s) / ${carriers.size} carrier(s), ${ds.phones.length} phone(s), ` +
-    `${ds.perks.length} streaming perk(s), ${ds.snapshots.length} snapshot(s)`,
+    `${ds.perks.length} streaming perk(s), ${ds.snapshots.length} snapshot(s), ` +
+    `${ds.autoVehicles.length} vehicle(s)`,
 );

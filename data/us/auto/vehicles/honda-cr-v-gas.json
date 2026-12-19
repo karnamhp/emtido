@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "honda-cr-v-gas",
+  "make": "Honda",
+  "model": "CR-V",
+  "trim": "LX 2WD",
+  "model_year": 2027,
+  "segment": "compact_suv",
+  "powertrain": "gas",
+  "fuel_type": "regular",
+  "msrp_usd": 31520,
+  "destination_fee_usd": 1550,
+  "epa_combined_mpg": 30,
+  "epa_kwh_per_100mi": null,
+  "phev_electric_share_pct": null,
+  "battery_kwh": null,
+  "annual_maintenance_repair_usd": [
+    730,
+    990,
+    1450,
+    1580,
+    1850
+  ],
+  "residual_value_pct_by_year": {
+    "1": 84,
+    "2": 75,
+    "3": 68,
+    "4": 62,
+    "5": 56
+  },
+  "annual_insurance_baseline_usd": 2570,
+  "source_url": "https://hondanews.com/en-US/honda-automobiles/releases/release-5acd4d89f745189a21ef2396a500175b-2027-honda-cr-v-pricing-and-epa-ratings",
+  "epa_source_url": "https://www.hondainfocenter.com/2027/cr-v/feature-guide/epa-fuel-economy-ratings/",
+  "verified_at": "2026-12-19"
+}

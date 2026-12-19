@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "kia-ev9",
+  "make": "Kia",
+  "model": "EV9",
+  "trim": "Light Long Range RWD",
+  "model_year": 2027,
+  "segment": "midsize_suv",
+  "powertrain": "ev",
+  "fuel_type": "electric",
+  "msrp_usd": 57990,
+  "destination_fee_usd": 1645,
+  "epa_combined_mpg": null,
+  "epa_kwh_per_100mi": 38,
+  "phev_electric_share_pct": null,
+  "battery_kwh": 99.8,
+  "annual_maintenance_repair_usd": [
+    590,
+    770,
+    1590,
+    1420,
+    1530
+  ],
+  "residual_value_pct_by_year": {
+    "1": 72,
+    "2": 59,
+    "3": 50,
+    "4": 43,
+    "5": 38
+  },
+  "annual_insurance_baseline_usd": 3600,
+  "source_url": "https://www.kia.com/us/en/ev9",
+  "epa_source_url": "https://www.energystar.gov/products/ev_chargers/electric-vehicles-and-hybrids/details/49666",
+  "verified_at": "2026-12-19"
+}

@@ -53,6 +53,18 @@ if (ds.taxes) {
   if (ds.taxes.data.example) skipped++;
   else verified(ds.taxes.path, 'taxes', ds.taxes.data.verified_at);
 }
+if (ds.autoRules) {
+  if (ds.autoRules.data.example) skipped++;
+  else verified(ds.autoRules.path, 'auto rules', ds.autoRules.data.verified_at);
+}
+if (ds.autoEnergy) {
+  if (ds.autoEnergy.data.example) skipped++;
+  else verified(ds.autoEnergy.path, 'auto energy rates', ds.autoEnergy.data.verified_at);
+}
+for (const { path, data } of ds.autoVehicles) {
+  if (data.example) { skipped++; continue; }
+  verified(path, 'vehicle', data.verified_at);
+}
 
 if (problems.length) {
   console.error(`✖ freshness check failed (${problems.length}):`);
